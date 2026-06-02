@@ -48,9 +48,12 @@ body: |-
   `ssot-registry>=0.2.22,<0.3.0`, unless an operator supplies an explicit
   version override, then run `ssot pack sync . <import-name> --all --trust
   --yes` and `ssot validate .`.
+
+  This SPEC is the packaged `ssot-origin` contract for the policy introduced by
+  `adr:0637`. Upstream implementation context is also governed by `adr:0542`
+  and `adr:0546`, but those ADRs are `ssot-core` documents and are intentionally
+  not listed in `adr_ids` for downstream packaged sync.
 spec_kind: "normative"
 adr_ids:
   - "adr:0637"
-  - "adr:0542"
-  - "adr:0546"
   - "adr:0610"
