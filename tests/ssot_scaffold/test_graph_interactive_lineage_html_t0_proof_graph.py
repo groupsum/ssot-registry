@@ -14,8 +14,12 @@ def test_lineage_html_api_exports_self_contained_viewer() -> None:
         assert result["passed"] is True
         assert result["format"] == "html"
         html = Path(result["output_path"]).read_text(encoding="utf-8")
-        assert "const DATA =" in html
+        assert "window.__SSOT_LINEAGE_PAYLOAD__=" in html
+        assert 'id="ssot-lineage-root"' in html
         assert "SSOT Lineage Graph" in html
         assert "feat:rfc.9000.connection-migration" in html
+        assert "<script src=" not in html
+        assert "<link rel=\"stylesheet\"" not in html
+        assert "<link rel=\"modulepreload\"" not in html
     finally:
         temp_dir.cleanup()
