@@ -13,6 +13,10 @@ def test_vendored_react_viewer_exports_offline_html_with_payload_root() -> None:
 
         assert "window.__SSOT_LINEAGE_PAYLOAD__=" in html
         assert 'id="ssot-lineage-root"' in html
+        assert "graph-application-shell" in html
+        assert "Interactive Viewer" in html
+        assert "__PAYLOAD__" not in html
+        assert "const DATA =" not in html
         assert "<script src=" not in html
         assert '<link rel="stylesheet"' not in html
     finally:
