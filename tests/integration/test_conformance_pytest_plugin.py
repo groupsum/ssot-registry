@@ -20,6 +20,25 @@ class ConformancePytestPluginTests(unittest.TestCase):
         self.addCleanup(temp_dir.cleanup)
         repo = Path(temp_dir.name) / "repo"
         evidence_path = repo / ".ssot" / "evidence" / "conformance" / "plugin-evidence.json"
+        custom_test = repo / "license.example"
+        custom_test.touch()
+        (repo / "conftest.py").write_text(
+            """import pytest
+
+class LicenseItem(pytest.Item):
+    def runtest(self):
+        pass
+
+class LicenseFile(pytest.File):
+    def collect(self):
+        yield LicenseItem.from_parent(self, name="license-audit")
+
+def pytest_collect_file(file_path, parent):
+    if file_path.suffix == ".example":
+        return LicenseFile.from_parent(parent, path=file_path)
+""",
+            encoding="utf-8",
+        )
 
         env = os.environ.copy()
         env["PYTHONPATH"] = os.pathsep.join(
@@ -40,6 +59,7 @@ class ConformancePytestPluginTests(unittest.TestCase):
                 "-m",
                 "pytest",
                 str(REPO_ROOT / "pkgs" / "ssot-conformance" / "src" / "ssot_conformance" / "cases" / "test_registry_contract.py"),
+                str(custom_test),
                 "-p",
                 "ssot_conformance.plugin",
                 f"--ssot-repo-root={repo}",
@@ -55,7 +75,10 @@ class ConformancePytestPluginTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         payload = json.loads(evidence_path.read_text(encoding="utf-8"))
         self.assertEqual(payload["profiles"], ["registry"])
-        self.assertEqual(payload["summary"]["total"], 1)
+        self.assertEqual(payload["summary"]["total"], 2)
+        custom_case = next(case for case in payload["cases"] if case["nodeid"].endswith("::license-audit"))
+        self.assertIsNone(custom_case["family"])
+        self.assertEqual(custom_case["outcome"], "passed")
 
 
 if __name__ == "__main__":

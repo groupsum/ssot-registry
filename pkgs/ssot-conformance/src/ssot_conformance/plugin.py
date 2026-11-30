@@ -33,12 +33,17 @@ def pytest_configure(config: Any) -> None:
     config._ssot_conformance_reports = []
 
 
+def _conformance_family(item: Any) -> str | None:
+    module = getattr(item, "module", None)
+    return getattr(module, "CONFORMANCE_FAMILY", None)
+
+
 def pytest_collection_modifyitems(config: Any, items: list[Any]) -> None:
     selected_families = set(resolve_selected_families(config.getoption("ssot_conformance_profile")))
     kept: list[Any] = []
     deselected: list[Any] = []
     for item in items:
-        family = getattr(item.module, "CONFORMANCE_FAMILY", None)
+        family = _conformance_family(item)
         if family is None or family in selected_families:
             kept.append(item)
         else:
@@ -58,7 +63,7 @@ if pytest is not None:
         item.config._ssot_conformance_reports.append(
             {
                 "nodeid": report.nodeid,
-                "family": getattr(item.module, "CONFORMANCE_FAMILY", None),
+                "family": _conformance_family(item),
                 "outcome": report.outcome,
             }
         )
