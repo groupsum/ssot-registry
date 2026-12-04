@@ -1,0 +1,4 @@
+interface:
+  display_name: "SSOT Workspace"
+  short_description: "Manage workspace registries and managed docs"
+  default_prompt: "Use $ssot-workspace to select or enroll registries and sync managed ADRs and SPECs while preserving frozen proofs."

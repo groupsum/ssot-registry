@@ -7,6 +7,8 @@ description: Manage ADR entities with full CLI coverage, including create/update
 
 Use this skill for ADR-only work.
 
+Select the owning registry before editing authored ADRs. For upstream managed ADRs in a workspace root or lock-backed child, use `$ssot-workspace` and `docs sync` to advance the complete ADR/SPEC catalog. The example below uses a standalone registry.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
@@ -35,7 +37,7 @@ Use this skill for ADR-only work.
 ```powershell
 ssot adr get . --id adr:1001
 ssot adr update . --id adr:1001 --title "Updated ADR title"
-ssot adr set-status . --id adr:1001 --status approved --note "Approved for current release scope"
+ssot adr set-status . --id adr:1001 --status accepted --note "Accepted for current release scope"
 ssot adr sync .
 ```
 

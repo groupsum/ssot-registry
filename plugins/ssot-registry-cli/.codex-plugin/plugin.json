@@ -1,7 +1,7 @@
 {
   "name": "ssot-cli",
   "version": "0.1.0+codex.20260713050715",
-  "description": "Operate SSOT repositories through a local uv virtual environment using the PyPI-published ssot-registry CLI aliases.",
+  "description": "Operate SSOT registries and monorepo workspaces through the SSOT CLI.",
   "author": {
     "name": "Swarmauri",
     "email": "jacob@swarmauri.com",
@@ -18,8 +18,8 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "SSOT",
-    "shortDescription": "Use a uv venv with the PyPI SSOT CLI.",
-    "longDescription": "Gives Codex a focused workflow for operating SSOT repositories through a local uv virtual environment with the PyPI-published ssot-registry package, including validation, planning, release, and export commands.",
+    "shortDescription": "Manage SSOT registries and workspaces.",
+    "longDescription": "Use the SSOT CLI to select registries in a monorepo, manage shared or local document catalogs, migrate schemas, verify frozen proofs, and progress releases.",
     "developerName": "Swarmauri",
     "category": "Developer Tools",
     "capabilities": [
@@ -30,9 +30,9 @@
     "privacyPolicyURL": "https://github.com/groupsum/ssot-registry",
     "termsOfServiceURL": "https://github.com/groupsum/ssot-registry",
     "defaultPrompt": [
-      "Inspect this repository with a uv venv running the PyPI ssot-registry CLI.",
-      "Validate the current repo with uv run ssot and explain any failures.",
-      "Plan a boundary and release flow using uv-run ssot commands from a local venv."
+      "Show the root and enrolled SSOT registries in this workspace.",
+      "Preview a workspace-wide managed ADR and SPEC sync.",
+      "Plan a composed release using frozen boundaries from selected registries."
     ],
     "brandColor": "#0F766E"
   }

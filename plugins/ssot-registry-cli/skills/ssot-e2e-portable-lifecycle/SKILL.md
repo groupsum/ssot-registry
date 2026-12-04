@@ -7,6 +7,8 @@ description: Run a robust, repeatable, and portable SSOT end-to-end workflow fro
 
 Use this skill when the user needs one strong workflow pattern that is accurate to the CLI/runtime behavior and portable across repositories.
 
+The command skeleton covers one registry. In a workspace, repeat the owning `--registry ID` on each local command and omit the positional path. Use `$ssot-workspace` for managed docs and `$ssot-proof-chain-and-certification` for composed boundaries and releases. Run aggregate validation at workspace closure.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
@@ -16,7 +18,7 @@ Use this skill when the user needs one strong workflow pattern that is accurate 
 
 - Core lifecycle: `feature`, `boundary`, `release`, `validate`
 - Proof controls: `claim evaluate`, `evidence verify`, `profile evaluate`
-- Fleet status synchronization: `registry sync-statuses`
+- Registry status synchronization: `registry sync-statuses`
 - Evidence and exports: `evidence update`, `registry export`, `graph export`
 
 ## Canonical robust flow
