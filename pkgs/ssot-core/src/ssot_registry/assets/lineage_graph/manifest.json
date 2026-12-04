@@ -1,6 +1,6 @@
 {
   "package": "@ssot-registry/lineage-graph",
-  "version": "0.2.26",
+  "version": "0.3.0",
   "js": "ssot-lineage-graph.js",
   "css": "ssot-lineage-graph.css"
 }

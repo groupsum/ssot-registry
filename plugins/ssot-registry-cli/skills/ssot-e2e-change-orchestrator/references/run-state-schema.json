@@ -47,6 +47,9 @@
         "properties": {
           "step_id": { "type": "string" },
           "skill": { "type": "string" },
+          "registry_id": { "type": "string" },
+          "boundary_id": { "type": "string" },
+          "release_id": { "type": "string" },
           "depends_on": { "type": "array", "items": { "type": "string" } },
           "parallel_safety": { "type": "string" },
           "mutates_sections": { "type": "array", "items": { "type": "string" } }
@@ -75,6 +78,9 @@
         "properties": {
           "kind": { "type": "string" },
           "path": { "type": "string" },
+          "registry_id": { "type": "string" },
+          "boundary_id": { "type": "string" },
+          "release_id": { "type": "string" },
           "phase": { "type": "string" }
         }
       }

@@ -1,7 +1,7 @@
 {
   "name": "@ssot-registry/lineage-graph",
   "author": "Jacob Stewart <jacob@swarmauri.com>",
-  "version": "0.2.26",
+  "version": "0.3.0",
   "description": "Portable React viewer for SSOT lineage graph payloads.",
   "license": "Apache-2.0",
   "repository": {
