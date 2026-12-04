@@ -77,7 +77,7 @@ def _matches_query(row: dict[str, Any], query: str) -> bool:
 
 
 def _cli_root_command(args: list[str]) -> str:
-    skip_value_for = {"--output-format", "--output-file"}
+    skip_value_for = {"--output-format", "--output-file", "--workspace", "--registry"}
     skip_next = False
     for token in args:
         if skip_next:
@@ -152,7 +152,10 @@ def _mcp_cli_tool_map(surface: dict[str, Any]) -> dict[str, str]:
 
 
 def _is_cli_metadata_request(args: list[str]) -> bool:
-    return not args or any(token in {"-h", "--help", "--version"} for token in args)
+    if not args or any(token in {"-h", "--help"} for token in args):
+        return True
+    command = _cli_root_command(args)
+    return "--version" in (args[:args.index(command)] if command else args)
 
 
 def _resolve_repo_for_cli(repo: str | None, args: list[str]) -> Path:
@@ -192,7 +195,8 @@ def _normalize_mcp_cli_args(args: list[str]) -> tuple[list[str], list[str]]:
             saw_sync_docs = True
         normalized.append(token)
 
-    if not saw_sync_docs:
+    workspace_target = any(token == "--all-registries" or token.split("=")[0] in {"--registry", "--workspace"} for token in args)
+    if not saw_sync_docs and not workspace_target:
         normalized.append("--sync-docs")
         warnings.append("MCP upgrade added --sync-docs so packaged ADR/SPEC documents are refreshed with the current runtime.")
 
@@ -420,10 +424,29 @@ def run_ssot_cli(repo: str | None = None, args: list[str] | None = None) -> dict
     with _CLI_LOCK:
         with _cwd(repo_root), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
             try:
+                if not metadata_request:
+                    parsed = build_parser().parse_args(argv)
+                    from ssot_registry.api.workspace import find_workspace
+
+                    if parsed.workspace:
+                        target = Path(parsed.workspace).resolve()
+                        if not target.is_relative_to(repo_root):
+                            raise ValueError("MCP workspace path must be inside the selected repository")
+                    elif parsed.registry or parsed.all_registries or parsed.command in {"docs", "workspace"}:
+                        workspace = find_workspace(repo_root)
+                        if workspace is not None and not workspace.is_relative_to(repo_root):
+                            raise ValueError("MCP cannot select a workspace outside the provided repository")
+                    for name in ("members_file", "inputs_file", "proof_context_file", "receipts_file"):
+                        value = getattr(parsed, name, None)
+                        if value is not None and not Path(value).resolve().is_relative_to(repo_root):
+                            raise ValueError(f"MCP {name.replace('_', '-')} must be inside the selected repository")
                 exit_code = ssot_cli_main(argv)
             except SystemExit as exc:
                 code = exc.code
                 exit_code = int(code) if isinstance(code, int) else 1
+            except ValueError as exc:
+                print(json.dumps({"passed": False, "error": str(exc)}))
+                exit_code = 1
     stdout_text = stdout.getvalue()
     stderr_text = stderr.getvalue()
     try:

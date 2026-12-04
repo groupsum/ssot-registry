@@ -7,10 +7,10 @@ name = "ssot-contracts"
 version = "0.2.26"
 description = "Canonical schemas, templates, manifests, and generated Python contract artifacts for SSOT."
 readme = "README.md"
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
-dependencies = ["tomli>=2.0.1; python_version < '3.11'"]
+dependencies = []
 keywords = ["ssot", "contracts", "schema", "json-schema", "templates", "manifests", "registry"]
 classifiers = [
   "Development Status :: 3 - Alpha",
@@ -20,11 +20,11 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: File Formats :: JSON",
   "Topic :: File Formats :: JSON :: JSON Schema",
   "Topic :: Software Development :: Documentation",

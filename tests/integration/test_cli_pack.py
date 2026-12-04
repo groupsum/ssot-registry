@@ -130,7 +130,7 @@ def _write_pack(root: Path) -> str:
                     "description": "CLI test governance pack.",
                 },
                 "compatibility": {
-                    "python": ">=3.10,<3.15",
+                    "python": ">=3.11,<3.16",
                     "ssot_registry_schema": ">=0.4.0",
                     "ssot_pack_contract": ">=1.0.0",
                 },
@@ -266,7 +266,7 @@ def _write_shared_id_pack(root: Path, *, package_name: str, dist_name: str, pack
                     "description": "Shared-id test governance pack.",
                 },
                 "compatibility": {
-                    "python": ">=3.10,<3.15",
+                    "python": ">=3.11,<3.16",
                     "ssot_registry_schema": ">=0.4.0",
                     "ssot_pack_contract": ">=1.0.0",
                 },

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pytest
 
 from ssot_mcp.server import build_server, main
@@ -53,7 +55,7 @@ def test_server_build_registers_cli_mirror_tools() -> None:
 def test_server_cli_mirror_tool_executes_fixed_path() -> None:
     temp_dir = temp_repo_from_fixture("repo_valid")
     try:
-        repo = temp_dir.name + "\\repo"
+        repo = str(Path(temp_dir.name) / "repo")
         server = build_server()
         surface = get_ssot_cli_surface()
         tool = server._tool_manager.get_tool(surface["tool_name_by_path"]["validate"])

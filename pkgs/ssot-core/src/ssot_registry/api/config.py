@@ -9,10 +9,7 @@ from ssot_registry.util.errors import ValidationError
 from .graph import export_graph
 from .validate import validate_registry
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python < 3.11
-    import tomli as tomllib
+import tomllib
 
 
 CONFIG_RELATIVE_PATH = ".ssot/ssot.toml"
@@ -86,7 +83,9 @@ basename = "registry.graph"
 _AUTOMATION_DEPTH = 0
 
 
-def _repo_root_from_path(path: str | Path) -> Path:
+def _repo_root_from_path(path: str | Path, *, discover: bool = True) -> Path:
+    from ssot_registry.util.fs import resolve_registry_path
+
     candidate = Path(path).expanduser()
     if candidate.is_file():
         if candidate.name == "registry.json" and candidate.parent.name == ".ssot":
@@ -96,7 +95,12 @@ def _repo_root_from_path(path: str | Path) -> Path:
         return candidate.parent
     if candidate.name == ".ssot":
         return candidate.parent
-    return candidate
+    if not discover:
+        return candidate
+    try:
+        return resolve_registry_path(candidate).parent.parent
+    except FileNotFoundError:
+        return candidate
 
 
 def _config_path(repo_root: Path) -> Path:
@@ -187,14 +191,14 @@ def validate_repo_config_payload(config: dict[str, Any]) -> dict[str, Any]:
 
 
 def ensure_repo_config(path: str | Path, *, overwrite: bool = False) -> dict[str, Any]:
-    repo_root = _repo_root_from_path(path)
+    repo_root = _repo_root_from_path(path, discover=False)
     repo_root.mkdir(parents=True, exist_ok=True)
     config_path = _config_path(repo_root)
     config_path.parent.mkdir(parents=True, exist_ok=True)
     existed = config_path.exists()
 
     if existed and not overwrite:
-        payload = load_repo_config(path)
+        payload = load_repo_config(config_path)
         return {
             "passed": True,
             "config_path": payload["config_path"],
@@ -204,7 +208,7 @@ def ensure_repo_config(path: str | Path, *, overwrite: bool = False) -> dict[str
         }
 
     config_path.write_text(_DEFAULT_TEMPLATE, encoding="utf-8", newline="\n")
-    payload = load_repo_config(path)
+    payload = load_repo_config(config_path)
     return {
         "passed": True,
         "config_path": payload["config_path"],

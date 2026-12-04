@@ -28,9 +28,12 @@ from ssot_registry.util.jsonio import save_json
 from ssot_registry.version import __version__
 
 from .documents import sync_documents_in_memory
+from .document_proof import retain_legacy_inputs, verify_frozen_documents
+from .init import refresh_schema_tree
 from .load import load_registry
 from .save import save_registry
 from .validate import validate_registry_document
+from .workspace import find_workspace, serialized_workspace_write
 
 
 LEGACY_V3_VERSION = "0.1.2"
@@ -722,6 +725,7 @@ def _normalize_current_registry(registry: dict[str, Any]) -> bool:
     return changed
 
 
+@serialized_workspace_write
 def upgrade_registry(
     path: str | Path,
     *,
@@ -736,7 +740,20 @@ def upgrade_registry(
 
     target_version = __version__
     registry_path, repo_root, registry = load_registry(path)
+    workspace_root = find_workspace(repo_root)
+    if workspace_root is not None and (workspace_root / ".ssot/catalog/sync-pending.json").is_file():
+        raise RegistryError("Resume the pending workspace document sync before upgrading")
+    if sync_docs and registry.get("repo", {}).get("managed_docs") is not None:
+        raise RegistryError("Use docs sync separately for a catalog-backed registry")
     source_schema = registry.get("schema_version")
+    original_schema = source_schema
+    schema_root = (repo_root / registry.get("paths", {}).get("schema_root", ".ssot/schemas")).resolve()
+    if not schema_root.is_relative_to(repo_root.resolve()):
+        raise ValidationError("Packaged schema destination must be inside the registry")
+    if workspace_root is not None and (source_schema != SCHEMA_VERSION or sync_docs):
+        history = []
+        verify_frozen_documents(repo_root, registry, changing_catalog=True, history=history)
+        retain_legacy_inputs(repo_root, history)
     source_tooling_version = registry.get("tooling", {}).get("ssot_registry_version", LEGACY_V3_VERSION)
     migrations: list[str] = []
     schema_migrations: list[str] = []
@@ -884,6 +901,7 @@ def upgrade_registry(
         report = validate_registry_document(working, registry_path, repo_root)
         if not report["passed"]:
             raise ValidationError("; ".join(report["failures"]))
+        schemas = refresh_schema_tree(schema_root)
         result = {
             "passed": True,
             "registry_path": registry_path.as_posix(),
@@ -896,7 +914,8 @@ def upgrade_registry(
             "renamed_specs": rename_summary,
             "document_migration": migration_summary,
             "sync": None,
-            "changed": False,
+            "changed": bool(schemas),
+            "refreshed_schemas": schemas,
         }
         if write_report:
             report_path = repo_root / ".ssot" / "reports" / "upgrade.report.json"
@@ -921,10 +940,11 @@ def upgrade_registry(
         raise ValidationError("; ".join(report["failures"]))
 
     save_registry(registry_path, working)
+    schemas = refresh_schema_tree(schema_root)
     result = {
         "passed": True,
         "registry_path": registry_path.as_posix(),
-        "from_schema_version": source_schema,
+        "from_schema_version": original_schema,
         "to_schema_version": working.get("schema_version"),
         "from_version": source_tooling_version,
         "to_version": target_version,
@@ -934,6 +954,7 @@ def upgrade_registry(
         "document_migration": migration_summary,
         "sync": sync_summary,
         "changed": True,
+        "refreshed_schemas": schemas,
     }
     if write_report:
         report_path = repo_root / ".ssot" / "reports" / "upgrade.report.json"

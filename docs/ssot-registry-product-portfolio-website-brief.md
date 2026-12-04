@@ -135,7 +135,7 @@ Use these as the source facts for public content. Refresh counts before publicat
   - Candidate: 1
   - Certified: 3
   - Published: 14
-- Python package support range: Python `>=3.10,<3.15`
+- Python package support range: Python `>=3.11,<3.16`
 - Most current Python packages use Apache-2.0 and "Development Status :: 3 - Alpha"
 - Primary CLI executable to prefer in new docs: `ssot`
 - Compatibility CLI aliases: `ssot-cli`, `ssot-registry`
@@ -1418,7 +1418,7 @@ Avoid vague CTAs:
 - Say release certification is an SSOT workflow state, not external compliance certification.
 - Say `ssot-tui` is read-oriented unless its current implementation changes.
 - Say `ssot-mcp` is optional and built on the same core registry APIs.
-- Include Python version support: `>=3.10,<3.15`.
+- Include Python version support: `>=3.11,<3.16`.
 - Include package development status honestly if surfaced: alpha.
 
 ### Docs Acceptance Criteria
