@@ -43,7 +43,7 @@ jobs:
         run: uv python install ${{ inputs.python_version }}
 
       - name: Install workspace package
-        run: uv sync --python ${{ inputs.python_version }} --package ${{ inputs.package_name }}
+        run: uv sync --locked --python ${{ inputs.python_version }} --package ${{ inputs.package_name }}
 
       - name: Verify packaged doc mirrors
         if: ${{ inputs.verify_packaged_docs }}

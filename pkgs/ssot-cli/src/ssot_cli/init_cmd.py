@@ -16,6 +16,7 @@ def register_init(subparsers: argparse._SubParsersAction) -> None:
     parser.add_argument("--repo-name", default="example", help="Human-readable repository name recorded in the registry.")
     parser.add_argument("--version", default="0.1.0", help="Initial release version to seed into the repository metadata.")
     parser.add_argument("--force", action="store_true", help="Replace an existing registry at the target path.")
+    parser.add_argument("--docs-mode", choices=["shared", "local"], help="Managed document storage for a workspace child.")
     parser.set_defaults(func=run)
 
 
@@ -26,4 +27,5 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         repo_name=args.repo_name,
         version=args.version,
         force=args.force,
+        docs_mode=args.docs_mode,
     )

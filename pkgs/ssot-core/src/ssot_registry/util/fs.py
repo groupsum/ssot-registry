@@ -22,6 +22,7 @@ def resolve_registry_path(path: str | Path) -> Path:
         registry_path = candidate / "registry.json"
         if registry_path.is_file():
             return registry_path
+    candidate = candidate.resolve()
     search_roots = [candidate]
     search_roots.extend(candidate.parents)
     for root in search_roots:

@@ -39,6 +39,7 @@ from .test_cmd import register_test
 from .upgrade_cmd import register_upgrade
 from .validate_cmd import register_validate
 from .worker_cmd import register_worker
+from .workspace_cmd import register_docs, register_workspace
 
 _PACKAGE_NAME = "ssot-cli"
 _PYPROJECT_PATH = Path(__file__).resolve().parents[2] / "pyproject.toml"
@@ -179,6 +180,10 @@ def build_parser(*, prog: str | None = None) -> argparse.ArgumentParser:
         default=None,
         help="Write the rendered command output to this file instead of only printing to stdout.",
     )
+    parser.add_argument("--workspace", help="Workspace root directory or workspace.json path.")
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument("--registry", help="Select a workspace registry by ID, or use root.")
+    selection.add_argument("--all-registries", action="store_true", help="Select every registry for an aggregate operation.")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     register_init(subparsers)
@@ -205,6 +210,8 @@ def build_parser(*, prog: str | None = None) -> argparse.ArgumentParser:
     register_release(subparsers)
     register_graph(subparsers)
     register_registry(subparsers)
+    register_docs(subparsers)
+    register_workspace(subparsers)
     return parser
 
 
@@ -212,11 +219,74 @@ def _print(payload: Any, output_format: str) -> None:
     print(render_payload(payload, output_format), end="")
 
 
+def _suppress_path_defaults(parser: argparse.ArgumentParser) -> None:
+    for action in parser._actions:
+        if isinstance(action, argparse._SubParsersAction):
+            for child in action.choices.values():
+                _suppress_path_defaults(child)
+        elif action.dest in {"path", "path_or_command"} and not action.option_strings and action.nargs == "?":
+            action.default = None
+
+
+def _resolve_target(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    from ssot_registry.api.workspace import load_workspace, workspace_root
+    from ssot_registry.util.fs import resolve_registry_path
+
+    command = args.command
+    target_name = "path"
+    if hasattr(args, "path_or_command") and args.path_or_command != "migrate":
+        target_name = "path_or_command"
+    path = getattr(args, target_name, None)
+    if path is not None and (args.registry or args.all_registries):
+        parser.error("A registry selector cannot be combined with a positional path")
+    if args.all_registries:
+        allowed = (
+            command in {"validate", "upgrade"}
+            or (command == "docs" and args.docs_command == "sync" and args.catalog_digest is None)
+            or (command == "registry" and args.registry_command == "export")
+            or (command == "graph" and args.graph_command == "export")
+        )
+        if not allowed:
+            parser.error("--all-registries is unavailable for this operation")
+        if command == "upgrade" and args.sync_docs:
+            parser.error("Run --all-registries docs sync separately from a workspace upgrade")
+        return
+    if command == "workspace":
+        if args.registry:
+            parser.error("workspace commands take --workspace instead of --registry")
+        return
+    if command == "docs":
+        if args.docs_command == "sync" and args.catalog_digest and args.registry == "root":
+            parser.error("--catalog-digest selects a child catalog")
+        return
+    if command == "upgrade" and args.dry_run:
+        parser.error("Use --all-registries upgrade --dry-run for an upgrade preview")
+    if args.registry:
+        if command == "init" or not hasattr(args, target_name):
+            parser.error("This operation requires an exact path or does not take a registry")
+        selected, _ = load_workspace(args.workspace).registry(args.registry)
+        setattr(args, target_name, str(selected.parent.parent))
+        return
+    if not hasattr(args, target_name):
+        return
+    if args.workspace:
+        root = workspace_root(args.workspace)
+        if path is None:
+            setattr(args, target_name, str(root))
+            return
+        candidate = Path(path).resolve() if command == "init" else resolve_registry_path(path).resolve()
+        if not candidate.is_relative_to(root):
+            raise ValidationError(f"Target is outside the selected workspace: {candidate}")
+    setattr(args, target_name, path or ".")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = build_parser()
+    _suppress_path_defaults(parser)
     args = parser.parse_args(argv)
 
     try:
+        _resolve_target(parser, args)
         payload = args.func(args)
     except (RegistryError, ValidationError, GuardError, ValueError, FileNotFoundError) as exc:
         _print({"passed": False, "error": str(exc)}, args.output_format)

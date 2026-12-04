@@ -32,3 +32,18 @@ class SchemaInventoryCertificationTests(unittest.TestCase):
         self.assertEqual(schema["properties"]["release"]["properties"]["boundary_ids"]["type"], "array")
         self.assertEqual(schema["properties"]["summary"]["properties"]["boundary_ids"]["type"], "array")
         self.assertEqual(schema["properties"]["summary"]["properties"]["boundary_count"]["type"], "integer")
+
+    def test_registry_schema_declares_workspace_fields_with_local_definitions(self) -> None:
+        schema = json.loads((REPO_ROOT / ".ssot/schemas/registry.schema.json").read_text(encoding="utf-8"))
+        defs = schema["$defs"]
+        self.assertEqual(defs["repo"]["properties"]["managed_docs"]["$ref"], "#/$defs/managedDocs")
+        self.assertIn("source_locks", defs["managedDocs"]["required"])
+        for name in ("adr", "spec"):
+            self.assertIn("catalog_source", defs[name]["properties"])
+        for section, field in (
+            ("boundary", "workspace_members"), ("release", "workspace_components"), ("release", "delivery_requirements"),
+        ):
+            ref = defs[section]["properties"][field]["items"]["$ref"]
+            self.assertTrue(ref.startswith("#/$defs/"))
+            self.assertIn(ref.removeprefix("#/$defs/"), defs)
+        self.assertIn("workspace_certification_digest", defs["release"]["properties"])

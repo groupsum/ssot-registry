@@ -503,7 +503,7 @@ def test_control_plane_auto_scaffolds_missing_target_claim_wiring(tmp_path: Path
     assert response["lease"]["feature_id"] == "feat:control.missing-wiring"
     context = plane.get_slice_context(response["lease"]["lease_id"])
     assert any(claim["tier"] == "T1" for claim in context["claims"])
-    assert (tmp_path / ".ssot" / "evidence" / "control.missing-wiring" / "t1.json").exists()
+    assert (tmp_path / ".ssot" / "evidence" / "planned" / "control.missing-wiring" / "t1.json").exists()
 
 
 def test_scaffold_target_claim_wiring_allows_unrelated_baseline_validation_drift(tmp_path: Path) -> None:
@@ -519,7 +519,7 @@ def test_scaffold_target_claim_wiring_allows_unrelated_baseline_validation_drift
     assert scaffold["passed"] is True
     assert scaffold["validation_clean"] is False
     assert scaffold["new_validation_failures"] == []
-    assert (tmp_path / ".ssot" / "evidence" / "control.missing-wiring" / "t1.json").exists()
+    assert (tmp_path / ".ssot" / "evidence" / "planned" / "control.missing-wiring" / "t1.json").exists()
 
 
 def test_repair_blocked_transition_scaffolds_and_resolves(tmp_path: Path) -> None:
