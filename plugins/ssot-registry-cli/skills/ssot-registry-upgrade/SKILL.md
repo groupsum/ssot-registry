@@ -1,137 +1,32 @@
 ---
 name: ssot-registry-upgrade
-description: Upgrade a repository to the latest PyPI `ssot-registry`, run the CLI schema migration, validate the migrated SSOT registry, and repair migration blockers such as Windows uv failures, non-canonical JSON, stale document metadata, and out-of-bounds disposition errors.
+description: Migrate a standalone SSOT registry, one workspace registry, the entire workspace, or only its inventory. Use for schema upgrades, interrupted batch recovery, and post-migration validation of retained proofs.
 ---
 
 # SSOT Registry Upgrade
 
-Use this skill for one bounded workflow: run the latest available `ssot-registry` CLI, upgrade `.ssot/registry.json`, validate with the same CLI rail, and repair validation blockers until the registry passes or a concrete blocker remains.
+Run `ssot --version` on the executable you will use for migration and validation. Check the relevant command help if workspace support is uncertain. Use the execution setup in `$ssot-cli` if the installed executable is unavailable or stale. Keep the same runtime and target when resuming a batch.
 
-## Command discipline
+## Choose the migration target
 
-- Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
-- Pick one verified CLI rail for the repo (`ssot`, `ssot-registry`, `ssot-cli`, or `uv run ssot`) and reuse it consistently by substituting that rail into the examples below.
-- Only inspect parser or help text when the user explicitly asks about the CLI surface or when observed runtime behavior contradicts the command patterns documented here.
-## Command Surface
+| User intent | Command | Effect |
+| --- | --- | --- |
+| Standalone registry | `ssot upgrade . --write-report` | Migrates the selected registry and refreshes packaged schemas. |
+| Inventory only | `ssot workspace upgrade --dry-run`, then `ssot workspace upgrade` | Previews and applies the inventory format migration from 1 to 2 when needed. |
+| Workspace root registry | `ssot --registry root upgrade --write-report` | Migrates the root registry and refreshes its schemas. |
+| One child | `ssot --registry repo:api upgrade --write-report` | Migrates the selected child and refreshes its schemas. |
+| Root, children, and inventory | `ssot --all-registries upgrade --dry-run`, then `ssot --all-registries upgrade --write-report` | Preflights all members, commits root and then children, and advances the inventory format after member commits. |
 
-Preferred global rail when already installed and current:
+Registry schema versions and the workspace inventory format version independently. Use `--workspace PATH` before the command to locate an explicit workspace. If a batch is interrupted, rerun the same apply command with the same runtime. Use its per-registry results to diagnose blockers. Complete pending document sync or migration through its original operation before starting a conflicting workspace mutation.
 
-```powershell
-Get-Command ssot
-ssot upgrade . --sync-docs --write-report
-ssot validate . --write-report
-```
+The standalone workflow can use `upgrade . --sync-docs --write-report` when the operator intends to refresh managed templates. Run workspace managed-document sync separately through `$ssot-workspace`. A schema upgrade preserves the chosen catalog revisions.
 
-Use Python package metadata to verify the installed `ssot-registry` version. The CLI does not expose a root `ssot --version` or `ssot-registry --version` command, so do not use version flags as a rail check. If the global executable fails with launcher, canonicalization, or parser-bootstrap errors, treat it as unavailable and use the repo-local `uv` rail.
+## Verify and report
 
-Preferred repo-local `uv` rail when the global CLI is unavailable, stale, or unverified:
+- Run `ssot validate . --write-report` for a standalone registry, or `ssot --registry root validate --write-report` or `ssot --registry repo:api validate --write-report` for one owner.
+- Run `ssot --all-registries validate --write-report` after a workspace upgrade. The aggregate report includes member results and cross-registry reference errors.
+- Verify relevant historical releases in their owning registry. For example, run `ssot --registry repo:api release verify-local --release-id rel:0.1.0 --blocking --no-write-artifacts` for an existing certified release. Preserve frozen snapshots and immutable catalog or release objects byte for byte.
+- If migration reports malformed JSON or stale metadata, inspect the specific path and use a supported CLI repair. Avoid recursively reserializing `.ssot` or rewriting hashed history. Report the proof or document ID if a frozen input cannot be recovered and verified.
+- Report the runtime version, inventory format delta, registry schema deltas, and the upgrade and validation report paths returned by the CLI.
 
-```powershell
-$env:UV_CACHE_DIR='.tmp\uv-cache'
-$env:UV_LINK_MODE='copy'
-uv venv
-uv pip install --upgrade ssot-registry
-uv run python -c "import importlib.metadata as m; print(m.version('ssot-registry'))"
-uv run ssot upgrade . --sync-docs --write-report
-uv run ssot validate . --write-report
-```
-
-Workspace fallback rail when `uv run`, `.venv\Scripts\python.exe`, or launcher shims are blocked:
-
-```powershell
-python -m pip install --upgrade --target .tmp\ssot-pypi-site ssot-registry
-$env:PYTHONPATH='.tmp\ssot-pypi-site'
-python -c "import importlib.metadata as m; print(m.version('ssot-registry'))"
-python -m ssot_registry upgrade . --sync-docs --write-report
-python -m ssot_registry validate . --write-report
-```
-
-Use absolute paths in `PYTHONPATH` only when required by the host shell; do not copy workstation-specific paths into shared docs or skills.
-
-## Workflow
-
-1. Confirm the repository root contains `.ssot/registry.json`.
-2. Record current `schema_version`, `tooling.ssot_registry_version`, and package pin/lock state.
-3. Verify the latest available CLI rail. Use a current global CLI if present; otherwise install the latest PyPI `ssot-registry` into the workspace with repo-local `uv` cache settings.
-4. Verify the package version from the same execution rail that will run `upgrade`.
-5. Run `ssot upgrade . --sync-docs --write-report`.
-6. If upgrade fails, fix the concrete validation blockers and rerun upgrade.
-7. Run `ssot validate . --write-report` with the same installed CLI.
-8. Report package version, resulting registry `schema_version`, report paths, and any residual warnings separately.
-
-## Corrective Actions
-
-### Windows `uv` or venv failures
-
-Set a repo-local cache before the first `uv` command on Windows, especially when prior runs showed cache or launcher access errors:
-
-```powershell
-$env:UV_CACHE_DIR='.tmp\uv-cache'
-$env:UV_LINK_MODE='copy'
-uv pip install --upgrade ssot-registry
-```
-
-If `uv` or `.venv\Scripts\python.exe` fails with `Access is denied`, use the workspace fallback rail. Do not keep retrying the same blocked interpreter.
-
-### RFC 8785 JCS JSON failures
-
-Newer SSOT versions may require every JSON file under `.ssot` to be canonical JSON: sorted keys, compact separators, no trailing newline, no non-finite numbers.
-
-Repair mechanically and rerun upgrade:
-
-```powershell
-python - <<'PY'
-import json
-from pathlib import Path
-for path in sorted(Path('.ssot').rglob('*.json')):
-    data = json.loads(path.read_text(encoding='utf-8'))
-    path.write_text(json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':'), allow_nan=False), encoding='utf-8')
-PY
-```
-
-In PowerShell, use a here-string piped into `python -` instead of Bash heredoc syntax.
-
-### Out-of-bounds disposition failures
-
-If validation reports `plan.out_of_bounds_disposition is not set`, inspect every feature with:
-
-- `plan.horizon == "out_of_bounds"`
-- `implementation_status in {"partial", "implemented"}`
-
-Set one of:
-
-- `tolerated`: non-targeted, non-certified implementation is accepted.
-- `prohibited`: implementation leakage must be removed or quarantined.
-
-A tolerated out-of-bounds feature needs a non-empty `lifecycle.note`. A prohibited out-of-bounds feature must target lifecycle `removed` and needs release-blocking issue/risk linkage while implementation remains non-absent.
-
-### Document sync and hash failures
-
-If ADR/SPEC document content changes, prefer the CLI sync path. If validation prevents sync from running, reconcile the document fields and registry row metadata together, then rerun `upgrade --sync-docs`.
-
-Common checks:
-
-- document `schema_version` is semver-style.
-- SPEC document `adr_ids` matches the registry row.
-- registry `content_sha256` matches the document content.
-- packaged `ssot-origin`/`ssot-core` docs keep managed/immutable invariants.
-
-## Operating Rules
-
-- Run commands from the repository root unless the user targets another path.
-- Use the same installed package rail for `upgrade` and `validate`.
-- Prefer the CLI upgrade over hand-editing schema fields.
-- Keep `.tmp` installs out of committed artifacts unless the repository explicitly tracks them.
-- Do not claim success until validation passes after migration.
-- If dependency locks cannot be refreshed because the interpreter is blocked, report that separately from registry migration success.
-
-## Expected Output
-
-Report these facts:
-
-- PyPI package version installed.
-- Starting and ending `schema_version`.
-- Upgrade report path, usually `.ssot/reports/upgrade.report.json`.
-- Validation report path, usually `.ssot/reports/validation.report.json`.
-- Whether validation passed.
-- Any warnings or blocked dependency metadata updates.
+For a reported document metadata mismatch, check the document schema version, the SPEC's linked ADR IDs, and the recorded content hash. Refresh authored document metadata in its owner and route a managed-catalog mismatch through the verified upstream source. For an implemented or partially implemented out-of-bounds feature, use `feature plan` to record the disposition that matches the operator's intent. A tolerated feature needs a lifecycle note. A prohibited implementation targets removal and needs release-blocking issue or risk linkage while the implementation remains present.

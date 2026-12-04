@@ -7,6 +7,8 @@ description: Manage boundary entities with full CLI coverage, including scoped f
 
 Use this skill for boundary-only operations.
 
+Use `--registry ID` or `--registry root` to select one workspace owner, replacing the positional path in the examples. A root draft can declare child boundaries with `--members-file`. Freeze each selected child separately before freezing the composed root. `$ssot-proof-chain-and-certification` contains a composed example.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.

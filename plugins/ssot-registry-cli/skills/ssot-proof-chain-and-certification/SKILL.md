@@ -7,6 +7,8 @@ description: Drive the SSOT proof and release phase by creating and linking clai
 
 Use this skill after scope is frozen and implementation plus required tests exist. The job here is proof closure and release progression, not post-freeze implementation delivery.
 
+For a workspace release, keep the owning registry explicit throughout the workflow. Follow [composed releases](references/composed-release.md) when a root release consumes child proofs. Check both the selected release proof and aggregate workspace references at closure.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.

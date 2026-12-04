@@ -7,6 +7,8 @@ description: Manage release entities with full CLI coverage, including claim/evi
 
 Use this skill for release-only operations.
 
+Select the owning registry for each release command. A composed root release uses `--inputs-file` for child certification pins and `--proof-context-file` for tested build provenance. Where a gate declares delivery requirements, supply signed `--receipts-file` evidence from the delivery system. Use `$ssot-proof-chain-and-certification` for the composed workflow.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
