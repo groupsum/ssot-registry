@@ -46,6 +46,9 @@ classifiers = [
   "Topic :: Utilities",
 ]
 
+[project.optional-dependencies]
+delivery = ["cryptography>=42"]
+
 [project.urls]
 Homepage = "https://github.com/groupsum/ssot-registry/tree/main/pkgs/ssot-core"
 Repository = "https://github.com/groupsum/ssot-registry/tree/main/pkgs/ssot-core"

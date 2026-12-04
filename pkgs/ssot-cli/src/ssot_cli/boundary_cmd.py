@@ -36,6 +36,7 @@ def register_boundary(subparsers: argparse._SubParsersAction) -> None:
     add_optional_bool_argument(create, "--frozen", default=False, help_text="Record whether the boundary contents are locked against further scope edits.")
     create.add_argument("--feature-ids", nargs="*", default=[], help="Direct feature ids included in the scoped delivery unit.")
     create.add_argument("--profile-ids", nargs="*", default=[], help="Profile ids included in the scoped delivery unit.")
+    create.add_argument("--members-file", help="JSON file naming child boundaries for a workspace root boundary.")
     create.set_defaults(func=run_create)
 
     get = boundary_sub.add_parser("get", help="Show one boundary.", description="Fetch a single boundary by id.")
@@ -56,6 +57,7 @@ def register_boundary(subparsers: argparse._SubParsersAction) -> None:
     update.add_argument("--body-file", default=None, help="Path to a UTF-8 text file containing the replacement boundary body.")
     update.add_argument("--status", choices=["draft", "active", "frozen", "retired"], default=None, help="Updated lifecycle state.")
     add_optional_bool_argument(update, "--frozen", default=None, help_text="Change whether the boundary is locked against scope edits.")
+    update.add_argument("--members-file", help="Replace the child boundaries of a draft workspace boundary.")
     update.set_defaults(func=run_update)
 
     delete = boundary_sub.add_parser("delete", help="Delete a boundary.", description="Remove a boundary record from the registry.")
@@ -115,6 +117,11 @@ def run_create(args: argparse.Namespace) -> dict[str, object]:
         "feature_ids": args.feature_ids,
         "profile_ids": args.profile_ids,
     }
+    if args.members_file:
+        from ssot_registry.api.workspace_proof import parse_members
+        from ssot_registry.util.jsonio import load_json
+
+        row["workspace_members"] = parse_members(load_json(args.members_file))
     return create_entity(args.path, "boundaries", row)
 
 
@@ -129,6 +136,11 @@ def run_list(args: argparse.Namespace) -> dict[str, object]:
 def run_update(args: argparse.Namespace) -> dict[str, object]:
     body = load_text_argument(inline_value=args.body, file_value=args.body_file, label="boundary")
     changes = compact_dict({"title": args.title, "body": body, "status": args.status, "frozen": args.frozen})
+    if args.members_file:
+        from ssot_registry.api.workspace_proof import parse_members
+        from ssot_registry.util.jsonio import load_json
+
+        changes["workspace_members"] = parse_members(load_json(args.members_file))
     if not changes:
         raise ValueError("At least one update field is required")
     return update_entity(args.path, "boundaries", args.id, changes)
