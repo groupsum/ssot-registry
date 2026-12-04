@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssot-registry"
-version = "0.2.26"
+version = "0.3.0"
 description = "Umbrella distribution for SSOT that installs the core runtime and primary CLI together."
 readme = "README.md"
 requires-python = ">=3.11,<3.16"
@@ -13,10 +13,10 @@ authors = [
   { name = "Jacob Stewart", email = "jacob@swarmauri.com" }
 ]
 dependencies = [
-  "ssot-core==0.2.26",
-  "ssot-cli>=0.1.20,<0.2.0",
-  "ssot-contracts==0.2.26",
-  "ssot-pack-contracts>=0.2.23,<0.3.0",
+  "ssot-core==0.3.0",
+  "ssot-cli>=0.2.0,<0.3.0",
+  "ssot-contracts==0.3.0",
+  "ssot-pack-contracts>=0.2.24,<0.3.0",
 ]
 keywords = ["ssot", "bundle", "registry", "cli", "governance", "release-management", "developer-tools"]
 classifiers = [
@@ -49,9 +49,9 @@ classifiers = [
   "Topic :: Utilities",
 ]
 [project.optional-dependencies]
-mcp = ["ssot-mcp>=0.1.8,<0.2.0"]
-tui = ["ssot-tui>=0.1.20,<0.2.0"]
-all = ["ssot-mcp>=0.1.8,<0.2.0", "ssot-tui>=0.1.20,<0.2.0"]
+mcp = ["ssot-mcp>=0.2.0,<0.3.0"]
+tui = ["ssot-tui>=0.2.0,<0.3.0"]
+all = ["ssot-mcp>=0.2.0,<0.3.0", "ssot-tui>=0.2.0,<0.3.0"]
 
 [project.urls]
 Homepage = "https://github.com/groupsum/ssot-registry/tree/main/pkgs/ssot-registry"

@@ -1,6 +1,6 @@
 {
   "name": "ssot-cli",
-  "version": "0.1.0+codex.20260713050715",
+  "version": "0.2.0",
   "description": "Operate SSOT registries and monorepo workspaces through the SSOT CLI.",
   "author": {
     "name": "Swarmauri",
