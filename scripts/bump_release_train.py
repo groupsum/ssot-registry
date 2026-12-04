@@ -16,10 +16,7 @@ except ModuleNotFoundError:  # pragma: no cover
 from bump_pyproject_version import bump_version, read_project_version, write_project_version
 from release_metadata import CORE_PACKAGES, NPM_PACKAGE_INFOS, PACKAGE_INFOS, expected_dependency_specs, resolve_npm_targets, resolve_targets
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
-    import tomli as tomllib
+import tomllib
 
 
 def _read_project_dependencies(pyproject_path: Path) -> dict[str, str]:

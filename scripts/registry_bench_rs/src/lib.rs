@@ -11,7 +11,7 @@ fn parse_registry(payload: &[u8]) -> PyResult<Value> {
 fn dump_registry(py: Python<'_>, registry: &Value) -> PyResult<Py<PyBytes>> {
     let bytes = serde_json::to_vec(registry)
         .map_err(|err| PyErr::new::<pyo3::exceptions::PyValueError, _>(err.to_string()))?;
-    Ok(PyBytes::new_bound(py, &bytes).into())
+    Ok(PyBytes::new(py, &bytes).unbind())
 }
 
 fn section<'a>(registry: &'a Value, name: &str) -> PyResult<&'a Vec<Value>> {
@@ -82,12 +82,12 @@ fn create_feature(py: Python<'_>, payload: &[u8], index: usize) -> PyResult<Py<P
 }
 
 #[pyfunction]
-fn read_feature(py: Python<'_>, payload: &[u8], entity_id: &str) -> PyResult<PyObject> {
+fn read_feature(py: Python<'_>, payload: &[u8], entity_id: &str) -> PyResult<Py<PyAny>> {
     let registry = parse_registry(payload)?;
     let row = row_by_id(section(&registry, "features")?, entity_id)?;
     let obj = pythonize(py, row)
         .map_err(|err| PyErr::new::<pyo3::exceptions::PyValueError, _>(err.to_string()))?;
-    Ok(obj.into())
+    Ok(obj.unbind())
 }
 
 #[pyfunction]
@@ -126,7 +126,7 @@ fn list_features(payload: &[u8]) -> PyResult<Vec<String>> {
 }
 
 #[pyfunction]
-fn traverse_children(py: Python<'_>, payload: &[u8], feature_id: &str) -> PyResult<PyObject> {
+fn traverse_children(py: Python<'_>, payload: &[u8], feature_id: &str) -> PyResult<Py<PyAny>> {
     let registry = parse_registry(payload)?;
     let features = read_index(&registry, "features")?;
     let claims = read_index(&registry, "claims")?;
@@ -159,11 +159,11 @@ fn traverse_children(py: Python<'_>, payload: &[u8], feature_id: &str) -> PyResu
     }
     let obj = pythonize(py, &rows)
         .map_err(|err| PyErr::new::<pyo3::exceptions::PyValueError, _>(err.to_string()))?;
-    Ok(obj.into())
+    Ok(obj.unbind())
 }
 
 #[pyfunction]
-fn traverse_parents(py: Python<'_>, payload: &[u8], test_id: &str) -> PyResult<PyObject> {
+fn traverse_parents(py: Python<'_>, payload: &[u8], test_id: &str) -> PyResult<Py<PyAny>> {
     let registry = parse_registry(payload)?;
     let features = read_index(&registry, "features")?;
     let claims = read_index(&registry, "claims")?;
@@ -196,7 +196,7 @@ fn traverse_parents(py: Python<'_>, payload: &[u8], test_id: &str) -> PyResult<P
     }
     let obj = pythonize(py, &rows)
         .map_err(|err| PyErr::new::<pyo3::exceptions::PyValueError, _>(err.to_string()))?;
-    Ok(obj.into())
+    Ok(obj.unbind())
 }
 
 #[pyfunction]

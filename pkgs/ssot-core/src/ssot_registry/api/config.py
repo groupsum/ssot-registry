@@ -9,10 +9,7 @@ from ssot_registry.util.errors import ValidationError
 from .graph import export_graph
 from .validate import validate_registry
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python < 3.11
-    import tomli as tomllib
+import tomllib
 
 
 CONFIG_RELATIVE_PATH = ".ssot/ssot.toml"

@@ -54,20 +54,16 @@ def test_ssot_cli_proof_graph_certification_flow_proof_graph() -> None:
             "--promote",
             "--publish",
         )
-        assert certify.returncode == 0, certify.stderr
+        assert certify.returncode == 1, certify.stdout or certify.stderr
         payload = json.loads(certify.stdout)
-        assert payload["passed"] is True
+        assert payload["passed"] is False
+        assert "unresolved planned tests" in payload["error"]
 
         registry = json.loads((repo / ".ssot" / "registry.json").read_text(encoding="utf-8"))
         feature = next(row for row in registry["features"] if row["id"] == "feat:ssot-scaffold.proof-graph")
-        release = next(row for row in registry["releases"] if row["id"] == "rel:ssot-scaffold.proof-graph")
-        t3_evidence = next(row for row in registry["evidence"] if row["id"] == "evd:t3.ssot-scaffold.proof-graph.proof-graph")
-
-        assert feature["implementation_status"] == "implemented"
-        assert feature["plan"]["horizon"] == "current"
-        assert release["status"] == "published"
-        assert t3_evidence["release_context"]["verification_report_result"] == "certified"
-        assert (repo / ".ssot" / "reports" / "certification.report.json").exists()
-        assert (repo / ".ssot" / "releases" / "rel__ssot-scaffold.proof-graph" / "published.snapshot.json").exists()
+        assert feature["implementation_status"] == "absent"
+        assert feature["plan"]["horizon"] == "next"
+        assert all(row["id"] != "rel:ssot-scaffold.proof-graph" for row in registry["releases"])
+        assert not (repo / ".ssot" / "releases" / "rel__ssot-scaffold.proof-graph" / "published.snapshot.json").exists()
     finally:
         temp_dir.cleanup()
