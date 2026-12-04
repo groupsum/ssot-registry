@@ -62,6 +62,7 @@
       "--feature-ids",
       "--frozen",
       "--id",
+      "--members-file",
       "--no-frozen",
       "--profile-ids",
       "--status",
@@ -97,6 +98,7 @@
       "--body-file",
       "--frozen",
       "--id",
+      "--members-file",
       "--no-frozen",
       "--status",
       "--title"
@@ -198,6 +200,17 @@
       "--include-claims",
       "--include-evidence",
       "--profiles"
+    ],
+    "docs": [],
+    "docs set-mode": [
+      "--apply",
+      "--mode"
+    ],
+    "docs status": [],
+    "docs sync": [
+      "--catalog-digest",
+      "--dry-run",
+      "--source"
     ],
     "evidence": [],
     "evidence create": [
@@ -383,6 +396,7 @@
       "--output"
     ],
     "init": [
+      "--docs-mode",
       "--force",
       "--repo-id",
       "--repo-name",
@@ -570,6 +584,7 @@
       "--id"
     ],
     "release certify": [
+      "--proof-context-file",
       "--release-id",
       "--write-report"
     ],
@@ -581,6 +596,7 @@
       "--claim-ids",
       "--evidence-ids",
       "--id",
+      "--inputs-file",
       "--status",
       "--version"
     ],
@@ -594,9 +610,11 @@
       "--ids"
     ],
     "release promote": [
+      "--receipts-file",
       "--release-id"
     ],
     "release publish": [
+      "--receipts-file",
       "--release-id"
     ],
     "release remove-boundary": [
@@ -621,6 +639,7 @@
       "--boundary-id",
       "--boundary-ids",
       "--id",
+      "--inputs-file",
       "--status",
       "--version"
     ],
@@ -816,6 +835,7 @@
       "--title"
     ],
     "upgrade": [
+      "--dry-run",
       "--sync-docs",
       "--target-version",
       "--write-report"
@@ -864,12 +884,34 @@
       "--lease-id",
       "--ttl-seconds",
       "--worker-id"
+    ],
+    "workspace": [],
+    "workspace add": [
+      "--path"
+    ],
+    "workspace init": [],
+    "workspace list": [],
+    "workspace move": [
+      "--id",
+      "--path"
+    ],
+    "workspace remove": [
+      "--id"
+    ],
+    "workspace show": [
+      "--id"
+    ],
+    "workspace upgrade": [
+      "--dry-run"
     ]
   },
   "global_flags": [
+    "--all-registries",
     "--output-file",
     "--output-format",
-    "--version"
+    "--registry",
+    "--version",
+    "--workspace"
   ],
   "subcommand_paths": [
     "adr",
@@ -920,6 +962,10 @@
     "conformance profile list",
     "conformance run",
     "conformance scaffold",
+    "docs",
+    "docs set-mode",
+    "docs status",
+    "docs sync",
     "evidence",
     "evidence create",
     "evidence delete",
@@ -1053,7 +1099,15 @@
     "worker claim-next",
     "worker events",
     "worker register",
-    "worker renew"
+    "worker renew",
+    "workspace",
+    "workspace add",
+    "workspace init",
+    "workspace list",
+    "workspace move",
+    "workspace remove",
+    "workspace show",
+    "workspace upgrade"
   ],
   "top_level_commands": [
     "adr",
@@ -1062,6 +1116,7 @@
     "claim",
     "config",
     "conformance",
+    "docs",
     "evidence",
     "feature",
     "graph",
@@ -1079,6 +1134,7 @@
     "test",
     "upgrade",
     "validate",
-    "worker"
+    "worker",
+    "workspace"
   ]
 }

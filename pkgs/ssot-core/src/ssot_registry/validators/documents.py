@@ -16,7 +16,8 @@ from ssot_registry.model.document import (
     reservation_kind_key,
 )
 from ssot_registry.model.registry import normalize_repo_kind
-from ssot_registry.util.document_io import load_document_yaml, validate_document_payload
+from ssot_registry.util.document_io import load_document_text, load_document_yaml, validate_document_payload
+from ssot_registry.util.errors import ValidationError
 from ssot_registry.util.fs import sha256_normalized_text_path
 from ssot_registry.version import __version__
 
@@ -69,7 +70,12 @@ def validate_document_rows(
     index: dict[str, dict[str, dict[str, Any]]],
     repo_root: Path,
     failures: list[str],
+    *,
+    managed_rows: dict[str, dict[str, Any]] | None = None,
+    managed_blobs: dict[str, bytes] | None = None,
 ) -> None:
+    managed_rows = managed_rows or {}
+    managed_blobs = managed_blobs or {}
     reservations = registry.get("document_id_reservations", {})
     paths = registry.get("paths", {})
     repo = registry.get("repo", {})
@@ -120,6 +126,7 @@ def validate_document_rows(
             immutable = row.get("immutable")
             package_version = row.get("package_version")
             content_sha256 = row.get("content_sha256")
+            catalog_backed = "catalog_source" in row
 
             if not isinstance(number, int) or number < 1:
                 failures.append(f"{prefix}.number must be an integer >= 1")
@@ -160,7 +167,16 @@ def validate_document_rows(
                 if not document_path_has_supported_suffix(relative_path):
                     failures.append(f"{prefix}.path must end with .json or .yaml")
                 full_path = repo_root / relative_path
-                if not full_path.exists():
+                if catalog_backed:
+                    if managed_rows.get(entity_id) != row or content_sha256 not in managed_blobs:
+                        failures.append(f"{prefix} cannot resolve its locked catalog object")
+                    else:
+                        try:
+                            payload = load_document_text(managed_blobs[content_sha256].decode("utf-8"), source=relative_path)
+                            validate_document_payload(kind, payload, expected_row=row)
+                        except (ValueError, ValidationError) as exc:
+                            failures.append(f"{prefix} document content is invalid: {exc}")
+                elif not full_path.exists():
                     failures.append(f"{prefix}.path does not exist: {relative_path}")
                 else:
                     actual_sha256 = sha256_normalized_text_path(full_path)
@@ -256,7 +272,7 @@ def validate_document_rows(
             if status != "superseded" and isinstance(superseded_by, list) and superseded_by:
                 failures.append(f"{prefix}.superseded_by must be empty unless status is superseded")
 
-            if repo_kind == "repo-local" and origin in {"ssot-origin", "extension-pack"}:
+            if not catalog_backed and repo_kind == "repo-local" and origin in {"ssot-origin", "extension-pack"}:
                 manifest_entry = manifest_lookup[section].get(entity_id)
                 if manifest_entry is None:
                     if origin == "extension-pack":

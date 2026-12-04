@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from ssot_registry.util.errors import ValidationError
-from ssot_registry.util.registry_lock import save_registry_json_locked
+from ssot_registry.util.registry_lock import RegistryFileLock, save_registry_json_locked, write_json_atomic
 
 
 def _repo_root_for_registry_path(registry_path: str | Path) -> Path:
@@ -25,13 +25,23 @@ def save_registry(
     *,
     repo_root: str | Path | None = None,
     action: str = "saving registry",
+    workspace_lifecycle: bool = False,
 ) -> dict[str, object]:
     from .validate import validate_registry_document
+    from .workspace_proof import protect_workspace_rows
+    from ssot_registry.util.jsonio import load_json
 
     resolved_repo_root = Path(repo_root) if repo_root is not None else _repo_root_for_registry_path(registry_path)
     report = validate_registry_document(registry, registry_path, resolved_repo_root)
     if not report["passed"]:
         detail = "; ".join(report["failures"])
         raise ValidationError(f"Registry validation failed before {action}: {detail}")
-    save_registry_unchecked(registry_path, registry)
+    target = Path(registry_path)
+    with RegistryFileLock(target, reason=action):
+        if target.is_file():
+            current = load_json(target)
+            if current.get("repo", {}).get("managed_docs") != registry.get("repo", {}).get("managed_docs"):
+                raise ValidationError("Managed document storage or locks changed; reload the registry before writing")
+            protect_workspace_rows(resolved_repo_root, current, registry, lifecycle=workspace_lifecycle)
+        write_json_atomic(target, registry)
     return report

@@ -332,7 +332,9 @@ def _validate_and_save(registry_path: Path, repo_root: Path, registry: dict[str,
 
 
 def load_document_payload_for_row(repo_root: Path, row: dict[str, Any], kind: str) -> dict[str, Any]:
-    payload = normalize_document_payload(kind, load_document_yaml(repo_root / row["path"]))
+    from .document_catalog import managed_document_path
+
+    payload = normalize_document_payload(kind, load_document_yaml(managed_document_path(repo_root, row)))
     validate_document_payload(kind, payload, expected_row=row)
     return payload
 
@@ -747,6 +749,8 @@ def sync_documents_in_memory(registry: dict[str, Any], repo_root: Path, kind: st
 
 def sync_documents(path: str | Path, kind: str) -> dict[str, Any]:
     registry_path, repo_root, registry = load_registry(path)
+    if registry.get("repo", {}).get("managed_docs") is not None:
+        raise ValidationError("Run docs sync to update documents for a catalog-backed registry")
     section = section_for_document_kind(kind)
     if _repo_kind(registry) in {"ssot-core", "ssot-origin", "extension-pack"}:
         return {

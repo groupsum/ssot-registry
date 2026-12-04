@@ -25,6 +25,7 @@ from ssot_registry.util.fs import sha256_normalized_text_path
 
 from .documents import _validate_and_save
 from .load import load_registry
+from .workspace import serialized_workspace_write
 
 
 def inspect_pack(package: str) -> dict[str, Any]:
@@ -325,6 +326,7 @@ def _ensure_extension_reservation(registry: dict[str, Any], kind: str, entry: di
     )
 
 
+@serialized_workspace_write
 def sync_pack(
     path: str | Path,
     package: str,
@@ -367,6 +369,20 @@ def sync_pack(
         }
 
     registry_path, repo_root, registry = load_registry(path)
+    from . import document_catalog as catalog
+    from .document_proof import retain_legacy_inputs, verify_frozen_documents
+    from .workspace import find_workspace
+
+    workspace = find_workspace(repo_root)
+    workspace_root = workspace is not None and workspace == repo_root.resolve()
+    if not dry_run and catalog.catalog_state(registry) is not None and not workspace_root:
+        raise ValidationError("Sync packs at the workspace root, then run docs sync --source PACK_ID")
+    if not dry_run and workspace_root:
+        if (catalog.catalog_dir(repo_root) / "sync-pending.json").is_file():
+            raise ValidationError("Resume the pending workspace document sync before modifying its catalog")
+        history = []
+        verify_frozen_documents(repo_root, registry, changing_catalog=True, history=history)
+        retain_legacy_inputs(repo_root, history)
     metadata = load_pack_metadata(package)
     _check_pin(metadata, pin)
     package_version = str(metadata["version"])
@@ -461,6 +477,14 @@ def sync_pack(
             section = section_for_document_kind(document_kind)
             registry[section] = sorted(registry.get(section, []), key=lambda row: (row.get("number", 0), row.get("id", "")))
         _validate_and_save(registry_path, repo_root, registry, f"syncing pack {package}")
+    published_digest = None
+    if not dry_run and workspace_root and kind is None:
+        source = _pack_id(metadata)
+        if any(entry.get("source_pack_id") == source for entry in entries):
+            manifest, blobs = catalog.materialized_pack_catalog(repo_root, registry, source, package_version, touched_ids)
+            catalog.verify_source_revision(repo_root, manifest)
+            published_digest = catalog.save_catalog(repo_root, manifest, blobs)
+            catalog.publish_catalog(repo_root, source, published_digest)
 
     result: dict[str, Any] = {
         "passed": True,
@@ -483,4 +507,6 @@ def sync_pack(
         result["resolved"] = entries
     if include_reservations:
         result["reservations"] = reservation_changes
+    if published_digest is not None:
+        result["catalog_digest"] = f"sha256:{published_digest}"
     return result
