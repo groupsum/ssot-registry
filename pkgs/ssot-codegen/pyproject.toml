@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssot-codegen"
-version = "0.2.26"
+version = "0.3.0"
 description = "Generators for SSOT contract, CLI, and TUI artifacts."
 readme = "README.md"
 requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
-  "ssot-contracts==0.2.26",
-  "ssot-views==0.2.26",
+  "ssot-contracts==0.3.0",
+  "ssot-views==0.3.0",
 ]
 keywords = ["ssot", "codegen", "generators", "contracts", "metadata", "automation", "registry"]
 classifiers = [

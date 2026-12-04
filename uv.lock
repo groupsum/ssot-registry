@@ -1662,7 +1662,7 @@ wheels = [
 
 [[package]]
 name = "ssot-cli"
-version = "0.1.20"
+version = "0.2.0"
 source = { editable = "pkgs/ssot-cli" }
 dependencies = [
     { name = "ssot-conformance" },
@@ -1681,7 +1681,7 @@ requires-dist = [
 
 [[package]]
 name = "ssot-codegen"
-version = "0.2.26"
+version = "0.3.0"
 source = { editable = "pkgs/ssot-codegen" }
 dependencies = [
     { name = "ssot-contracts" },
@@ -1696,7 +1696,7 @@ requires-dist = [
 
 [[package]]
 name = "ssot-conformance"
-version = "0.2.26"
+version = "0.3.0"
 source = { editable = "pkgs/ssot-conformance" }
 dependencies = [
     { name = "ssot-contracts" },
@@ -1711,12 +1711,12 @@ requires-dist = [
 
 [[package]]
 name = "ssot-contracts"
-version = "0.2.26"
+version = "0.3.0"
 source = { editable = "pkgs/ssot-contracts" }
 
 [[package]]
 name = "ssot-core"
-version = "0.2.26"
+version = "0.3.0"
 source = { editable = "pkgs/ssot-core" }
 dependencies = [
     { name = "orjson" },
@@ -1742,7 +1742,7 @@ provides-extras = ["delivery"]
 
 [[package]]
 name = "ssot-mcp"
-version = "0.1.8"
+version = "0.2.0"
 source = { editable = "pkgs/ssot-mcp" }
 dependencies = [
     { name = "mcp" },
@@ -1757,12 +1757,12 @@ requires-dist = [
 
 [[package]]
 name = "ssot-pack-contracts"
-version = "0.2.23"
+version = "0.2.24"
 source = { editable = "pkgs/ssot-pack-contracts" }
 
 [[package]]
 name = "ssot-registry"
-version = "0.2.26"
+version = "0.3.0"
 source = { editable = "pkgs/ssot-registry" }
 dependencies = [
     { name = "ssot-cli" },
@@ -1798,7 +1798,7 @@ provides-extras = ["mcp", "tui", "all"]
 
 [[package]]
 name = "ssot-tui"
-version = "0.1.20"
+version = "0.2.0"
 source = { editable = "pkgs/ssot-tui" }
 dependencies = [
     { name = "ssot-contracts" },
@@ -1815,7 +1815,7 @@ requires-dist = [
 
 [[package]]
 name = "ssot-views"
-version = "0.2.26"
+version = "0.3.0"
 source = { editable = "pkgs/ssot-views" }
 dependencies = [
     { name = "ssot-contracts" },

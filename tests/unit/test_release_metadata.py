@@ -113,29 +113,21 @@ class ReleaseMetadataTests(unittest.TestCase):
         payload = json.loads(_run_release_metadata("show").stdout)
         pack_contracts_version = payload["packages"]["ssot-pack-contracts"]["version"]
         registry_version = payload["packages"]["ssot-registry"]["version"]
-        mcp_version = payload["packages"]["ssot-mcp"]["version"]
-        tui_version = payload["packages"]["ssot-tui"]["version"]
         self.assertLessEqual(Version(pack_contracts_version).release, Version(registry_version).release)
-        self.assertEqual(
-            payload["packages"]["ssot-core"]["dependencies"]["ssot-pack-contracts"],
-            f"ssot-pack-contracts>={pack_contracts_version},<0.3.0",
-        )
-        self.assertEqual(
-            payload["packages"]["ssot-registry"]["dependencies"]["ssot-pack-contracts"],
-            f"ssot-pack-contracts>={pack_contracts_version},<0.3.0",
-        )
-        self.assertEqual(
-            payload["packages"]["ssot-cli"]["dependencies"]["ssot-pack-contracts"],
-            f"ssot-pack-contracts>={pack_contracts_version},<0.3.0",
-        )
-        self.assertEqual(
-            payload["packages"]["ssot-registry"]["dependencies"]["ssot-tui"],
-            f"ssot-tui>={tui_version},<0.2.0",
-        )
-        self.assertEqual(
-            payload["packages"]["ssot-registry"]["dependencies"]["ssot-mcp"],
-            f"ssot-mcp>={mcp_version},<0.2.0",
-        )
+        for package, dependency in (
+            ("ssot-core", "ssot-pack-contracts"),
+            ("ssot-registry", "ssot-pack-contracts"),
+            ("ssot-cli", "ssot-pack-contracts"),
+            ("ssot-registry", "ssot-tui"),
+            ("ssot-registry", "ssot-mcp"),
+        ):
+            with self.subTest(package=package, dependency=dependency):
+                version = payload["packages"][dependency]["version"]
+                parsed = Version(version)
+                self.assertEqual(
+                    payload["packages"][package]["dependencies"][dependency],
+                    f"{dependency}>={version},<{parsed.major}.{parsed.minor + 1}.0",
+                )
 
 
 if __name__ == "__main__":
