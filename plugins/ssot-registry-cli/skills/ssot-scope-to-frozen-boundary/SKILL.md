@@ -7,6 +7,8 @@ description: Drive SSOT target-setting from planned features to a frozen deliver
 
 Use this skill after ADRs, SPECs, and features already exist and the task is to turn scope into a frozen boundary.
 
+Pick the owning registry before collecting feature and profile IDs. Replace the positional path with `--registry ID` for an enrolled member. A workspace root uses `--members-file` to declare the exact child boundaries. Freeze each of those children in its own registry before freezing the root. Root freeze pins their snapshots. See `$ssot-proof-chain-and-certification` for the full example.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
@@ -35,7 +37,7 @@ Use this skill after ADRs, SPECs, and features already exist and the task is to 
 ssot feature get . --id feat:demo.change
 ssot boundary list .
 ssot boundary create . --id bnd:demo.change --title "Demo change boundary" --feature-ids feat:demo.change
-ssot boundary add-profile . --boundary-id bnd:demo.change --profile-ids prf:demo.bundle
+ssot boundary add-profile . --id bnd:demo.change --profile-ids prf:demo.bundle
 ssot validate .
 ssot boundary freeze . --boundary-id bnd:demo.change
 ```

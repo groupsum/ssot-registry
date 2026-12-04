@@ -39,6 +39,8 @@ If any barrier fails:
 
 ## Status convergence
 
+Run status convergence within each affected registry. Keep the registry owner on the step and its resulting artifacts. Use aggregate validation at closure to resolve cross-registry references.
+
 `registry sync-statuses` is mandatory:
 
 - after test/evidence updates
