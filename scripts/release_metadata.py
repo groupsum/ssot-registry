@@ -19,10 +19,7 @@ except ModuleNotFoundError:  # pragma: no cover
         from pip._vendor.packaging.specifiers import SpecifierSet
         from pip._vendor.packaging.version import Version
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
-    import tomli as tomllib
+import tomllib
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]

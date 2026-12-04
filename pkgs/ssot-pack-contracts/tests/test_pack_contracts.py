@@ -101,7 +101,7 @@ def _write_pack(root: Path, package_name: str = "example_governance_pack", dist_
                     "description": "Installable SSOT governance pack.",
                 },
                 "compatibility": {
-                    "python": ">=3.10,<3.15",
+                    "python": ">=3.11,<3.16",
                     "ssot_registry_schema": ">=0.4.0",
                     "ssot_pack_contract": ">=1.0.0",
                 },
