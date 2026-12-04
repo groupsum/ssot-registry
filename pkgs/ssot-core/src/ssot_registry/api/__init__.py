@@ -70,6 +70,7 @@ from .save import save_registry, save_registry_unchecked
 from .status_sync import sync_automated_statuses
 from .test_execution import run_boundary_tests, run_resolved_test_rows, run_spec_tests, run_tests
 from .upgrade import upgrade_registry
+from .workspace_upgrade import upgrade_all_registries, upgrade_workspace_format
 from .validate import validate_registry
 
 __all__ = [
@@ -158,4 +159,6 @@ __all__ = [
     "run_boundary_tests",
     "run_resolved_test_rows",
     "upgrade_registry",
+    "upgrade_all_registries",
+    "upgrade_workspace_format",
 ]

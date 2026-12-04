@@ -42,6 +42,7 @@ def register_release(subparsers: argparse._SubParsersAction) -> None:
     create.add_argument("--boundary-ids", nargs="*", default=None, help="Additional frozen boundary ids to include in the release scope. The primary --boundary-id is always included.")
     create.add_argument("--claim-ids", nargs="*", default=[], help="Claim ids bundled into the release.")
     create.add_argument("--evidence-ids", nargs="*", default=[], help="Evidence ids bundled into the release.")
+    create.add_argument("--inputs-file", help="JSON file pinning component certifications and delivery requirements.")
     create.set_defaults(func=run_create)
 
     get = release_sub.add_parser("get", help="Show one release.", description="Fetch a single release record by id.")
@@ -63,6 +64,7 @@ def register_release(subparsers: argparse._SubParsersAction) -> None:
     update.add_argument("--status", choices=["draft", "candidate", "certified", "promoted", "published", "revoked"], default=None, help="Updated publication stage.")
     update.add_argument("--boundary-id", default=None, help="Replacement primary boundary id that defines the release scope.")
     update.add_argument("--boundary-ids", nargs="*", default=None, help="Replacement full boundary-id list for the release scope.")
+    update.add_argument("--inputs-file", help="Replace component certification pins and delivery requirements on a candidate.")
     update.set_defaults(func=run_update)
 
     delete = release_sub.add_parser("delete", help="Delete a release.", description="Remove a release record from the registry.")
@@ -110,16 +112,19 @@ def register_release(subparsers: argparse._SubParsersAction) -> None:
     add_path_argument(certify)
     certify.add_argument("--release-id", default=None, help="Release id to certify. Omit to use the active release.")
     certify.add_argument("--write-report", action="store_true", help="Write the certification report to the repository for audit review.")
+    certify.add_argument("--proof-context-file", help="JSON file describing immutable sources, artifacts and tested components.")
     certify.set_defaults(func=run_certify)
 
     promote = release_sub.add_parser("promote", help="Promote a certified release.", description="Advance a certified release to the promoted state and emit a snapshot.")
     add_path_argument(promote)
     promote.add_argument("--release-id", default=None, help="Release id to promote. Omit to use the active release.")
+    promote.add_argument("--receipts-file", help="JSON file containing signed promotion receipts.")
     promote.set_defaults(func=run_promote)
 
     publish = release_sub.add_parser("publish", help="Publish a promoted release.", description="Advance a promoted release to the published state and emit a published snapshot.")
     add_path_argument(publish)
     publish.add_argument("--release-id", default=None, help="Release id to publish. Omit to use the active release.")
+    publish.add_argument("--receipts-file", help="JSON file containing signed publication receipts.")
     publish.set_defaults(func=run_publish)
 
     verify_local = release_sub.add_parser(
@@ -155,6 +160,11 @@ def run_create(args: argparse.Namespace) -> dict[str, object]:
         "claim_ids": args.claim_ids,
         "evidence_ids": args.evidence_ids,
     }
+    if args.inputs_file:
+        from ssot_registry.api.workspace_proof import parse_inputs
+        from ssot_registry.util.jsonio import load_json
+
+        row.update(parse_inputs(load_json(args.inputs_file)))
     return create_entity(args.path, "releases", row)
 
 
@@ -182,6 +192,11 @@ def run_update(args: argparse.Namespace) -> dict[str, object]:
         "boundary_id": args.boundary_id or (boundary_ids[0] if boundary_ids else None),
         "boundary_ids": boundary_ids,
     })
+    if args.inputs_file:
+        from ssot_registry.api.workspace_proof import parse_inputs
+        from ssot_registry.util.jsonio import load_json
+
+        changes.update(parse_inputs(load_json(args.inputs_file)))
     if not changes:
         raise ValueError("At least one update field is required")
     return update_entity(args.path, "releases", args.id, changes)
@@ -216,15 +231,24 @@ def run_remove_boundary(args: argparse.Namespace) -> dict[str, object]:
 
 
 def run_certify(args: argparse.Namespace) -> dict[str, object]:
-    return certify_release(path=args.path, release_id=args.release_id, write_report=args.write_report)
+    from ssot_registry.util.jsonio import load_json
+
+    return certify_release(path=args.path, release_id=args.release_id, write_report=args.write_report,
+                           proof_context=load_json(args.proof_context_file) if args.proof_context_file else None)
 
 
 def run_promote(args: argparse.Namespace) -> dict[str, object]:
-    return promote_release(path=args.path, release_id=args.release_id)
+    from ssot_registry.util.jsonio import load_json
+
+    return promote_release(path=args.path, release_id=args.release_id,
+                           receipts=load_json(args.receipts_file) if args.receipts_file else None)
 
 
 def run_publish(args: argparse.Namespace) -> dict[str, object]:
-    return publish_release(path=args.path, release_id=args.release_id)
+    from ssot_registry.util.jsonio import load_json
+
+    return publish_release(path=args.path, release_id=args.release_id,
+                           receipts=load_json(args.receipts_file) if args.receipts_file else None)
 
 
 def run_verify_local(args: argparse.Namespace) -> dict[str, object]:

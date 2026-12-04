@@ -196,6 +196,21 @@ def verify_local_release(
     if not validation["passed"]:
         failures.extend(str(item) for item in validation.get("failures", []))
 
+    from .document_proof import verify_release_documents
+    from .workspace_proof import verify_components, verify_owned_certification
+    from ssot_registry.guards.certification import release_boundary_ids
+    from ssot_registry.util.errors import ValidationError
+
+    frozen_documents = {}
+    release = next((row for row in registry["releases"] if row["id"] == selected_release_id), None)
+    if release is not None:
+        try:
+            frozen_documents = verify_release_documents(repo_root, registry, release_boundary_ids(release))
+            verify_components(repo_root, registry, release)
+            verify_owned_certification(repo_root, registry, release)
+        except (ValidationError, OSError, ValueError) as exc:
+            failures.append(str(exc))
+
     snapshot_result = build_source_snapshot(path, release_id=selected_release_id, path_policy=path_policy)
     artifact_result = build_artifact_manifest(
         path,
@@ -217,6 +232,7 @@ def verify_local_release(
         "release_id": selected_release_id,
         "path_policy": path_policy,
         "failures": failures,
+        "frozen_documents": frozen_documents,
         "source_snapshot": snapshot_result["snapshot"],
         "artifact_manifest": artifact_result["manifest"],
         "bundle_hash": bundle_result["bundle_hash"],

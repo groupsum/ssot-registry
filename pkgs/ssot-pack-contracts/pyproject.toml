@@ -7,11 +7,10 @@ name = "ssot-pack-contracts"
 version = "0.2.23"
 description = "Shared governance-pack metadata, manifest, and packaged document contracts for SSOT."
 readme = "README.md"
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
-  "tomli>=2.0.1; python_version < '3.11'",
 ]
 keywords = ["ssot", "governance", "packs", "contracts", "metadata", "manifest"]
 classifiers = [
@@ -19,11 +18,11 @@ classifiers = [
   "Intended Audience :: Developers",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 

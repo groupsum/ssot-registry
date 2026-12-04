@@ -7,13 +7,12 @@ name = "ssot-conformance"
 version = "0.2.26"
 description = "Reusable SSOT conformance harness, pytest plugin, and scaffold helpers."
 readme = "README.md"
-requires-python = ">=3.10,<3.15"
+requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
   "ssot-core==0.2.26",
   "ssot-contracts==0.2.26",
-  "tomli>=2.0.1; python_version < '3.11'",
 ]
 keywords = ["ssot", "conformance", "pytest", "governance", "validation", "scaffold"]
 classifiers = [
@@ -25,11 +24,11 @@ classifiers = [
   "Operating System :: OS Independent",
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3 :: Only",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
   "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
   "Topic :: Software Development :: Quality Assurance",
   "Topic :: Software Development :: Testing",
   "Topic :: Utilities",

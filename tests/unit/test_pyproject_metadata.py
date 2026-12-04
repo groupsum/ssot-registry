@@ -4,13 +4,7 @@ import re
 import unittest
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
-    try:
-        import tomli as tomllib
-    except ModuleNotFoundError:
-        from pip._vendor import tomli as tomllib
+import tomllib
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -32,11 +26,11 @@ def _next_minor_upper_bound(version: str) -> str:
 class PyprojectMetadataTests(unittest.TestCase):
     def test_all_publishable_packages_declare_python_3_10_through_3_14_support(self) -> None:
         expected_classifiers = {
-            "Programming Language :: Python :: 3.10",
             "Programming Language :: Python :: 3.11",
             "Programming Language :: Python :: 3.12",
             "Programming Language :: Python :: 3.13",
             "Programming Language :: Python :: 3.14",
+            "Programming Language :: Python :: 3.15",
         }
         for path in (
             "pkgs/ssot-contracts/pyproject.toml",
@@ -48,7 +42,7 @@ class PyprojectMetadataTests(unittest.TestCase):
             "pkgs/ssot-tui/pyproject.toml",
         ):
             project = _load_toml(path)["project"]
-            self.assertEqual(project["requires-python"], ">=3.10,<3.15")
+            self.assertEqual(project["requires-python"], ">=3.11,<3.16")
             self.assertTrue(expected_classifiers.issubset(set(project["classifiers"])), path)
 
     def test_workspace_root_defines_dev_dependency_group(self) -> None:

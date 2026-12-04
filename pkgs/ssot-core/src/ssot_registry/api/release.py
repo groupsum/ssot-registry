@@ -1,8 +1,12 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from ssot_registry.guards.certification import evaluate_release_certification_guard, release_boundary_ids
+from .document_proof import verify_release_documents
+from .workspace_proof import persist_certification, prepare_certification, verify_delivery
+from .workspace import serialized_workspace_write
 from ssot_registry.guards.promotion import evaluate_release_promotion_guard
 from ssot_registry.guards.publication import evaluate_release_publication_guard
 from ssot_registry.model.enums import CLAIM_STATUS_RANK
@@ -69,7 +73,11 @@ def _propagate_release_certification_feedback(
         evidence["release_context"] = release_context
 
 
-def certify_release(path: str | Path, release_id: str | None = None, write_report: bool = False) -> dict[str, object]:
+@serialized_workspace_write
+def certify_release(
+    path: str | Path, release_id: str | None = None, write_report: bool = False,
+    *, proof_context: dict[str, Any] | None = None,
+) -> dict[str, object]:
     registry_path, repo_root, registry = load_registry(path)
     preflight = validate_registry(registry_path)
     if not preflight["passed"]:
@@ -78,6 +86,9 @@ def certify_release(path: str | Path, release_id: str | None = None, write_repor
     index = build_index(registry, [])
     selected_release_id = _selected_release_id(registry, release_id)
     certification = evaluate_release_certification_guard(registry, index, selected_release_id)
+    release = index["releases"].get(selected_release_id)
+    if release is not None:
+        certification["frozen_documents"] = verify_release_documents(repo_root, registry, release_boundary_ids(release))
     report = build_certification_report(registry, registry_path.as_posix(), certification)
 
     if write_report:
@@ -87,6 +98,10 @@ def certify_release(path: str | Path, release_id: str | None = None, write_repor
         raise GuardError("; ".join(certification["failures"]))
 
     release = _entity_lookup(registry, "releases")[selected_release_id]
+    proof = prepare_certification(repo_root, registry, release, certification, proof_context)
+    if proof is not None:
+        digest, bundle = proof
+        release["workspace_certification_digest"] = digest
     release["status"] = "certified"
     claims = _entity_lookup(registry, "claims")
     for claim_id in release.get("claim_ids", []):
@@ -98,17 +113,20 @@ def certify_release(path: str | Path, release_id: str | None = None, write_repor
     if not postflight["passed"]:
         raise ValidationError("Registry validation failed after certification")
 
-    save_registry(registry_path, registry)
+    proof_path = persist_certification(repo_root, digest, bundle) if proof is not None else None
+    save_registry(registry_path, registry, workspace_lifecycle=True)
     return {
         "passed": True,
         "registry_path": registry_path.as_posix(),
         "release_id": selected_release_id,
         "report_path": (repo_root / ".ssot" / "reports" / "certification.report.json").as_posix() if write_report else None,
         "certification": certification,
+        **({"certification_digest": f"sha256:{digest}", "proof_path": proof_path.as_posix()} if proof_path else {}),
     }
 
 
-def promote_release(path: str | Path, release_id: str | None = None) -> dict[str, object]:
+@serialized_workspace_write
+def promote_release(path: str | Path, release_id: str | None = None, *, receipts: list[Any] | None = None) -> dict[str, object]:
     registry_path, repo_root, registry = load_registry(path)
     preflight = validate_registry(registry_path)
     if not preflight["passed"]:
@@ -128,6 +146,8 @@ def promote_release(path: str | Path, release_id: str | None = None) -> dict[str
     boundary_lookup = _entity_lookup(registry, "boundaries")
 
     release = release_lookup[selected_release_id]
+    frozen_documents = verify_release_documents(repo_root, registry, release_boundary_ids(release))
+    delivery = verify_delivery(repo_root, registry, release, "promote", receipts)
     boundaries = _release_boundaries(release, boundary_lookup)
     release["status"] = "promoted"
     for claim_id in release.get("claim_ids", []):
@@ -138,7 +158,7 @@ def promote_release(path: str | Path, release_id: str | None = None) -> dict[str
     if not postflight["passed"]:
         raise ValidationError("Registry validation failed after promotion")
 
-    save_registry(registry_path, registry)
+    save_registry(registry_path, registry, workspace_lifecycle=True)
 
     release_claims = [claim_lookup[claim_id] for claim_id in release.get("claim_ids", []) if claim_id in claim_lookup]
     boundary_feature_ids = sorted({feature_id for boundary in boundaries for feature_id in resolve_boundary_feature_ids(boundary, index)})
@@ -169,6 +189,10 @@ def promote_release(path: str | Path, release_id: str | None = None) -> dict[str
         release_tests,
         release_evidence,
     )
+    if frozen_documents:
+        snapshot["frozen_documents"] = frozen_documents
+    if delivery:
+        snapshot["delivery_receipts"] = delivery
     save_json(output_path, snapshot)
     save_json(repo_root / ".ssot" / "reports" / "promotion.report.json", {
         "passed": True,
@@ -185,7 +209,8 @@ def promote_release(path: str | Path, release_id: str | None = None) -> dict[str
     }
 
 
-def publish_release(path: str | Path, release_id: str | None = None) -> dict[str, object]:
+@serialized_workspace_write
+def publish_release(path: str | Path, release_id: str | None = None, *, receipts: list[Any] | None = None) -> dict[str, object]:
     registry_path, repo_root, registry = load_registry(path)
     preflight = validate_registry(registry_path)
     if not preflight["passed"]:
@@ -203,6 +228,8 @@ def publish_release(path: str | Path, release_id: str | None = None) -> dict[str
     boundary_lookup = _entity_lookup(registry, "boundaries")
 
     release = release_lookup[selected_release_id]
+    frozen_documents = verify_release_documents(repo_root, registry, release_boundary_ids(release))
+    delivery = verify_delivery(repo_root, registry, release, "publish", receipts)
     boundaries = _release_boundaries(release, boundary_lookup)
     release["status"] = "published"
     for claim_id in release.get("claim_ids", []):
@@ -213,7 +240,7 @@ def publish_release(path: str | Path, release_id: str | None = None) -> dict[str
     if not postflight["passed"]:
         raise ValidationError("Registry validation failed after publication")
 
-    save_registry(registry_path, registry)
+    save_registry(registry_path, registry, workspace_lifecycle=True)
 
     claims = [claim_lookup[claim_id] for claim_id in release.get("claim_ids", []) if claim_id in claim_lookup]
     evidence_ids = sorted(set(release.get("evidence_ids", [])) | {evidence_id for claim in claims for evidence_id in claim.get("evidence_ids", [])})
@@ -226,6 +253,10 @@ def publish_release(path: str | Path, release_id: str | None = None) -> dict[str
         claims,
         evidence,
     )
+    if frozen_documents:
+        snapshot["frozen_documents"] = frozen_documents
+    if delivery:
+        snapshot["delivery_receipts"] = delivery
     save_json(output_path, snapshot)
     save_json(repo_root / ".ssot" / "reports" / "publication.report.json", {
         "passed": True,
@@ -241,6 +272,7 @@ def publish_release(path: str | Path, release_id: str | None = None) -> dict[str
     }
 
 
+@serialized_workspace_write
 def revoke_release(path: str | Path, release_id: str, reason: str) -> dict[str, object]:
     registry_path, repo_root, registry = load_registry(path)
     release_lookup = _entity_lookup(registry, "releases")
@@ -252,7 +284,7 @@ def revoke_release(path: str | Path, release_id: str, reason: str) -> dict[str, 
     if not postflight["passed"]:
         raise ValidationError("Registry validation failed after revocation")
 
-    save_registry(registry_path, registry)
+    save_registry(registry_path, registry, workspace_lifecycle=True)
     output_path = repo_root / ".ssot" / "releases" / release_id.replace(":", "__") / "revoked.snapshot.json"
     save_json(output_path, {
         "kind": "revoked_snapshot",

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ssot_registry.api import validate_registry
 from ssot_registry.util.jsonio import save_json
+from ssot_registry.util.fs import resolve_registry_path
 
 
 def register_validate(subparsers: argparse._SubParsersAction) -> None:
@@ -19,10 +20,13 @@ def register_validate(subparsers: argparse._SubParsersAction) -> None:
 
 
 def run(args: argparse.Namespace) -> dict[str, object]:
+    if args.all_registries:
+        from ssot_registry.api.workspace_views import validate_workspace
+
+        return validate_workspace(args.workspace, write_report=args.write_report)
     report = validate_registry(args.path)
     if args.write_report:
-        path = Path(args.path)
-        repo_root = path if path.is_dir() else path.parent.parent
+        repo_root = resolve_registry_path(Path(args.path).resolve()).parent.parent
         output_path = repo_root / ".ssot" / "reports" / "validation.report.json"
         save_json(output_path, report)
         report["report_path"] = output_path.as_posix()

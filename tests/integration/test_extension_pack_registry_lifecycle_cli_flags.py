@@ -141,7 +141,7 @@ def _write_pack(
                     "title": "CLI Governance Pack",
                     "description": "CLI test governance pack.",
                 },
-                "compatibility": {"python": ">=3.10,<3.15", "ssot_registry_schema": ">=0.4.0", "ssot_pack_contract": ">=1.0.0"},
+                "compatibility": {"python": ">=3.11,<3.16", "ssot_registry_schema": ">=0.4.0", "ssot_pack_contract": ">=1.0.0"},
                 "trust": {"trusted_by_default": trusted, "origin": "extension-pack", "reservation_owner": f"extension-pack:{dist_name}"},
                 "documents": {"spec": {"manifest_path": "templates/specs/manifest.json"}},
             }

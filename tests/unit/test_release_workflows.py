@@ -3,13 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-try:
-    import tomllib
-except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
-    try:
-        import tomli as tomllib
-    except ModuleNotFoundError:
-        from pip._vendor import tomli as tomllib
+import tomllib
 
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -61,13 +55,13 @@ class ReleaseWorkflowTests(unittest.TestCase):
     def test_ci_runs_shared_suite_once_per_python_version(self) -> None:
         workflow = _read(".github/workflows/ci.yml")
         self.assertIn("shared-tests:", workflow)
-        self.assertEqual(workflow.count("python -m unittest discover -s tests -v"), 1)
+        self.assertEqual(workflow.count("python -m pytest -q"), 1)
         self.assertIn("release-build-smoke:", workflow)
         self.assertIn("uv build --project pkgs/ssot-contracts", workflow)
 
     def test_ci_workflow_covers_each_package_across_supported_python_versions(self) -> None:
         workflow = _read(".github/workflows/ci.yml")
-        self.assertIn('python_version: ["3.10", "3.11", "3.12", "3.13", "3.14"]', workflow)
+        self.assertIn('python_version: ["3.11", "3.12", "3.13", "3.14", "3.15"]', workflow)
         for package_name in (
             "ssot-contracts",
             "ssot-pack-contracts",
@@ -77,6 +71,7 @@ class ReleaseWorkflowTests(unittest.TestCase):
             "ssot-conformance",
             "ssot-registry",
             "ssot-cli",
+            "ssot-mcp",
             "ssot-tui",
         ):
             self.assertIn(f"          - {package_name}", workflow)

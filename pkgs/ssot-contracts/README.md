@@ -128,7 +128,7 @@ These modules provide shared constants such as output formats, entity section la
 ## Package relationships
 
 - Package type: artifact and contract package
-- Depends on: standard library only, plus `tomli` on Python earlier than 3.11
+- Depends on: Python standard library
 - Consumed by: [ssot-registry](https://pypi.org/project/ssot-registry/), [ssot-cli](https://pypi.org/project/ssot-cli/), [ssot-conformance](https://pypi.org/project/ssot-conformance/), [ssot-tui](https://pypi.org/project/ssot-tui/), [ssot-views](https://pypi.org/project/ssot-views/), [ssot-codegen](https://pypi.org/project/ssot-codegen/)
 
 If you need the canonical packaged schemas and manifests, install this package. It is the lowest-level reusable contract layer in the workspace.

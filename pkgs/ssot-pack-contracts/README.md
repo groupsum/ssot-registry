@@ -112,7 +112,7 @@ Required top-level fields:
     "kind": "governance-pack"
   },
   "compatibility": {
-    "python": ">=3.10,<3.15",
+    "python": ">=3.11,<3.16",
     "ssot_registry_schema": ">=0.5.0,<0.6.0",
     "ssot_pack_contract": ">=0.2.19,<0.3.0"
   },
@@ -207,7 +207,7 @@ print(pack_api["list_packaged_document_ids"]("spec"))
 ## Package relationships
 
 - Package type: governance-pack contract package
-- Depends on: standard library only, plus `tomli` on Python earlier than 3.11
+- Depends on: Python standard library
 - Used by: governance packs such as [seo-aeo-aieo-governance-pack](https://pypi.org/project/seo-aeo-aieo-governance-pack/), [cache-freshness-governance-pack](https://pypi.org/project/cache-freshness-governance-pack/), and [digital-signature-governance-pack](https://pypi.org/project/digital-signature-governance-pack/)
 - Consumed by: [ssot-core](https://pypi.org/project/ssot-core/) pack ingestion and [ssot-cli](https://pypi.org/project/ssot-cli/) pack inspection, preflight, and sync workflows
 

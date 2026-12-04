@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Runs the same unittest matrix as CI for every supported Python minor.
+# Runs package unittest checks for every supported Python minor.
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT_DIR"
@@ -11,17 +11,14 @@ if ! command -v uv >/dev/null 2>&1; then
   exit 1
 fi
 
-SUPPORTED_PYTHON_VERSIONS=("3.10" "3.11" "3.12" "3.13" "3.14")
+SUPPORTED_PYTHON_VERSIONS=("3.11" "3.12" "3.13" "3.14" "3.15")
 
 mapfile -t RESOLVED_PYTHON_VERSIONS < <(
   python - <<'PY'
 import pathlib
 import re
 
-try:
-    import tomllib
-except ModuleNotFoundError:
-    import tomli as tomllib
+import tomllib
 
 pyproject = pathlib.Path("pyproject.toml")
 data = tomllib.loads(pyproject.read_text(encoding="utf-8"))
@@ -30,7 +27,7 @@ match = re.fullmatch(r">=3\.(\d+),<3\.(\d+)", constraint)
 if not match:
     raise SystemExit(
         f"Unsupported supported-python format: {constraint!r}. "
-        "Expected format like '>=3.10,<3.15'."
+        "Expected format like '>=3.11,<3.16'."
     )
 start_minor = int(match.group(1))
 end_minor_exclusive = int(match.group(2))
@@ -48,11 +45,14 @@ fi
 
 PACKAGES=(
   "ssot-contracts"
+  "ssot-pack-contracts"
   "ssot-views"
   "ssot-codegen"
   "ssot-core"
+  "ssot-conformance"
   "ssot-registry"
   "ssot-cli"
+  "ssot-mcp"
   "ssot-tui"
 )
 
@@ -60,6 +60,9 @@ package_test_command() {
   case "$1" in
     ssot-contracts)
       echo "python -m unittest tests.unit.test_contracts_views_codegen tests.unit.test_release_metadata tests.unit.test_release_workflows tests.unit.test_pyproject_metadata -v"
+      ;;
+    ssot-pack-contracts)
+      echo "python -m unittest discover -s pkgs/ssot-pack-contracts/tests -v"
       ;;
     ssot-views)
       echo "python -m unittest tests.unit.test_contracts_views_codegen tests.unit.test_release_metadata tests.unit.test_release_workflows tests.unit.test_pyproject_metadata -v"
@@ -70,11 +73,17 @@ package_test_command() {
     ssot-core)
       echo "python -m unittest discover -s tests -v"
       ;;
+    ssot-conformance)
+      echo "python -m unittest tests.unit.test_conformance_package_layout -v"
+      ;;
     ssot-registry)
       echo "python -m unittest discover -s tests -v"
       ;;
     ssot-cli)
       echo "python -m unittest tests.integration.test_cli_init tests.integration.test_cli_global_flags tests.integration.test_cli_upgrade tests.unit.test_cli_package_layout tests.unit.test_release_workflows tests.unit.test_pyproject_metadata -v"
+      ;;
+    ssot-mcp)
+      echo "python -m unittest tests.integration.test_mcp_cli_surface_contract -v"
       ;;
     ssot-tui)
       echo "python -m unittest tests.unit.test_cli_package_layout tests.unit.test_release_workflows tests.unit.test_pyproject_metadata -v"
@@ -119,4 +128,4 @@ for py_version in "${SUPPORTED_PYTHON_VERSIONS[@]}"; do
 
 done
 
-echo "All package unittests passed for Python 3.10, 3.11, 3.12, 3.13, and 3.14."
+echo "All package unittests passed for Python 3.11, 3.12, 3.13, 3.14, and 3.15."
