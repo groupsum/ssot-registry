@@ -7,6 +7,8 @@ description: Create, update, delete, reserve, sync, and inspect SSOT ADR and SPE
 
 Use this skill for document-level SSOT work around ADRs and SPECs. Prefer the CLI over editing `.ssot/registry.json` directly so filenames, numbering, slugs, and registry metadata stay aligned.
 
+Use one owning registry throughout authored document changes. The kind-specific `adr sync` and `spec sync` workflows below cover standalone and legacy local registries. Route upstream managed catalogs for a workspace root or lock-backed child to `$ssot-workspace` and `docs sync`.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
@@ -23,13 +25,13 @@ Use this skill for document-level SSOT work around ADRs and SPECs. Prefer the CL
 1. Inspect current state first with `adr list` or `spec list` when numbering or collisions are unclear.
 2. Reserve numbers before creating repo-local documents when the user cares about deterministic numbering.
 3. Create or update the document with a body file and explicit `--slug`; use YAML bodies when the repo is treating ADR/SPEC files as canonical SSOT documents.
-4. Run `adr sync` or `spec sync` after document changes so `.ssot/registry.json` reflects file contents.
+4. If local document metadata needs refreshing, run `adr sync` or `spec sync` against its owner. Use `docs sync` for upstream managed catalog revisions in a workspace.
 5. If the document affects implementation planning, follow by linking the impacted features, claims, tests, boundaries, or releases with the other SSOT skills.
 
 ## Operating rules
 
 - Repository-local ADRs live under `.ssot/adr`; SPECs live under `.ssot/specs`.
-- Treat packaged `ssot-origin` ADRs and specs as upstream inputs; do not rewrite synced template copies unless the user explicitly asks.
+- Treat packaged `ssot-origin` ADRs and SPECs as upstream inputs and use the managed sync workflow to update them.
 - Prefer `create` and `update` over hand-authoring filenames; the CLI enforces `ADR-NNNN-slug.yaml` and `SPEC-NNNN-slug.yaml`.
 - Use `sync` after file edits done outside the CLI.
 - Delete only when the user explicitly wants removal; otherwise prefer updating status/body to preserve history.

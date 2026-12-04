@@ -23,6 +23,7 @@ Use this skill when the task should stay on the SSOT MCP rail.
 
 ## Operating rules
 
+- Keep each worker campaign on one selected registry. For workspace-aware CLI delegation, use the CLI mirror with the workspace context and explicit registry selector in its arguments. Aggregate validation can inspect enrolled registries, while each campaign and lease retains its registry owner.
 - Keep SSOT registry mutation on MCP tools only.
 - Do not hand-edit `.ssot/registry.json`.
 - Do not treat pushed events as work assignment.

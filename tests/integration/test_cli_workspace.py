@@ -56,15 +56,37 @@ def _revision(root: Path, text: str):
 def test_workspace_cli_targets_and_reports() -> None:
     with workspace_tempdir() as directory:
         root = Path(directory)
-        _init_workspace(root)
-        shared = _child(root, "identity")
+        _cli(root, "init", ".", "--repo-id", "repo:platform", "--repo-name", "Platform")
+        _cli(root, "workspace", "init")
+        _cli(root, "--registry", "root", "docs", "sync")
+        api = _cli(root, "init", "services/api", "--repo-id", "repo:api", "--repo-name", "API")
+        shared = Path(api["registry_path"])
+        assert api["docs_mode"] == "shared"
+        _cli(root, "workspace", "add", "--path", "services/api")
+        assert _cli(root, "workspace", "show", "--id", "repo:api")["path"] == "services/api"
+        assert load_json(root / ".ssot/workspace.json") == {
+            "schema_version": "2",
+            "root_registry_id": "repo:platform",
+            "registries": {"repo:platform": ".", "repo:api": "services/api"},
+            "artifact_formats": {"catalog": "1", "proof": "1"},
+        }
         local = _child(root, "client", local=True)
         assert not (shared.parent / "catalog").exists()
         assert (local.parent / "catalog" / "objects").is_dir()
+        nested = root / "services" / "api" / "src"
+        nested.mkdir()
+        nearest = _cli(nested, "validate", "--write-report")
+        assert Path(nearest["report_path"]) == shared.parent / "reports/validation.report.json"
+        inventory = _cli(nested, "--workspace", str(root / ".ssot/workspace.json"), "workspace", "list")
+        assert inventory["registries"][0]["registry_id"] == "repo:platform"
+        assert _cli(root, "--registry", "root", "boundary", "get", "--id", "bnd:default")["id"] == "bnd:default"
+        _cli(root, "--registry", "repo:api", "boundary", "update", "--id", "bnd:default", "--title", "API only")
+        assert _cli(root, "--registry", "repo:api", "boundary", "get", "--id", "bnd:default")["title"] == "API only"
+        assert _cli(root, "--registry", "root", "boundary", "get", "--id", "bnd:default")["title"] != "API only"
         assert _cli(root, "--registry", "root", "validate")["passed"]
-        assert _cli(root, "--registry", "repo:identity", "spec", "get", "--id", "spc:0600")["id"] == "spc:0600"
+        assert _cli(root, "--registry", "repo:api", "spec", "get", "--id", "spc:0600")["id"] == "spc:0600"
         report = _cli(root, "--all-registries", "validate", "--write-report")
-        assert set(report["registries"]) == {"repo:platform", "repo:identity", "repo:client"}
+        assert set(report["registries"]) == {"repo:platform", "repo:api", "repo:client"}
         assert Path(report["report_path"]).is_file()
         for command, name in (("registry", "registries"), ("graph", "nodes")):
             result = _cli(root, "--all-registries", command, "export", "--format", "json")
@@ -74,6 +96,19 @@ def test_workspace_cli_targets_and_reports() -> None:
         preview = _cli(root, "--all-registries", "docs", "sync", "--dry-run")
         assert preview["dry_run"] and preview["passed"]
         assert _cli(root, "--all-registries", "docs", "sync")["passed"]
+        assert _cli(root, "--registry", "repo:api", "docs", "sync")["passed"]
+        assert _cli(root, "--registry", "repo:api", "docs", "set-mode", "--mode", "local")["dry_run"]
+        assert _cli(root, "--registry", "repo:api", "docs", "status")["managed_docs"]["mode"] == "shared"
+        assert _cli(root, "--registry", "repo:api", "docs", "set-mode", "--mode", "local", "--apply")["passed"]
+        assert _cli(root, "--registry", "repo:api", "docs", "status")["managed_docs"]["mode"] == "local"
+        assert _cli(root, "--registry", "repo:api", "docs", "set-mode", "--mode", "shared", "--apply")["passed"]
+        moved = root / "services" / "other-client"
+        local.parent.parent.rename(moved)
+        location = _cli(root, "workspace", "move", "--id", "repo:client", "--path", "services/other-client")
+        assert location["path"] == "services/other-client"
+        assert _cli(root, "workspace", "remove", "--id", "repo:client")["passed"]
+        assert (moved / ".ssot/registry.json").is_file()
+        assert run_cli("--all-registries", "init", cwd=root).returncode == 2
 
 
 def test_interrupted_bulk_sync_resumes_original_revision_and_preserves_frozen_proof() -> None:
@@ -127,6 +162,25 @@ def test_interrupted_bulk_sync_resumes_original_revision_and_preserves_frozen_pr
         assert catalog.current_catalogs(root)["builtin"] != pin["catalog_digest"]
         verified = _cli(root, "--registry", "repo:advanced-example", "release", "verify-local", "--release-id", "rel:1.2.0")
         assert verified["passed"] and pin in verified["frozen_documents"]["bnd:2026q2.core"]
+
+        manifest_path = root / ".ssot/workspace.json"
+        manifest = load_json(manifest_path)
+        del manifest["artifact_formats"]
+        save_json(manifest_path, {**manifest, "schema_version": "1"})
+        child_registry_path = child / ".ssot/registry.json"
+        child_registry = load_json(child_registry_path)
+        save_json(child_registry_path, {**child_registry, "schema_version": "0.7.0"})
+        migration = _cli(root, "--all-registries", "upgrade", "--dry-run")
+        assert migration["passed"] and migration["registries"]["repo:advanced-example"]["status"] == "planned"
+        assert load_json(manifest_path)["schema_version"] == "1"
+        assert _cli(root, "--all-registries", "upgrade", "--write-report")["passed"]
+        assert load_json(manifest_path)["schema_version"] == "2"
+        assert load_json(child_registry_path)["schema_version"] == "0.8.0"
+        assert snapshot.read_bytes() == snapshot_before
+        after_migration = _cli(root, "--registry", "repo:advanced-example", "release", "verify-local",
+                               "--release-id", "rel:1.2.0", "--blocking", "--no-write-artifacts")
+        assert after_migration["passed"] and pin in after_migration["frozen_documents"]["bnd:2026q2.core"]
+        assert _cli(root, "--all-registries", "validate", "--write-report")["passed"]
 
         old_blob = catalog.catalog_dir(child) / "objects" / f"{pin['digest']}.blob"
         old_blob.write_bytes(b"corrupted old document")
@@ -262,13 +316,14 @@ def test_composed_release_pins_child_proof_and_requires_signed_delivery() -> Non
         _cli(root, "--registry", "root", "boundary", "update", "--id", "bnd:2026q2.core", "--members-file", "scope.json")
         blocked = _cli(root, "--registry", "root", "boundary", "freeze", status=1)
         assert "must be frozen" in blocked["error"]
-        _cli(root, "--registry", "repo:identity", "boundary", "freeze")
-        _cli(root, "--registry", "root", "boundary", "freeze")
+        _cli(root, "--registry", "repo:identity", "boundary", "freeze", "--boundary-id", "bnd:default")
+        _cli(root, "--registry", "root", "boundary", "freeze", "--boundary-id", "bnd:2026q2.core")
         artifact = {"artifact_id": "identity-image", "digest": "sha256:" + "b" * 64}
         save_json(root / "identity-proof.json", {
             "source_revision": "child-build-1", "artifacts": [artifact], "tested_components": [],
         })
-        certified = _cli(root, "--registry", "repo:identity", "release", "certify", "--proof-context-file", "identity-proof.json")
+        certified = _cli(root, "--registry", "repo:identity", "release", "certify",
+                         "--release-id", "rel:0.1.0", "--proof-context-file", "identity-proof.json")
         artifact_release = {"registry_id": "repo:identity", "release_id": "rel:0.1.0"}
         component = {**artifact_release, "boundary_id": "bnd:default", "source_revision": "child-build-1",
                      "certification_digest": certified["certification_digest"]}
@@ -284,8 +339,9 @@ def test_composed_release_pins_child_proof_and_requires_signed_delivery() -> Non
         assert "does not record the tested component builds" in no_evidence["error"]
         evidence = load_json(root / ".ssot" / "registry.json")["evidence"][0]
         save_json(root / evidence["path"] / "tested-components.json", {"tested_components": [tested]})
-        _cli(root, "--registry", "root", "release", "certify", "--proof-context-file", "platform-proof.json")
-        _cli(root, "--registry", "root", "release", "promote")
+        _cli(root, "--registry", "root", "release", "certify",
+             "--release-id", "rel:1.2.0", "--proof-context-file", "platform-proof.json")
+        _cli(root, "--registry", "root", "release", "promote", "--release-id", "rel:1.2.0")
         _cli(root, "--registry", "root", "release", "publish", status=1)
 
         key = ed25519.Ed25519PrivateKey.generate()
@@ -297,8 +353,15 @@ def test_composed_release_pins_child_proof_and_requires_signed_delivery() -> Non
                    "outcome": "succeeded", "receipt_locator": "test-ci/results/42"}
         receipt = {"payload": payload, "signature": base64.b64encode(key.sign(stable_json_dumps(payload).encode())).decode()}
         save_json(root / "receipts.json", [receipt])
-        publication = _cli(root, "--registry", "root", "release", "publish", "--receipts-file", "receipts.json")
+        publication = _cli(root, "--registry", "root", "release", "publish",
+                           "--release-id", "rel:1.2.0", "--receipts-file", "receipts.json")
         assert load_json(publication["output_path"])["delivery_receipts"] == [receipt]
+        assert _cli(root, "--registry", "root", "release", "verify-local",
+                    "--release-id", "rel:1.2.0", "--blocking", "--no-write-artifacts")["passed"]
+        assert _cli(root, "--all-registries", "validate", "--write-report")["passed"]
+        assert _cli(root, "--registry", "repo:identity", "release", "get", "--id", "rel:0.1.0")["status"] == "certified"
         _cli(root, "--registry", "repo:identity", "release", "revoke", "--release-id", "rel:0.1.0", "--reason", "Proof withdrawn")
         workspace = _cli(root, "--all-registries", "validate", status=1)
         assert workspace["reference_errors"][0]["code"] == "REVOKED_DEPENDENCY"
+        _cli(root, "--registry", "root", "release", "verify-local",
+             "--release-id", "rel:1.2.0", "--blocking", "--no-write-artifacts", status=1)

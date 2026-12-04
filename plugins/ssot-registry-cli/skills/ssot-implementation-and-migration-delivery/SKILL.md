@@ -7,6 +7,8 @@ description: Guide SSOT implementation work after scope freeze, including schema
 
 Use this skill after the boundary is frozen and the task is to deliver the governed change in code, schemas, migrations, and tests. In many real workflows this is the largest phase between freeze and any later verification, proof, or certification work.
 
+In a workspace, keep each frozen boundary's owner on test, evidence, and follow-up commands. For composed boundaries, identify the contributing registries and record the exact builds verified by root integration tests. Use `$ssot-registry-upgrade` when the task is to migrate SSOT schemas.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
