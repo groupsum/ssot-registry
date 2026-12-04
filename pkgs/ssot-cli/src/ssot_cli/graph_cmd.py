@@ -39,6 +39,10 @@ def register_graph(subparsers: argparse._SubParsersAction) -> None:
 
 
 def run_export(args: argparse.Namespace) -> dict[str, object]:
+    if args.all_registries:
+        from ssot_registry.api.workspace_views import export_workspace
+
+        return export_workspace(args.workspace, args.format, args.output, graph=True)
     return export_graph(path=args.path, output_format=args.format, output=args.output)
 
 

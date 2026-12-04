@@ -137,11 +137,39 @@ ssot conformance run . --profiles registry
 
 ## Command surface
 
+### Workspace registries
+
+```powershell
+ssot init . --repo-id repo:platform --repo-name Platform
+ssot workspace init
+ssot init services/api --repo-id repo:api --repo-name API
+ssot workspace add --path services/api
+ssot --registry root validate
+ssot --registry repo:api validate
+ssot --all-registries validate
+ssot --all-registries docs sync --dry-run
+ssot --all-registries docs sync
+```
+
+Bulk document sync checks every registered member before committing the root catalog and updating children to the same digest. Rerun the same command to resume an interrupted operation. Frozen boundaries retain the exact document revisions they were verified against. Use `--docs-mode local` at child initialization for an offline copy, or preview an existing child's conversion with `ssot --registry repo:api docs set-mode --mode local`. Add `--apply` to make the change.
+
+Install the `ssot-core[delivery]` extra for receipt-gated releases. In the root registry, `.ssot/receipt-issuers.json` maps issuer IDs to base64-encoded raw Ed25519 public keys. Receipts carry a `payload` and a base64-encoded signature over the canonical JSON payload. CI performs the delivery operation and supplies its receipt to `release promote` or `release publish`.
+
+```powershell
+ssot workspace upgrade
+ssot --registry root upgrade --write-report
+ssot --registry repo:api upgrade --write-report
+ssot --all-registries upgrade --dry-run
+ssot --all-registries upgrade --write-report
+```
+
+`workspace upgrade` migrates the inventory from format 1 to format 2. A registry upgrade refreshes the packaged schemas for its selected registry. A batch preflights all registries, commits the root and children, and then advances the inventory format. Rerun the batch with the same installed runtime to resume an interrupted upgrade. Catalog and proof objects keep their original digests. Run managed document sync separately.
+
 ### Complete parser manifest
 
 This table is generated from the live `argparse` parser and is checked by integration tests against the current CLI implementation.
 
-Global flags: `--output-file`, `--output-format`, `--version`
+Global flags: `--all-registries`, `--output-file`, `--output-format`, `--registry`, `--version`, `--workspace`
 
 | Command path | Flags |
 | --- | --- |
@@ -160,7 +188,7 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry boundary` | none |
 | `ssot-registry boundary add-feature` | `--feature-ids`, `--id` |
 | `ssot-registry boundary add-profile` | `--id`, `--profile-ids` |
-| `ssot-registry boundary create` | `--body`, `--body-file`, `--feature-ids`, `--frozen`, `--id`, `--no-frozen`, `--profile-ids`, `--status`, `--title` |
+| `ssot-registry boundary create` | `--body`, `--body-file`, `--feature-ids`, `--frozen`, `--id`, `--members-file`, `--no-frozen`, `--profile-ids`, `--status`, `--title` |
 | `ssot-registry boundary delete` | `--id` |
 | `ssot-registry boundary freeze` | `--boundary-id` |
 | `ssot-registry boundary get` | `--id` |
@@ -168,7 +196,7 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry boundary remove-feature` | `--feature-ids`, `--id` |
 | `ssot-registry boundary remove-profile` | `--id`, `--profile-ids` |
 | `ssot-registry boundary run-tests` | `--dry-run`, `--evidence-output`, `--id` |
-| `ssot-registry boundary update` | `--body`, `--body-file`, `--frozen`, `--id`, `--no-frozen`, `--status`, `--title` |
+| `ssot-registry boundary update` | `--body`, `--body-file`, `--frozen`, `--id`, `--members-file`, `--no-frozen`, `--status`, `--title` |
 | `ssot-registry campaign` | none |
 | `ssot-registry campaign status` | `--campaign-id`, `--feature-limit`, `--target-tier` |
 | `ssot-registry claim` | none |
@@ -193,6 +221,10 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry conformance profile list` | none |
 | `ssot-registry conformance run` | `--dry-run`, `--evidence-output`, `--profiles` |
 | `ssot-registry conformance scaffold` | `--apply`, `--include-claims`, `--include-evidence`, `--profiles` |
+| `ssot-registry docs` | none |
+| `ssot-registry docs set-mode` | `--apply`, `--mode` |
+| `ssot-registry docs status` | none |
+| `ssot-registry docs sync` | `--catalog-digest`, `--dry-run`, `--source` |
 | `ssot-registry evidence` | none |
 | `ssot-registry evidence create` | `--body`, `--body-file`, `--claim-ids`, `--evidence-path`, `--id`, `--kind`, `--origin`, `--release-context-file`, `--release-context-json`, `--robustness-dimensions`, `--source-evidence-ids`, `--status`, `--test-ids`, `--tier`, `--title` |
 | `ssot-registry evidence delete` | `--id` |
@@ -203,31 +235,31 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry evidence update` | `--body`, `--body-file`, `--evidence-path`, `--id`, `--kind`, `--origin`, `--release-context-file`, `--release-context-json`, `--robustness-dimensions`, `--source-evidence-ids`, `--status`, `--tier`, `--title` |
 | `ssot-registry evidence verify` | `--evidence-id` |
 | `ssot-registry feature` | none |
+| `ssot-registry feature certify-proof-graph` | `--boundary-id`, `--boundary-title`, `--ids`, `--promote`, `--publish`, `--release-id`, `--release-version`, `--robustness-dimensions`, `--write-report` |
 | `ssot-registry feature children` | none |
 | `ssot-registry feature children add` | `--child-ids`, `--id` |
 | `ssot-registry feature children list` | `--id` |
 | `ssot-registry feature children remove` | `--child-ids`, `--id` |
-| `ssot-registry feature create` | `--body`, `--body-file`, `--claim-ids`, `--claim-tier`, `--description`, `--horizon`, `--id`, `--implementation-status`, `--lifecycle-stage`, `--note`, `--origin`, `--out-of-bounds-disposition`, `--parent-feature-ids`, `--replacement-feature-id`, `--requires`, `--slot`, `--spec-ids`, `--target-lifecycle-stage`, `--test-ids`, `--title` |
+| `ssot-registry feature create` | `--auto-scaffold-proof-graph`, `--body`, `--body-file`, `--claim-ids`, `--claim-tier`, `--description`, `--horizon`, `--id`, `--implementation-status`, `--lifecycle-stage`, `--no-auto-scaffold-proof-graph`, `--note`, `--origin`, `--out-of-bounds-disposition`, `--parent-feature-ids`, `--replacement-feature-id`, `--requires`, `--slot`, `--spec-ids`, `--target-lifecycle-stage`, `--test-ids`, `--title` |
 | `ssot-registry feature delete` | `--id` |
 | `ssot-registry feature get` | `--id` |
-| `ssot-registry feature certify-proof-graph` | `--boundary-id`, `--boundary-title`, `--ids`, `--promote`, `--publish`, `--release-id`, `--release-version`, `--robustness-dimensions`, `--write-report` |
 | `ssot-registry feature lifecycle` | none |
 | `ssot-registry feature lifecycle set` | `--effective-release-id`, `--ids`, `--note`, `--replacement-feature-id`, `--stage` |
 | `ssot-registry feature link` | `--claim-ids`, `--id`, `--requires`, `--spec-ids`, `--test-ids` |
 | `ssot-registry feature list` | `--ids`, `--origin` |
 | `ssot-registry feature parent` | none |
 | `ssot-registry feature parent add` | `--ids`, `--parent-ids` |
-| `ssot-registry feature parent-audit` | `--feature-id`, `--parent-id`, `--remove-parent-link` |
 | `ssot-registry feature parent clear` | `--ids` |
 | `ssot-registry feature parent remove` | `--ids`, `--parent-ids` |
 | `ssot-registry feature parent set` | `--ids`, `--parent-ids` |
+| `ssot-registry feature parent-audit` | `--feature-id`, `--parent-id`, `--remove-parent-link` |
 | `ssot-registry feature plan` | `--claim-tier`, `--horizon`, `--ids`, `--out-of-bounds-disposition`, `--slot`, `--target-lifecycle-stage` |
 | `ssot-registry feature unlink` | `--claim-ids`, `--id`, `--requires`, `--spec-ids`, `--test-ids` |
 | `ssot-registry feature update` | `--body`, `--body-file`, `--description`, `--id`, `--implementation-status`, `--origin`, `--title` |
 | `ssot-registry graph` | none |
 | `ssot-registry graph export` | `--format`, `--output` |
 | `ssot-registry graph lineage` | `--open`, `--output` |
-| `ssot-registry init` | `--force`, `--repo-id`, `--repo-name`, `--version` |
+| `ssot-registry init` | `--docs-mode`, `--force`, `--repo-id`, `--repo-name`, `--version` |
 | `ssot-registry issue` | none |
 | `ssot-registry issue close` | `--id` |
 | `ssot-registry issue create` | `--body`, `--body-file`, `--claim-ids`, `--description`, `--evidence-ids`, `--feature-ids`, `--horizon`, `--id`, `--no-release-blocking`, `--release-blocking`, `--risk-ids`, `--severity`, `--slot`, `--status`, `--test-ids`, `--title` |
@@ -268,18 +300,18 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry release add-boundary` | `--boundary-ids`, `--id` |
 | `ssot-registry release add-claim` | `--claim-ids`, `--id` |
 | `ssot-registry release add-evidence` | `--evidence-ids`, `--id` |
-| `ssot-registry release certify` | `--release-id`, `--write-report` |
-| `ssot-registry release create` | `--body`, `--body-file`, `--boundary-id`, `--boundary-ids`, `--claim-ids`, `--evidence-ids`, `--id`, `--status`, `--version` |
+| `ssot-registry release certify` | `--proof-context-file`, `--release-id`, `--write-report` |
+| `ssot-registry release create` | `--body`, `--body-file`, `--boundary-id`, `--boundary-ids`, `--claim-ids`, `--evidence-ids`, `--id`, `--inputs-file`, `--status`, `--version` |
 | `ssot-registry release delete` | `--id` |
 | `ssot-registry release get` | `--id` |
 | `ssot-registry release list` | `--ids` |
-| `ssot-registry release promote` | `--release-id` |
-| `ssot-registry release publish` | `--release-id` |
+| `ssot-registry release promote` | `--receipts-file`, `--release-id` |
+| `ssot-registry release publish` | `--receipts-file`, `--release-id` |
 | `ssot-registry release remove-boundary` | `--boundary-ids`, `--id` |
 | `ssot-registry release remove-claim` | `--claim-ids`, `--id` |
 | `ssot-registry release remove-evidence` | `--evidence-ids`, `--id` |
 | `ssot-registry release revoke` | `--reason`, `--release-id` |
-| `ssot-registry release update` | `--body`, `--body-file`, `--boundary-id`, `--boundary-ids`, `--id`, `--status`, `--version` |
+| `ssot-registry release update` | `--body`, `--body-file`, `--boundary-id`, `--boundary-ids`, `--id`, `--inputs-file`, `--status`, `--version` |
 | `ssot-registry release verify-local` | `--blocking`, `--no-write-artifacts`, `--path-policy`, `--release-id` |
 | `ssot-registry repo-watch` | none |
 | `ssot-registry repo-watch scan` | `--no-emit-events` |
@@ -318,7 +350,7 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry test run` | `--dry-run`, `--evidence-output`, `--id`, `--ids` |
 | `ssot-registry test unlink` | `--claim-ids`, `--evidence-ids`, `--feature-ids`, `--id` |
 | `ssot-registry test update` | `--body`, `--body-file`, `--execution-file`, `--execution-json`, `--id`, `--kind`, `--origin`, `--status`, `--test-path`, `--title` |
-| `ssot-registry upgrade` | `--sync-docs`, `--target-version`, `--write-report` |
+| `ssot-registry upgrade` | `--dry-run`, `--sync-docs`, `--target-version`, `--write-report` |
 | `ssot-registry validate` | `--write-report` |
 | `ssot-registry worker` | none |
 | `ssot-registry worker abandon` | `--fencing-token`, `--lease-id`, `--reason`, `--worker-id` |
@@ -327,6 +359,14 @@ Global flags: `--output-file`, `--output-format`, `--version`
 | `ssot-registry worker events` | `--after-event-id`, `--campaign-id`, `--limit`, `--worker-id` |
 | `ssot-registry worker register` | `--os-user`, `--worker-id` |
 | `ssot-registry worker renew` | `--fencing-token`, `--lease-id`, `--ttl-seconds`, `--worker-id` |
+| `ssot-registry workspace` | none |
+| `ssot-registry workspace add` | `--path` |
+| `ssot-registry workspace init` | none |
+| `ssot-registry workspace list` | none |
+| `ssot-registry workspace move` | `--id`, `--path` |
+| `ssot-registry workspace remove` | `--id` |
+| `ssot-registry workspace show` | `--id` |
+| `ssot-registry workspace upgrade` | `--dry-run` |
 
 ### Top-level commands
 
