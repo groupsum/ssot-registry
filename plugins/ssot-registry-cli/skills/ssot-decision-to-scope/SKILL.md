@@ -7,6 +7,8 @@ description: Drive the early SSOT workflow from decision through governed scope 
 
 Use this skill for the pre-freeze planning phase. The output is a governed scope definition, not implementation.
 
+Resolve which registry owns each decision, document, and feature before writing. Use `$ssot-workspace` for upstream managed catalog sync. The commands below illustrate one standalone registry.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
@@ -43,8 +45,8 @@ Use this skill for the pre-freeze planning phase. The output is a governed scope
 ssot adr list .
 ssot spec list .
 ssot feature list .
-ssot adr reserve create . --kind adr
-ssot spec reserve create . --kind spec
+ssot adr reserve create . --name api --start 1000 --end 1099
+ssot spec reserve create . --name api --start 1000 --end 1099
 ssot adr create . --title "..." --slug "..." --body-file adr-body.yaml
 ssot spec create . --title "..." --slug "..." --body-file spec-body.yaml
 ssot feature create . --id feat:demo.change --title "Demo change"

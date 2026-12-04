@@ -7,6 +7,8 @@ description: Execute end-to-end release closure from beginning boundary setup th
 
 Use this skill when the request is boundary-to-boundary release execution, not just partial release commands.
 
+The command skeleton covers one registry. In a workspace, repeat the owning `--registry ID` on each local command and omit the positional path. For composed releases, follow `$ssot-proof-chain-and-certification`, then verify the selected release and run aggregate validation.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.

@@ -7,6 +7,8 @@ description: Manage SPEC entities with full CLI coverage, including ADR link man
 
 Use this skill for SPEC-only work.
 
+Select the owning registry before editing authored SPECs. For upstream managed SPECs in a workspace root or lock-backed child, use `$ssot-workspace` and `docs sync` to advance the complete ADR/SPEC catalog. The example below uses a standalone registry.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
@@ -33,9 +35,9 @@ Use this skill for SPEC-only work.
 ## Example
 
 ```powershell
-ssot spec get . --id spec:2001
-ssot spec link . --id spec:2001 --adr-ids adr:1001
-ssot spec set-status . --id spec:2001 --status approved --note "Ready for targeted implementation"
+ssot spec get . --id spc:2001
+ssot spec link . --id spc:2001 --adr-ids adr:1001
+ssot spec set-status . --id spc:2001 --status accepted --note "Ready for targeted implementation"
 ssot spec sync .
 ```
 

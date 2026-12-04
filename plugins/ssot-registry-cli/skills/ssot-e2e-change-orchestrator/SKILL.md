@@ -7,6 +7,8 @@ description: Orchestrate end-to-end SSOT delivery workflows across ADRs, SPECs, 
 
 Use this skill when the request spans multiple SSOT phases. Treat this as a deterministic workflow engine with explicit gates, scheduling policy, and replan behavior.
 
+Resolve the workspace and registry owner before planning. Record the registry ID on each owned step, boundary, release, and artifact so resumed commands target the same owner. Route inventory and catalog work to `$ssot-workspace`, schema migration to `$ssot-registry-upgrade`, and composition to `$ssot-proof-chain-and-certification`. Maintain child-before-root dependencies for composed freeze and certification. Run aggregate validation at closure to check missing or revoked cross-registry references.
+
 ## Command discipline
 
 - Do not spend turns rediscovering syntax with `--help` during normal SSOT work. Use the command surface and examples in this skill directly.
