@@ -15,9 +15,11 @@ from ssot_pack_contracts import (
     read_packaged_document_bytes,
 )
 
-from ssot_registry.model.document import build_document_path
-from ssot_registry.model.document import reservation_kind_key
-from ssot_registry.model.document import section_for_document_kind
+from ssot_registry.model.document import (
+    build_document_path,
+    reservation_kind_key,
+    section_for_document_kind,
+)
 from ssot_registry.model.schema_version import schema_version_meets_minimum
 from ssot_registry.util.document_io import dump_document_text, load_document_text
 from ssot_registry.util.errors import ValidationError
@@ -35,6 +37,7 @@ def inspect_pack(package: str) -> dict[str, Any]:
         "passed": True,
         "package": package,
         "metadata": metadata,
+        **({"proof_graph": metadata["proof_graph"]} if "proof_graph" in metadata else {}),
         "document_counts": {kind: len(rows) for kind, rows in manifest["documents"].items()},
         "documents": manifest["documents"],
     }
@@ -106,7 +109,7 @@ def _materialized_document_id(kind: str, pack_id: str, source_id: str) -> str:
 
 
 def _materialized_number(kind: str, pack_id: str, source_id: str) -> int:
-    digest = hashlib.sha1(f"{kind}:{pack_id}:{source_id}".encode("utf-8")).hexdigest()
+    digest = hashlib.sha1(f"{kind}:{pack_id}:{source_id}".encode()).hexdigest()
     return 100000 + (int(digest[:10], 16) % 900000000)
 
 
@@ -201,6 +204,8 @@ def preflight_pack(
     registry_path, repo_root, registry = load_registry(path)
     metadata = load_pack_metadata(package)
     _check_pin(metadata, pin)
+    if "proof_graph" in metadata:
+        load_pack_manifest(package)
     if trusted_only and not bool(metadata.get("trust", {}).get("trusted_by_default")):
         raise ValidationError(f"Pack {package} is not trusted by default")
 
