@@ -5,14 +5,12 @@ import importlib
 import json
 import re
 from dataclasses import dataclass
-from importlib.metadata import PackageNotFoundError
-from importlib.metadata import metadata as distribution_metadata
-from importlib.metadata import packages_distributions
-from importlib.metadata import version as distribution_version
 from importlib import resources
+from importlib.metadata import PackageNotFoundError, packages_distributions
+from importlib.metadata import metadata as distribution_metadata
+from importlib.metadata import version as distribution_version
 from types import ModuleType
 from typing import Any
-
 
 METADATA_RESOURCE = "metadata.json"
 SUPPORTED_DOCUMENT_KINDS = {"adr": "adr", "adrs": "adr", "spec": "spec", "specs": "spec"}
@@ -47,6 +45,7 @@ class PackMetadata:
     trust: dict[str, Any]
     documents: dict[str, Any]
     version: str
+    proof_graph: dict[str, Any] | None = None
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -58,6 +57,7 @@ class PackMetadata:
             "trust": dict(self.trust),
             "documents": dict(self.documents),
             "version": self.version,
+            **({"proof_graph": self.proof_graph} if self.proof_graph is not None else {}),
         }
 
 
@@ -235,7 +235,10 @@ def validate_pack_metadata(
             raise InvalidPackMetadataError(f"metadata.documents must use normalized kind key {kind}, got {raw_kind}")
         if not isinstance(value, dict) or not isinstance(value.get("manifest_path"), str) or not value["manifest_path"].strip():
             raise InvalidPackMetadataError(f"metadata.documents.{kind}.manifest_path is required")
+    if "proof_graph" in metadata and not isinstance(metadata["proof_graph"], dict):
+        raise InvalidPackMetadataError("metadata.proof_graph must be an object")
     return PackMetadata(
+        proof_graph=metadata.get("proof_graph"),
         schema_version=schema_version,
         ssot_package_name=ssot_package_name,
         pypi_package_name=pypi_package_name or ssot_package_name,
@@ -364,6 +367,10 @@ def load_pack_manifest(package: str | ModuleType) -> dict[str, Any]:
     manifests: dict[str, list[dict[str, Any]]] = {}
     for kind in sorted(metadata["documents"]):
         manifests[kind] = load_document_manifest(module, kind)
+    if "proof_graph" in metadata:
+        from .proof import validate_graph
+
+        validate_graph(metadata["proof_graph"], manifests)
     return {"metadata": metadata, "documents": manifests}
 
 
