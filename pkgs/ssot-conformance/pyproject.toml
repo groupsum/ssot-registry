@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ssot-conformance"
-version = "0.3.1.dev1"
+version = "0.3.1"
 description = "Reusable SSOT conformance harness, pytest plugin, and scaffold helpers."
 readme = "README.md"
 requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
-  "ssot-core==0.3.1.dev1",
-  "ssot-contracts==0.3.1.dev1",
+  "ssot-core==0.3.1",
+  "ssot-contracts==0.3.1",
 ]
 keywords = ["ssot", "conformance", "pytest", "governance", "validation", "scaffold"]
 classifiers = [
