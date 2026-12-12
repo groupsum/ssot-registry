@@ -903,3 +903,20 @@ ssot-registry registry export . --format toml --output .ssot/exports/registry.to
 - Consumed by: [ssot-cli](https://pypi.org/project/ssot-cli/), [ssot-conformance](https://pypi.org/project/ssot-conformance/), [ssot-mcp](https://pypi.org/project/ssot-mcp/), [ssot-tui](https://pypi.org/project/ssot-tui/), direct Python integrations, and automation
 
 If you are embedding SSOT behavior inside Python code, this is the package to import. If you need the primary CLI distribution, install [ssot-cli](https://pypi.org/project/ssot-cli/) alongside it.
+
+
+## Inherited governance packs
+
+A document pack can declare a proof_graph in metadata.json. Its four nonempty arrays are features,
+claims, tests and evidence_requirements. Each row supplies a unique typed id, a title and the upstream
+links spec_ids, feature_ids, claim_ids or test_ids respectively. Each test must specify the binding
+package-module. No shell command, environment override, checkout path or passing evidence is accepted.
+
+Use ssot_registry.api.compose_pack(package, pin=version) as a context manager to inspect the validated
+temporary registry. It remaps source document IDs and derives reciprocal links. Existing pack sync
+continues to synchronize only documents. To run a trusted installed provider, call
+ssot_registry.api.run_pack(checkout, package, pin=version). This executes the package in isolated
+Python module mode once per declared test with SSOT_PACK_TEST_ID set. The working directory is the
+checkout. Treat choosing the package as permission to execute its code. Pinning checks the distribution
+version and does not authenticate a publisher. Results include per-test cases and evidence outcomes.
+The temporary registry is removed on exit, including on failure.

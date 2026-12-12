@@ -61,6 +61,7 @@ from .local_assurance import (
 from .lifecycle import set_feature_lifecycle
 from .load import load_registry
 from .plan import plan_features, plan_issues
+from .pack_execution import compose_pack, run_pack
 from .packs import inspect_pack, preflight_pack, sync_pack
 from .origin import sync_origin_assurance_rows
 from .proof_graph import certify_feature_proof_graphs
@@ -128,6 +129,8 @@ __all__ = [
     "remove_release_evidence",
     "plan_features",
     "plan_issues",
+    "compose_pack",
+    "run_pack",
     "inspect_pack",
     "preflight_pack",
     "sync_pack",
