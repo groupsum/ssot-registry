@@ -1,4 +1,0 @@
-interface:
-  display_name: "SSOT Registry Upgrade"
-  short_description: "Migrate SSOT registry or workspace schemas"
-  default_prompt: "Use $ssot-registry-upgrade to migrate the selected registries or workspace inventory and verify retained proofs afterward."
