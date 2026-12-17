@@ -1,0 +1,4 @@
+interface:
+  display_name: "SSOT CLI"
+  short_description: "Plan and implement SSOT changes with linked tests"
+  default_prompt: "Use $ssot-cli. Trace a decision to tests and plan a change in the owning registry."

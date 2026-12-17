@@ -1,0 +1,4 @@
+interface:
+  display_name: "SSOT Proof and Release"
+  short_description: "Verify evidence and complete SSOT release gates"
+  default_prompt: "Use $ssot-proof-and-release. Check the SSOT proof chain and identify the next unmet release gate."
