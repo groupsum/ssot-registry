@@ -1681,7 +1681,7 @@ requires-dist = [
 
 [[package]]
 name = "ssot-codegen"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "pkgs/ssot-codegen" }
 dependencies = [
     { name = "ssot-contracts" },
@@ -1696,7 +1696,7 @@ requires-dist = [
 
 [[package]]
 name = "ssot-conformance"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "pkgs/ssot-conformance" }
 dependencies = [
     { name = "ssot-contracts" },
@@ -1711,12 +1711,12 @@ requires-dist = [
 
 [[package]]
 name = "ssot-contracts"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "pkgs/ssot-contracts" }
 
 [[package]]
 name = "ssot-core"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "pkgs/ssot-core" }
 dependencies = [
     { name = "orjson" },
@@ -1757,12 +1757,12 @@ requires-dist = [
 
 [[package]]
 name = "ssot-pack-contracts"
-version = "0.2.24"
+version = "0.2.25"
 source = { editable = "pkgs/ssot-pack-contracts" }
 
 [[package]]
 name = "ssot-registry"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "pkgs/ssot-registry" }
 dependencies = [
     { name = "ssot-cli" },
@@ -1815,7 +1815,7 @@ requires-dist = [
 
 [[package]]
 name = "ssot-views"
-version = "0.3.0"
+version = "0.3.1"
 source = { editable = "pkgs/ssot-views" }
 dependencies = [
     { name = "ssot-contracts" },

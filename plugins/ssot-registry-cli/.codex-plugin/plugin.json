@@ -1,7 +1,7 @@
 {
   "name": "ssot-cli",
-  "version": "0.2.0",
-  "description": "Operate SSOT registries and monorepo workspaces through the SSOT CLI.",
+  "version": "0.3.0",
+  "description": "Plan and implement SSOT changes, migrate registries, and verify proof and release closure.",
   "author": {
     "name": "Swarmauri",
     "email": "jacob@swarmauri.com",
@@ -19,7 +19,7 @@
   "interface": {
     "displayName": "SSOT",
     "shortDescription": "Manage SSOT registries and workspaces.",
-    "longDescription": "Use the SSOT CLI to select registries in a monorepo, manage shared or local document catalogs, migrate schemas, verify frozen proofs, and progress releases.",
+    "longDescription": "Use SSOT CLI for discovery, decisions, traceability, implementation and migrations. Use SSOT Proof and Release for evidence, certification, promotion, publication and closure.",
     "developerName": "Swarmauri",
     "category": "Developer Tools",
     "capabilities": [
@@ -30,9 +30,9 @@
     "privacyPolicyURL": "https://github.com/groupsum/ssot-registry",
     "termsOfServiceURL": "https://github.com/groupsum/ssot-registry",
     "defaultPrompt": [
-      "Show the root and enrolled SSOT registries in this workspace.",
-      "Preview a workspace-wide managed ADR and SPEC sync.",
-      "Plan a composed release using frozen boundaries from selected registries."
+      "Discover the workspace and trace an ADR through specifications, features and tests.",
+      "Plan and implement a frozen change with migration checks.",
+      "Check the proof chain and report which release gates remain open."
     ],
     "brandColor": "#0F766E"
   }
