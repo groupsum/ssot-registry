@@ -1,11 +1,20 @@
 from __future__ import annotations
 
 import json
+import math
 from typing import Any
 
 
 def _reject_non_finite(token: str) -> Any:
     raise ValueError(f"Non-finite JSON number is not allowed by RFC 8785 JCS: {token}")
+
+
+def _finite_float(token: str) -> float:
+    # parse_constant does not catch a numeric exponent that overflows to infinity.
+    value = float(token)
+    if not math.isfinite(value):
+        _reject_non_finite(token)
+    return value
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -23,6 +32,7 @@ def load_jcs_json(text: str, *, source: str = "<json>") -> Any:
             text,
             object_pairs_hook=_unique_object,
             parse_constant=_reject_non_finite,
+            parse_float=_finite_float,
         )
     except ValueError as exc:
         raise ValueError(f"Invalid JSON for {source}: {exc}") from exc
