@@ -17,6 +17,11 @@ def _load_toml(path: str) -> dict:
 
 
 class WorkspacePackageDagTests(unittest.TestCase):
+    def test_core_and_workspace_lock_do_not_require_orjson(self) -> None:
+        dependencies = _load_toml("pkgs/ssot-core/pyproject.toml")["project"]["dependencies"]
+        self.assertFalse(any(dep.lower().startswith("orjson") for dep in dependencies))
+        self.assertNotIn("orjson", {pkg["name"] for pkg in _load_toml("uv.lock")["package"]})
+
     def test_workspace_members_match_governed_package_set(self) -> None:
         root = _load_toml("pyproject.toml")
         self.assertEqual(
