@@ -1,11 +1,13 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import unittest
 from csv import DictReader, reader
 from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 
 from tests.helpers import run_cli, temp_repo_from_fixture
 
@@ -104,6 +106,25 @@ class CliOutputFormatsTests(unittest.TestCase):
         table_text = export_path.read_text(encoding="utf-8")
         self.assertIn("schema_version", table_text)
         self.assertIn("| program", table_text)
+
+    def test_graph_export_png_reports_missing_dot(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        empty_path = Path(temp_dir.name) / "empty-bin"
+        empty_path.mkdir()
+        output = repo / "missing-dot.png"
+
+        with patch.dict(os.environ, {"PATH": str(empty_path)}):
+            result = run_cli("graph", "export", str(repo), "--format", "png", "--output", str(output), cwd=empty_path)
+
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Traceback", result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertIs(payload["passed"], False)
+        self.assertIn("Graphviz 'dot' binary", payload["error"])
+        self.assertIn("not found in PATH", payload["error"])
+        self.assertFalse(output.exists())
 
     def test_graph_export_supports_png_when_dot_is_available(self) -> None:
         if shutil.which("dot") is None:
