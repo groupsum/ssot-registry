@@ -43,18 +43,18 @@ if [[ "${RESOLVED_PYTHON_VERSIONS[*]}" != "${SUPPORTED_PYTHON_VERSIONS[*]}" ]]; 
   exit 1
 fi
 
-PACKAGES=(
-  "ssot-contracts"
-  "ssot-pack-contracts"
-  "ssot-views"
-  "ssot-codegen"
-  "ssot-core"
-  "ssot-conformance"
-  "ssot-registry"
-  "ssot-cli"
-  "ssot-mcp"
-  "ssot-tui"
+mapfile -t PACKAGES < <(
+  python - <<'PY'
+from pathlib import Path
+import tomllib
+
+index = tomllib.loads(Path("index.toml").read_text())
+for member in index["packages"]:
+    if member["ecosystem"] == "pypi":
+        print(member["name"])
+PY
 )
+(( ${#PACKAGES[@]} > 0 )) || exit 1
 
 package_test_command() {
   case "$1" in
@@ -62,7 +62,7 @@ package_test_command() {
       echo "python -m unittest tests.unit.test_contracts_views_codegen tests.unit.test_release_metadata tests.unit.test_release_workflows tests.unit.test_pyproject_metadata -v"
       ;;
     ssot-pack-contracts)
-      echo "python -m unittest discover -s pkgs/ssot-pack-contracts/tests -v"
+      echo "python -m unittest discover -s pkgs/000-contracts/ssot-pack-contracts/tests -v"
       ;;
     ssot-views)
       echo "python -m unittest tests.unit.test_contracts_views_codegen tests.unit.test_release_metadata tests.unit.test_release_workflows tests.unit.test_pyproject_metadata -v"
@@ -110,8 +110,8 @@ for py_version in "${SUPPORTED_PYTHON_VERSIONS[@]}"; do
 
     echo
     echo "--- ${package} on Python ${py_version} ---"
-    echo "> uv sync --python ${py_version} --package ${package}"
-    uv sync --python "${py_version}" --package "${package}"
+    echo "> uv sync --locked --python ${py_version} --package ${package}"
+    uv sync --locked --python "${py_version}" --package "${package}"
 
     if [[ "${package}" == "ssot-contracts" ]]; then
       echo "> uv run --python ${py_version} --package ${package} --no-sync python scripts/sync_packaged_docs.py --check"

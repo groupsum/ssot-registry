@@ -3,16 +3,15 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-import shutil
 import re
+import shutil
 from pathlib import Path
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM_REGISTRY_PATH = PROJECT_ROOT / ".ssot" / "registry.json"
 PACKAGED_ROOTS = {
-    "adr": PROJECT_ROOT / "pkgs" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "adr",
-    "specs": PROJECT_ROOT / "pkgs" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "specs",
+    "adr": PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "adr",
+    "specs": PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "specs",
 }
 EXPECTED_RANGES = {
     "ssot-core": {"adr": (1, 599), "specs": (1, 599)},
@@ -28,7 +27,7 @@ def _sha256_normalized_text(path: Path) -> str:
 def _load_registry(path: Path) -> dict[str, object]:
     payload = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(payload, dict):
-        raise ValueError(f"Registry payload must be an object: {path}")
+        raise ValueError(f"Registry payload must be an object: {path}")  # noqa: TRY004 - Preserve the validation error contract.
     return payload
 
 
@@ -58,7 +57,7 @@ def _load_existing_manifest(manifest_path: Path) -> dict[str, dict[str, object]]
         return {}
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(payload, list):
-        raise ValueError(f"Manifest must be a list: {manifest_path}")
+        raise ValueError(f"Manifest must be a list: {manifest_path}")  # noqa: TRY004 - Preserve the validation error contract.
     existing: dict[str, dict[str, object]] = {}
     for entry in payload:
         if isinstance(entry, dict) and isinstance(entry.get("id"), str):
@@ -69,7 +68,7 @@ def _load_existing_manifest(manifest_path: Path) -> dict[str, dict[str, object]]
 def _origin_rows(registry: dict[str, object], kind: str) -> list[dict[str, object]]:
     rows = registry.get(_section_for_kind(kind), [])
     if not isinstance(rows, list):
-        raise ValueError(f"{_section_for_kind(kind)} must be a list in {UPSTREAM_REGISTRY_PATH}")
+        raise ValueError(f"{_section_for_kind(kind)} must be a list in {UPSTREAM_REGISTRY_PATH}")  # noqa: TRY004 - Preserve the validation error contract.
     origin_rows = [row for row in rows if isinstance(row, dict) and row.get("origin") == "ssot-origin"]
     return sorted(origin_rows, key=lambda row: (int(row.get("number", 0)), str(row.get("id", ""))))
 

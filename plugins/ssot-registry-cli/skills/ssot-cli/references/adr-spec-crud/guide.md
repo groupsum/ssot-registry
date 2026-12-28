@@ -45,4 +45,4 @@ ssot spec sync .
 
 - `README.md` ADR/SPEC command sections
 - `README.md` "E2E example 1b: create repo-local ADRs and specs"
-- `pkgs/ssot-core/src/ssot_registry/api/documents.py`
+- `pkgs/030-core/ssot-core/src/ssot_registry/api/documents.py`

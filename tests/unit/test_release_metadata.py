@@ -8,7 +8,6 @@ from pathlib import Path
 
 from packaging.version import Version
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -33,8 +32,8 @@ class ReleaseMetadataTests(unittest.TestCase):
 
     def test_show_reports_core_package_root(self) -> None:
         payload = json.loads(_run_release_metadata("show").stdout)
-        self.assertEqual(payload["packages"]["ssot-core"]["project_path"], "pkgs/ssot-core")
-        self.assertEqual(payload["packages"]["ssot-core"]["workflow"], "publish-ssot-core.yml")
+        self.assertEqual(payload["packages"]["ssot-core"]["project_path"], "pkgs/030-core/ssot-core")
+        self.assertEqual(payload["packages"]["ssot-core"]["workflow"], "release.yml")
 
     def test_validate_core_train_enforces_lockstep_group(self) -> None:
         payload = json.loads(_run_release_metadata("validate-train", "--train", "core").stdout)

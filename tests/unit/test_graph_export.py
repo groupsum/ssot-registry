@@ -8,6 +8,7 @@ from ssot_registry.api import export_graph, export_lineage_graph
 from ssot_registry.api.graph import _lineage_payload
 from ssot_registry.graph.export_dot import build_graph_dot
 from ssot_views.graph import build_graph_json
+
 from tests.helpers import temp_repo_from_fixture
 
 

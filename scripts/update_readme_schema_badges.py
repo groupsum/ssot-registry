@@ -5,12 +5,11 @@ import sys
 from pathlib import Path
 from urllib.parse import quote
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-core" / "src"
-CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-contracts" / "src"
-VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-views" / "src"
-PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-pack-contracts" / "src"
+CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"
+CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src"
+VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "src"
+PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src"
 
 for source_root in (CORE_SRC_ROOT, CONTRACTS_SRC_ROOT, VIEWS_SRC_ROOT, PACK_CONTRACTS_SRC_ROOT):
     source_path = str(source_root)
@@ -19,7 +18,6 @@ for source_root in (CORE_SRC_ROOT, CONTRACTS_SRC_ROOT, VIEWS_SRC_ROOT, PACK_CONT
 
 from ssot_registry.api.upgrade import MIGRATION_PATHS
 from ssot_registry.model.enums import SCHEMA_VERSION
-
 
 BADGES_START = "<!-- ssot-schema-badges:start -->"
 BADGES_END = "<!-- ssot-schema-badges:end -->"
@@ -105,16 +103,16 @@ def update_readme(readme_path: Path = PROJECT_ROOT / "README.md", *, include_ver
 def main() -> int:
     readmes = [
         (PROJECT_ROOT / "README.md", True),
-        (PROJECT_ROOT / "pkgs" / "ssot-registry" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-core" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-cli" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-contracts" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-views" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-codegen" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-conformance" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-pack-contracts" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-tui" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "ssot-mcp" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "070-facade" / "ssot-registry" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-mcp" / "README.md", False),
     ]
     for readme_path, include_version_reference in readmes:
         changed = update_readme(readme_path, include_version_reference=include_version_reference)

@@ -3,8 +3,13 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from _screenshot_common import CLI_ASSET_ROOT, bootstrap_paths, display_path, render_help, write_text_screenshot_png
-
+from _screenshot_common import (
+    CLI_ASSET_ROOT,
+    bootstrap_paths,
+    display_path,
+    render_help,
+    write_text_screenshot_png,
+)
 
 bootstrap_paths()
 

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import contextlib
-import io
 import importlib
 import importlib.util
+import io
 import sys
 import unittest
 from pathlib import Path
@@ -11,13 +11,13 @@ from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-codegen" / "src",
-    REPO_ROOT / "pkgs" / "ssot-views" / "src",
-    REPO_ROOT / "pkgs" / "ssot-contracts" / "src",
-    REPO_ROOT / "pkgs" / "ssot-pack-contracts" / "src",
-    REPO_ROOT / "pkgs" / "ssot-tui" / "src",
-    REPO_ROOT / "pkgs" / "ssot-cli" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
+    REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src",
+    REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",
+    REPO_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src",
 ):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
@@ -26,6 +26,7 @@ cli_main = importlib.import_module("ssot_cli.main")
 from ssot_cli.main import build_parser
 from ssot_registry.cli.main import main as compatibility_main
 from ssot_tui.services import RegistryWorkspaceService
+
 from tests.helpers import temp_repo_from_fixture
 
 
@@ -63,7 +64,7 @@ class CliPackageLayoutTests(unittest.TestCase):
 
     def test_version_report_prefers_source_tree_versions_when_present(self) -> None:
         class Distribution:
-            metadata = {"Name": "ssot-cli"}
+            metadata = {"Name": "ssot-cli"}  # noqa: RUF012 - Declarative class metadata.
             version = "1.2.3"
 
         with (
@@ -88,9 +89,8 @@ class CliPackageLayoutTests(unittest.TestCase):
             for prog in ("ssot", "ssot-cli", "ssot-registry"):
                 parser = build_parser(prog=prog)
                 stdout = io.StringIO()
-                with contextlib.redirect_stdout(stdout):
-                    with self.assertRaises(SystemExit) as raised:
-                        parser.parse_args(["--version"])
+                with contextlib.redirect_stdout(stdout), self.assertRaises(SystemExit) as raised:
+                    parser.parse_args(["--version"])
 
                 self.assertEqual(raised.exception.code, 0)
                 self.assertEqual(

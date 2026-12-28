@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 
 from ssot_registry.api import export_lineage_graph
+
 from tests.helpers import temp_repo_from_fixture
 
 

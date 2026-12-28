@@ -10,6 +10,7 @@ from ssot_registry.model.ids import is_normalized_id
 from ssot_registry.util.document_io import validate_document_payload
 from ssot_registry.util.errors import ValidationError
 from ssot_registry.util.jsonio import stable_json_dumps
+
 from tests.helpers import temp_repo_from_fixture
 
 

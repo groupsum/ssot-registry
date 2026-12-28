@@ -14,9 +14,12 @@ resolution-markers = [
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 
 [manifest]
@@ -35,9 +38,28 @@ members = [
 
 [manifest.dependency-groups]
 dev = [
+    { name = "index-toml", specifier = "==0.3.5" },
+    { name = "license-gate", specifier = ">=0.1.3" },
     { name = "pytest", specifier = ">=8.3" },
+    { name = "readme-standards", specifier = "==0.2.0" },
+    { name = "ruff" },
+    { name = "ssot-registry", editable = "pkgs/070-facade/ssot-registry" },
     { name = "swarmauri-vectorstore-git" },
     { name = "textual", specifier = ">=8.2.3" },
+    { name = "ty" },
+]
+governance = [
+    { name = "index-toml", specifier = "==0.3.5" },
+    { name = "readme-standards", specifier = "==0.2.0" },
+    { name = "ssot-registry", editable = "pkgs/070-facade/ssot-registry" },
+]
+lint = [
+    { name = "ruff" },
+    { name = "ty" },
+]
+test = [
+    { name = "license-gate", specifier = ">=0.1.3" },
+    { name = "pytest", specifier = ">=8.3" },
 ]
 
 [[package]]
@@ -79,6 +101,46 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
+]
+
+[[package]]
+name = "bracex"
+version = "3.2.4"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/6f/95a6fcb1c430007cda4122c77aace4541fba297f08e2be791ab235a4c548/bracex-3.2.4.tar.gz", hash = "sha256:c1e67eb59f81445dee15b2c588b7c81352b697cfbd6c4931a2943ea6b71eb5ea", size = 35456, upload-time = "2026-11-20T13:05:37.452Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a1/5b/7b404360cc0946686cae68ee564d859a7c57379d190c88edec18fcdc9396/bracex-3.2.4-py3-none-any.whl", hash = "sha256:82e9e738b63fca213c33211d30b0b1ca330896a1091736e78da2c1bcda93ab30", size = 14207, upload-time = "2026-11-20T13:05:35.996Z" },
+]
+
+[[package]]
+name = "bracex"
+version = "3.4"
+source = { registry = "https://pypi.org/simple" }
+resolution-markers = [
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.15' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform == 'win32'",
+    "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'win32'",
+    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform == 'emscripten'",
+    "python_full_version == '3.14.*' and platform_python_implementation != 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.14' and platform_python_implementation == 'PyPy' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'win32'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e5/26/46723beea0b22496e0f7aa45652d931ee6fcbe4b50b48b9ce5a5eeb30914/bracex-3.4.tar.gz", hash = "sha256:97b698bd66691da354db9b8886070376ca7d42b104de2b520c67d251eeffbff8", size = 38851, upload-time = "2026-12-19T21:08:06.596Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e4/4b/b322c5385edcae83de32f8a00cbf573c4d01f300cd45d05f9372fd0da86a/bracex-3.4-py3-none-any.whl", hash = "sha256:75f1957b8ce1f673f3d39adcf2706436a8e8a380b631fdf3f4485fe25623f86f", size = 15320, upload-time = "2026-12-19T21:08:05.517Z" },
 ]
 
 [[package]]
@@ -426,6 +488,101 @@ wheels = [
 ]
 
 [[package]]
+name = "index-toml"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "index-toml-cli" },
+    { name = "index-toml-core" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9a/6d/ee97aa516d8f8829ec738557ea86846f27320ce78b09eeff024c0a1a20c4/index_toml-0.3.5.tar.gz", hash = "sha256:8d09310a9ac82daca6da2da26aed80aae0aec3fe2360e2f8e0acc21eaf81c274", size = 12334, upload-time = "2026-12-05T06:25:38.832Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/a9/32922723db765dc229a09d757d6616659c7a8cea342a146a407ca4651550/index_toml-0.3.5-py3-none-any.whl", hash = "sha256:e477e54b0708f4f4c75aa775bf43563229ad0fd913645d942d3153abbddb9fa0", size = 10127, upload-time = "2026-12-05T06:25:37.909Z" },
+]
+
+[[package]]
+name = "index-toml-adapter-cargo"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "index-toml-contracts" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/19/40/e487b50a90dca4733638229db7995882a99a47942bf029026b9f0de099c9/index_toml_adapter_cargo-0.3.5.tar.gz", hash = "sha256:b3a1f4133bd4a8598ea1516b17d0758c374215ecf24a3a643029001cf518cafb", size = 13346, upload-time = "2026-12-05T06:16:26.592Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0a/c7/d12ca2cbe98f1ea0656b7b8a385e4bbfae2ed0f0418096e2761afe154891/index_toml_adapter_cargo-0.3.5-py3-none-any.whl", hash = "sha256:73d6294e943844bd113c4f24428beea4b2ba2e5a0e0c8ff9318f6efd3f42b0ff", size = 11298, upload-time = "2026-12-05T06:16:25.888Z" },
+]
+
+[[package]]
+name = "index-toml-adapter-pnpm"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "index-toml-contracts" },
+    { name = "pyyaml" },
+    { name = "wcmatch" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/15/9b/a489a05473ff2827ceb31fc76018dbd274af9304fae556d394d748ad2651/index_toml_adapter_pnpm-0.3.5.tar.gz", hash = "sha256:80ce3669b4be95e38e75208e1564d861df3b0131178268af108b799b97f08844", size = 62277, upload-time = "2026-12-05T06:18:45.209Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/78/38/1a6511a7090b19c863acae1110bf51a7c1923928b2ac2d6880da9ba446f2/index_toml_adapter_pnpm-0.3.5-py3-none-any.whl", hash = "sha256:c5afe95680534c1b4513def3d68993965e338cd2082d9832a242b8065236d5a7", size = 70269, upload-time = "2026-12-05T06:18:44.467Z" },
+]
+
+[[package]]
+name = "index-toml-adapter-python"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "index-toml-contracts" },
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/78/99/435fe9ad35d148525bb6d0f3c8db751a9b263e3f02d6c9a80daebef040bc/index_toml_adapter_python-0.3.5.tar.gz", hash = "sha256:059374770192eb80afb214e39580feaefc46fdf2ad7e6b074af8866434c34609", size = 13920, upload-time = "2026-12-05T06:20:27.855Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/bd/aa50815e011cc5535cd4b9a3f9920a936999dd74ee3f85a0dbe55ea63f9c/index_toml_adapter_python-0.3.5-py3-none-any.whl", hash = "sha256:64cc09d099194ee44e86a3b8c46e5c549442b5a377a11c2a0d3f5835b6d7b40c", size = 11883, upload-time = "2026-12-05T06:20:27.162Z" },
+]
+
+[[package]]
+name = "index-toml-cli"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "index-toml-adapter-cargo" },
+    { name = "index-toml-adapter-pnpm" },
+    { name = "index-toml-adapter-python" },
+    { name = "index-toml-core" },
+    { name = "portalocker" },
+    { name = "tomlkit" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/68/00/4b5de670067e90f742a5e1bd9d45067e635592d78c12abcd84c8ff13c8cb/index_toml_cli-0.3.5.tar.gz", hash = "sha256:5840327a9c34949fa2b7f6ab6e072c807448f821c980c2ab95802bc4f6ab5f87", size = 13834, upload-time = "2026-12-05T06:24:05.246Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/50/7a/4797511649ab36036074cfe830da6848ef6de18bcc17e4cfbc6259fdf836/index_toml_cli-0.3.5-py3-none-any.whl", hash = "sha256:407c1c03852340b1adc6e0e76818aacba442453cb6cbefc4ab457b091aa20aff", size = 12043, upload-time = "2026-12-05T06:24:04.519Z" },
+]
+
+[[package]]
+name = "index-toml-contracts"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jsonschema" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/aa/79/fa51739427ce6025c9b596cc4b76bac65598745bbe580ce5a1b82b7b13bc/index_toml_contracts-0.3.5.tar.gz", hash = "sha256:9b76c5bf95afcd739487fbd7af7cce81e9568f8e4a27543d1749e0cbf62022e0", size = 14989, upload-time = "2026-12-05T06:14:25.821Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/bd/78abab7796c76a5f9543d581b397ca30623b9c53f34cc7cd9e3b2f68ec5f/index_toml_contracts-0.3.5-py3-none-any.whl", hash = "sha256:4a2854b715153e813a65aac2848f6458fcf3666d00107c94adb7cfdf5d84ae99", size = 13782, upload-time = "2026-12-05T06:14:25.09Z" },
+]
+
+[[package]]
+name = "index-toml-core"
+version = "0.3.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "index-toml-contracts" },
+    { name = "portalocker" },
+    { name = "tomlkit" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/92/8c/a4a2ee1fd6150524215d0b9c498ab8af986cd237d63c33d6e5ee4a9b3271/index_toml_core-0.3.5.tar.gz", hash = "sha256:c167ffdba3861c21d3cfe3d1d403603650f0d7ea638f40a6b38b1ec36bef85b4", size = 16343, upload-time = "2026-12-05T06:21:57.695Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/53/f2/64746cfdada800eb86a593be83fec554044a67e6de4e87d2b1dbc569e16c/index_toml_core-0.3.5-py3-none-any.whl", hash = "sha256:702af963cce371ef0894dd95a0b04d76381b065bf3a80f150d3d4a823a66521f", size = 14416, upload-time = "2026-12-05T06:21:56.989Z" },
+]
+
+[[package]]
 name = "iniconfig"
 version = "2.3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -468,6 +625,19 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz", hash = "sha256:b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d", size = 32855, upload-time = "2025-09-08T01:34:59.186Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl", hash = "sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe", size = 18437, upload-time = "2025-09-08T01:34:57.871Z" },
+]
+
+[[package]]
+name = "license-gate"
+version = "0.1.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d1/bf/71cf48af81b60e8c500ad4ace9ad0a2aaf58a7c973809f34ffbc72f59ee2/license_gate-0.1.3.tar.gz", hash = "sha256:f80415e95fc0aa236f39c7719f439be3fc11277c44fc82ca17a557e219c18723", size = 14935, upload-time = "2026-12-05T06:12:58.035Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/83/53/e219b6d1e5c8d4922041c7f0a35cb4409156d3cb207aad1a465657b59045/license_gate-0.1.3-py3-none-any.whl", hash = "sha256:06b11cfc0df880af6328137f99b14e938a37f9e4e288e09b38c775f172eb164e", size = 15479, upload-time = "2026-12-05T06:12:57.222Z" },
 ]
 
 [[package]]
@@ -553,9 +723,12 @@ name = "numpy"
 version = "2.4.6"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d0/ad/fed0499ce6a338d2a03ebae59cd15093910c8875328855781952abf6c2fe/numpy-2.4.6.tar.gz", hash = "sha256:f3a3570c4a2a16746ac2c31a7c7c7b0c186b95ce902e33db6f28094ed7387dda", size = 20735807, upload-time = "2026-05-18T23:37:14.07Z" }
 wheels = [
@@ -908,6 +1081,15 @@ wheels = [
 ]
 
 [[package]]
+name = "portalocker"
+version = "4.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/22/0e/f2d4cbf18d54a7c0f9e677e2bbdbb9ce2412cd351c46d7fa2c44625a926f/portalocker-4.5.0.tar.gz", hash = "sha256:80a98b111507da89685729816248e2d52e29fa78fd2523ae1b64b55817690fce", size = 435867, upload-time = "2026-12-16T08:59:40.272Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0f/fc/5c9d32778942b254dbe29528cce6318f23bea0200a9c1b71173baffc72e1/portalocker-4.5.0-py3-none-any.whl", hash = "sha256:a7155dbbf4b07379980cc01bd2cd367bbb5fcf9646703cd9193ed364a9730c1a", size = 166169, upload-time = "2026-12-16T08:59:38.676Z" },
+]
+
+[[package]]
 name = "pycparser"
 version = "3.0"
 source = { registry = "https://pypi.org/simple" }
@@ -923,9 +1105,12 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "annotated-types" },
@@ -972,9 +1157,12 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "typing-extensions", version = "4.15.0", source = { registry = "https://pypi.org/simple" } },
@@ -1403,6 +1591,21 @@ wheels = [
 ]
 
 [[package]]
+name = "readme-standards"
+version = "0.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jsonschema" },
+    { name = "markdown-it-py" },
+    { name = "packaging" },
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/10/6e/cdfe02de427cf6007958744c9163e9e6e71a98ef95028212a5338cfafaed/readme_standards-0.2.0.tar.gz", hash = "sha256:41eddcca8d66938d3588a4fbec738111fdfaf65d29d545fa2772a553a8338b63", size = 737602, upload-time = "2026-12-05T03:53:04.478Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/15/51/3f08af400b34f9ef7df769b76878967426006563001b55c5e5b274b09c07/readme_standards-0.2.0-py3-none-any.whl", hash = "sha256:54f06b889829ef10e76df697f7d56da62f336cf541bb5826b5c0fdc678390185", size = 36772, upload-time = "2026-12-05T03:53:03.241Z" },
+]
+
+[[package]]
 name = "referencing"
 version = "0.37.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1581,6 +1784,31 @@ wheels = [
 ]
 
 [[package]]
+name = "ruff"
+version = "0.17.8"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/fc/9faf7712666969381e815e9925bd8dccb8b21e81c1f8281de3c3ac0ad1dd/ruff-0.17.8.tar.gz", hash = "sha256:8e95a0096bebf3ac5d6eb70e10ec8c72be80d33591d6edd1c5c6bc999650f248", size = 6151529, upload-time = "2026-12-17T17:07:24.408Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/f4/dae170a67eed8bf2d648b3ee130493893d8ff85c60c6700202cabbeb679e/ruff-0.17.8-py3-none-linux_armv6l.whl", hash = "sha256:94fd372d8e90cb23893354cc2225efcc36620659b7ecbb3c993d16c1ef1c0dae", size = 10252424, upload-time = "2026-12-17T17:06:41.509Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/83/dc09cabe6994b22747a7e67063c1e169fe02a65497eeec8fa428e1d21038/ruff-0.17.8-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:2d0b10cb54b8b27767f1d1e4380be7073e35782706b8558b647f06d81769182b", size = 10275008, upload-time = "2026-12-17T17:06:44.581Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/f0/e498d2182839a4dbc3559c74d4b962500bb6475382ae0e9a7c716b2aa689/ruff-0.17.8-py3-none-macosx_11_0_arm64.whl", hash = "sha256:c868910abb6414d441e2fd2107c26ab535f54989c9801db3779b15a4a35f92df", size = 9587024, upload-time = "2026-12-17T17:06:47.077Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/5b/398c0cdbd63b9e1d61993a83554e5026e3190a4337c03fc05642a0115dfc/ruff-0.17.8-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:587f1062e2ad0edcee1531ec91658b4fc2380c3773c7ea94db4a4d9348002efe", size = 10246648, upload-time = "2026-12-17T17:06:49.76Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/7b/7224b34ff4be8e39c15409c648e421bd4bae91ed1737b8e7e86dec29a9d1/ruff-0.17.8-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:5f911a0f292b81f9c22c5f1631e8aae7eca27a504297a49215af2eb42282bfbd", size = 10054638, upload-time = "2026-12-17T17:06:51.976Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/56/3a3b1e5a0e7bbe030196ce56c809ab16e60b5e2044d48b1770e5f22ccec2/ruff-0.17.8-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:a075991ca59c12f20d78c89e4e461449ef91e5eb723d62aa8a471caaa753c35c", size = 10742942, upload-time = "2026-12-17T17:06:54.48Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/d2/0130e37cbe532285274e3f129adb50f32d7af96d5c84a9fbc9ac6ab60e18/ruff-0.17.8-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:4df43606bfb61b83e832f78b561b77b9906e4204699ed55e56b0c5ad1fa7fb4b", size = 11429441, upload-time = "2026-12-17T17:06:56.918Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/89/bd0a3ac14be58eb68932a4bb1ad9d32fcde83918b5dff07dc389e9ab4984/ruff-0.17.8-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:e38042321446dd24bd5204cab6aac498f01565ee4710d84c0ffaa1bc092a8a24", size = 10960225, upload-time = "2026-12-17T17:06:59.342Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/b2/8c90754ea9ee2adb2b91b2fcf9f38f5e2ca85b8f71c9dbc41f0c01c2fccb/ruff-0.17.8-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:c7bd5ecaa7d7546b337e0219be60a935b1bb9ef390fa337c7879b691bc022824", size = 10681754, upload-time = "2026-12-17T17:07:01.744Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/25/5104994b8668f2197b5e1623d52250abf1618b539296989c134cd7248241/ruff-0.17.8-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:32e7799f9786c9247209890d60192fb13a79dba6fbf3563b4fa36e045e46ec4e", size = 10551372, upload-time = "2026-12-17T17:07:04.04Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/dd/7b48ab53918b518877ad77b75a73f83f6444bd70bd0e65d57852b27afc02/ruff-0.17.8-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:fa99ad7d33d49ef792889959f9916ca37cf4ad87f5b796a36ab0dbd3c31c1e40", size = 10169002, upload-time = "2026-12-17T17:07:06.556Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/10/65045cb229cfc77d8c893aa8526a384b8317f68d68a3e17cbd0ce00db7fc/ruff-0.17.8-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:9c84f91cdd882f8ac036c1fb18f9db3dd22f4dd7c8bb3cb293269a2c11aca71c", size = 10040538, upload-time = "2026-12-17T17:07:09.152Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/70/af91ddb685fc5622c05cbbfeb7147cec9fae4d46ea9f85fbb9874f46dded/ruff-0.17.8-py3-none-musllinux_1_2_i686.whl", hash = "sha256:6dc7334818f4479f68919e4e18ecc4c17915738c738b7d3124724b64356213f0", size = 10468314, upload-time = "2026-12-17T17:07:11.579Z" },
+    { url = "https://files.pythonhosted.org/packages/20/d7/a88b7bcc8c0c7420f5c024711ecab5069c48dedecb0c285da002afed4f3e/ruff-0.17.8-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:7e7c2dfccb55165da4030be2bef959aaf5e5d80aa8b4e47c6d37089ef3fcf909", size = 10852978, upload-time = "2026-12-17T17:07:14.307Z" },
+    { url = "https://files.pythonhosted.org/packages/68/99/0965ccbdb7243221b33c89b9a7a4fbe58b3097794eeef86bd38afd405b47/ruff-0.17.8-py3-none-win32.whl", hash = "sha256:50575bffb2dca4d030675804713f9530aa96d5051af66311d42e5d791c80fdbe", size = 10031236, upload-time = "2026-12-17T17:07:16.763Z" },
+    { url = "https://files.pythonhosted.org/packages/78/5d/dea1523ad4c93242561f12253f1abf8007da8f065670190e1262fc6144a5/ruff-0.17.8-py3-none-win_amd64.whl", hash = "sha256:8113402adfdac5d658656755bc8c56f457d28a9396aa6668c97d14df7f6a46d2", size = 10492674, upload-time = "2026-12-17T17:07:19.532Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/96/70da578a24876784bc3f79f4b7a1fa1b62e223d5583df41edd8794b23929/ruff-0.17.8-py3-none-win_arm64.whl", hash = "sha256:905fbc444636ab1625d9344b7a73053224a1012d18341d589cdce69b8f924c04", size = 9975276, upload-time = "2026-12-17T17:07:22.226Z" },
+]
+
+[[package]]
 name = "six"
 version = "1.17.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1605,7 +1833,7 @@ wheels = [
 [[package]]
 name = "ssot-cli"
 version = "0.2.0"
-source = { editable = "pkgs/ssot-cli" }
+source = { editable = "pkgs/050-cli/ssot-cli" }
 dependencies = [
     { name = "ssot-conformance" },
     { name = "ssot-contracts" },
@@ -1615,16 +1843,16 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ssot-conformance", editable = "pkgs/ssot-conformance" },
-    { name = "ssot-contracts", editable = "pkgs/ssot-contracts" },
-    { name = "ssot-core", editable = "pkgs/ssot-core" },
-    { name = "ssot-pack-contracts", editable = "pkgs/ssot-pack-contracts" },
+    { name = "ssot-conformance", editable = "pkgs/040-conformance/ssot-conformance" },
+    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
+    { name = "ssot-core", editable = "pkgs/030-core/ssot-core" },
+    { name = "ssot-pack-contracts", editable = "pkgs/000-contracts/ssot-pack-contracts" },
 ]
 
 [[package]]
 name = "ssot-codegen"
 version = "0.3.1"
-source = { editable = "pkgs/ssot-codegen" }
+source = { editable = "pkgs/020-codegen/ssot-codegen" }
 dependencies = [
     { name = "ssot-contracts" },
     { name = "ssot-views" },
@@ -1632,14 +1860,14 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ssot-contracts", editable = "pkgs/ssot-contracts" },
-    { name = "ssot-views", editable = "pkgs/ssot-views" },
+    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
+    { name = "ssot-views", editable = "pkgs/010-views/ssot-views" },
 ]
 
 [[package]]
 name = "ssot-conformance"
 version = "0.3.1"
-source = { editable = "pkgs/ssot-conformance" }
+source = { editable = "pkgs/040-conformance/ssot-conformance" }
 dependencies = [
     { name = "ssot-contracts" },
     { name = "ssot-core" },
@@ -1647,19 +1875,19 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ssot-contracts", editable = "pkgs/ssot-contracts" },
-    { name = "ssot-core", editable = "pkgs/ssot-core" },
+    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
+    { name = "ssot-core", editable = "pkgs/030-core/ssot-core" },
 ]
 
 [[package]]
 name = "ssot-contracts"
 version = "0.3.1"
-source = { editable = "pkgs/ssot-contracts" }
+source = { editable = "pkgs/000-contracts/ssot-contracts" }
 
 [[package]]
 name = "ssot-core"
 version = "0.3.1"
-source = { editable = "pkgs/ssot-core" }
+source = { editable = "pkgs/030-core/ssot-core" }
 dependencies = [
     { name = "ssot-contracts" },
     { name = "ssot-pack-contracts" },
@@ -1674,16 +1902,16 @@ delivery = [
 [package.metadata]
 requires-dist = [
     { name = "cryptography", marker = "extra == 'delivery'", specifier = ">=42" },
-    { name = "ssot-contracts", editable = "pkgs/ssot-contracts" },
-    { name = "ssot-pack-contracts", editable = "pkgs/ssot-pack-contracts" },
-    { name = "ssot-views", editable = "pkgs/ssot-views" },
+    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
+    { name = "ssot-pack-contracts", editable = "pkgs/000-contracts/ssot-pack-contracts" },
+    { name = "ssot-views", editable = "pkgs/010-views/ssot-views" },
 ]
 provides-extras = ["delivery"]
 
 [[package]]
 name = "ssot-mcp"
 version = "0.2.0"
-source = { editable = "pkgs/ssot-mcp" }
+source = { editable = "pkgs/060-integrations/ssot-mcp" }
 dependencies = [
     { name = "mcp" },
     { name = "ssot-core" },
@@ -1692,18 +1920,18 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "mcp", specifier = ">=1.0" },
-    { name = "ssot-core", editable = "pkgs/ssot-core" },
+    { name = "ssot-core", editable = "pkgs/030-core/ssot-core" },
 ]
 
 [[package]]
 name = "ssot-pack-contracts"
 version = "0.2.25"
-source = { editable = "pkgs/ssot-pack-contracts" }
+source = { editable = "pkgs/000-contracts/ssot-pack-contracts" }
 
 [[package]]
 name = "ssot-registry"
 version = "0.3.1"
-source = { editable = "pkgs/ssot-registry" }
+source = { editable = "pkgs/070-facade/ssot-registry" }
 dependencies = [
     { name = "ssot-cli" },
     { name = "ssot-contracts" },
@@ -1725,21 +1953,21 @@ tui = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ssot-cli", editable = "pkgs/ssot-cli" },
-    { name = "ssot-contracts", editable = "pkgs/ssot-contracts" },
-    { name = "ssot-core", editable = "pkgs/ssot-core" },
-    { name = "ssot-mcp", marker = "extra == 'all'", editable = "pkgs/ssot-mcp" },
-    { name = "ssot-mcp", marker = "extra == 'mcp'", editable = "pkgs/ssot-mcp" },
-    { name = "ssot-pack-contracts", editable = "pkgs/ssot-pack-contracts" },
-    { name = "ssot-tui", marker = "extra == 'all'", editable = "pkgs/ssot-tui" },
-    { name = "ssot-tui", marker = "extra == 'tui'", editable = "pkgs/ssot-tui" },
+    { name = "ssot-cli", editable = "pkgs/050-cli/ssot-cli" },
+    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
+    { name = "ssot-core", editable = "pkgs/030-core/ssot-core" },
+    { name = "ssot-mcp", marker = "extra == 'all'", editable = "pkgs/060-integrations/ssot-mcp" },
+    { name = "ssot-mcp", marker = "extra == 'mcp'", editable = "pkgs/060-integrations/ssot-mcp" },
+    { name = "ssot-pack-contracts", editable = "pkgs/000-contracts/ssot-pack-contracts" },
+    { name = "ssot-tui", marker = "extra == 'all'", editable = "pkgs/060-integrations/ssot-tui" },
+    { name = "ssot-tui", marker = "extra == 'tui'", editable = "pkgs/060-integrations/ssot-tui" },
 ]
 provides-extras = ["mcp", "tui", "all"]
 
 [[package]]
 name = "ssot-tui"
 version = "0.2.0"
-source = { editable = "pkgs/ssot-tui" }
+source = { editable = "pkgs/060-integrations/ssot-tui" }
 dependencies = [
     { name = "ssot-contracts" },
     { name = "ssot-core" },
@@ -1748,21 +1976,21 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ssot-contracts", editable = "pkgs/ssot-contracts" },
-    { name = "ssot-core", editable = "pkgs/ssot-core" },
+    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
+    { name = "ssot-core", editable = "pkgs/030-core/ssot-core" },
     { name = "textual", specifier = ">=8.2.3" },
 ]
 
 [[package]]
 name = "ssot-views"
 version = "0.3.1"
-source = { editable = "pkgs/ssot-views" }
+source = { editable = "pkgs/010-views/ssot-views" }
 dependencies = [
     { name = "ssot-contracts" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "ssot-contracts", editable = "pkgs/ssot-contracts" }]
+requires-dist = [{ name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" }]
 
 [[package]]
 name = "starlette"
@@ -1892,15 +2120,52 @@ wheels = [
 ]
 
 [[package]]
+name = "tomlkit"
+version = "0.15.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c9/85/4a7c68111c057a6498f5bc721ef93b388b420bb31d7020759f18a5f0c2ec/tomlkit-0.15.3.tar.gz", hash = "sha256:b3c3020ec1a4bd469d12e31fb4da938e7f6ba758cdbec3fd9047db63120eaf81", size = 204435, upload-time = "2026-11-24T07:21:10.422Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c3/49/6b0a22e69c844c0b18cb66c206bdd791693d0cf845badc5f84e6448f2192/tomlkit-0.15.3-py3-none-any.whl", hash = "sha256:a83ce6de3b648e68dd9b50aabadad749ba823eb58b1d026f3c0a283c4767a9c1", size = 55467, upload-time = "2026-11-24T07:21:11.239Z" },
+]
+
+[[package]]
+name = "ty"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e4/bc/913b087367ee6c4018dbbbee0e34fe9ca26897ee954491e030684e753cb6/ty-1.5.0.tar.gz", hash = "sha256:6644192004f8871890e63e7e1e8784830f710439d1e1ed9d7988a36183fe0b0e", size = 8646659, upload-time = "2026-12-17T10:20:30.87Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/25/3c/b39a914dff99a4f0ef935cc7b88efd0766b1c172ed0ed25081a131849ede/ty-1.5.0-py3-none-linux_armv6l.whl", hash = "sha256:41866df1a80a15c98896193169f4b9464a785f76331002276143825da870debf", size = 15623520, upload-time = "2026-12-17T10:19:52.327Z" },
+    { url = "https://files.pythonhosted.org/packages/88/96/d7673a811c4977e068269303f4a2d9a98a9bc9a12de45e549bbc29407c9b/ty-1.5.0-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:8108868f6654f3cd495f022d171397995d3490a22ae200e57c569c0778907402", size = 15279284, upload-time = "2026-12-17T10:19:54.728Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/19/b6681ee5642d6ac2b3b40cc7599c14cd518238b14b7d94d67d8e1ab1f3ff/ty-1.5.0-py3-none-macosx_11_0_arm64.whl", hash = "sha256:ad9f3530a051f37eae87a95abb52fb41d0ebc664c8dfed5e2b151da626423168", size = 14928729, upload-time = "2026-12-17T10:19:57.047Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/00/71f2e242fb4194037a6f196e9289d9436fcf7b3161af9769eb1999db7e64/ty-1.5.0-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:6e73da1399c70f802c717f1bc2983e5dc86118f80dc63653788a450c166d45b7", size = 15989883, upload-time = "2026-12-17T10:19:59.559Z" },
+    { url = "https://files.pythonhosted.org/packages/85/d3/7b7e4d7b681531ba52f47c15038601554cebd959a91e7f90ecfb744feb62/ty-1.5.0-py3-none-manylinux2014_armv7l.manylinux_2_17_armv7l.whl", hash = "sha256:ae9f730282606f5685072dfb0ebf0a4f43ae24805c1a978d369ed70ec0de3a55", size = 15355191, upload-time = "2026-12-17T10:20:01.835Z" },
+    { url = "https://files.pythonhosted.org/packages/be/ad/5bf1a6c1f3c50e3d31ff847633db8b2826b27c8b56b746b91ffbc4763d84/ty-1.5.0-py3-none-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:ad6e1db46f5ced75676a54796d998ac1a332273a8cd97ed6bb6fa3271a7cf2c9", size = 16428161, upload-time = "2026-12-17T10:20:03.903Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/d2/e04f7bde4ebc5ed45df5542980528fff6696633bbf8fa23e2a4aa8228b79/ty-1.5.0-py3-none-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:d6e1cb1638b251f669336d674e09a40f59926c072c255264cd9f6b281a392ebb", size = 16905436, upload-time = "2026-12-17T10:20:06.24Z" },
+    { url = "https://files.pythonhosted.org/packages/45/be/4779cdf5e9e0c0a10805c14139f3eadf32aff525c76d40755aa202131d4c/ty-1.5.0-py3-none-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:91a475873b1db73774658b3d8af6c5ccc16162012d8470f6af70130a27fdd3d6", size = 16835195, upload-time = "2026-12-17T10:20:08.38Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/55/3bd5e411bc3b41c457fb0c4a61e19db5223b47b2b7ce6a10273d7247fe44/ty-1.5.0-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:af44fb4ec1a86f03c1689e45428886a9c1758307ef39af094f143d067534543a", size = 17705492, upload-time = "2026-12-17T10:20:10.502Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/f3/5236a6238fc0dd0d95c1bd8406ea59f47c098db02c7069e29ef4d4a5a7d9/ty-1.5.0-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:974e899d6e80186ddfa19aca388f9483aa25dd23b3d114d2634c2f98d5b8b6f6", size = 16390229, upload-time = "2026-12-17T10:20:12.837Z" },
+    { url = "https://files.pythonhosted.org/packages/60/2f/d7d65c8cd78e6977d9210f4a08f2e923ef86b8260f784d85fcf0ebfe1f77/ty-1.5.0-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:863714d5126a10890132c4c82d6056e8e87c0971ec89723897bd8ff7bd42a2f7", size = 15133976, upload-time = "2026-12-17T10:20:14.951Z" },
+    { url = "https://files.pythonhosted.org/packages/25/a9/d4e67f5fff2a68322ac2958fb0061ee13453aa76897999b9830fabe214d8/ty-1.5.0-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:e4b5677666412f3c5b87be967dac91bbd8dfdbe6321738b9d215b8681d556165", size = 15365134, upload-time = "2026-12-17T10:20:17.249Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/08/2358206ad9dda1225ec51165df0c704196db99a64d50d334e6f81cd31ec4/ty-1.5.0-py3-none-musllinux_1_2_i686.whl", hash = "sha256:bdbcaa0cf94158e064d1b85769edda6181f1e8eca250765f9034f2f0a71011b7", size = 15846973, upload-time = "2026-12-17T10:20:19.599Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/a2/40d393b00e1193f04ec795b50bb9a73ec935e1e36314a8b69830865463ac/ty-1.5.0-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:514308f4282bc631150e398b6ee985b2db706f15d61babc44d6d6fd88f4b01c0", size = 16152288, upload-time = "2026-12-17T10:20:21.96Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/a2/215f2950787a82a5c1a13375f61c9c4b5d3dd4a8c2124c04ac2980d7a9de/ty-1.5.0-py3-none-win32.whl", hash = "sha256:49084437b4a0c782b30ea1b4e31083f23d7719ef9ca078720e8e004bfc444286", size = 14692096, upload-time = "2026-12-17T10:20:24.366Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/96/e425c6d203dca6ea6a086a9773f48468221743c4fc08618c83adc0631710/ty-1.5.0-py3-none-win_amd64.whl", hash = "sha256:17498058539ef9ba5fc90259ac0e5837f31e98812ffb7c380316aa59ccdab72a", size = 15916920, upload-time = "2026-12-17T10:20:26.491Z" },
+    { url = "https://files.pythonhosted.org/packages/34/c5/c41e424e5727b3406ea243d7d0a29e1bd48a5dc017897bf2842311b95b45/ty-1.5.0-py3-none-win_arm64.whl", hash = "sha256:f0d81d10f852c4c4436846d66de67469e1694713dc815d3219bdda69bc226c58", size = 14900433, upload-time = "2026-12-17T10:20:28.855Z" },
+]
+
+[[package]]
 name = "typing-extensions"
 version = "4.15.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/72/94/1a15dd82efb362ac84269196e94cf00f187f7ed21c242792a923cdb1c61f/typing_extensions-4.15.0.tar.gz", hash = "sha256:0cea48d173cc12fa28ecabc3b837ea3cf6f38c6d1136f85cbaaf598984861466", size = 109391, upload-time = "2025-08-25T13:49:26.313Z" }
 wheels = [
@@ -1935,9 +2200,12 @@ source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform == 'emscripten'",
     "python_full_version >= '3.12' and python_full_version < '3.14' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'win32'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform == 'emscripten'",
+    "python_full_version >= '3.11.5' and python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'win32'",
+    "python_full_version < '3.11.5' and sys_platform == 'emscripten'",
+    "python_full_version < '3.11.5' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
     { name = "typing-extensions", version = "4.15.0", source = { registry = "https://pypi.org/simple" } },
@@ -2009,4 +2277,17 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/f6/b1/8e7077a8641086aea449e1b5752a570f1b5906c64e0a33cd6d93b63a066b/uvicorn-0.47.0.tar.gz", hash = "sha256:7c9a0ea1a9414106bbab7324609c162d8fa0cdcdcb703060987269d77c7bb533", size = 90582, upload-time = "2026-05-14T18:16:54.455Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/15/41/ac2dfdbc1f60c7af4f994c7a335cfa7040c01642b605d65f611cecc2a1e4/uvicorn-0.47.0-py3-none-any.whl", hash = "sha256:2c5715bc12d1892d84752049f400cd1c3cb018514967fdfeb97640443a6a9432", size = 71301, upload-time = "2026-05-14T18:16:51.762Z" },
+]
+
+[[package]]
+name = "wcmatch"
+version = "12.0.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "bracex", version = "3.2.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11.5'" },
+    { name = "bracex", version = "3.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11.5'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/96/3a/fd5e95b2c1c04e3874682f9796d06f7389e2a95ab581177800ca17e785fa/wcmatch-12.0.4.tar.gz", hash = "sha256:23fe77fbfa3fff9e46f0f4a3d1891065270596774bd6131bd2f973fb822242a1", size = 168204, upload-time = "2026-11-20T13:18:10.541Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/60/2645de23088abc90f1201f7339412c281e2b7766a52e7ccf795e0d3ac73c/wcmatch-12.0.4-py3-none-any.whl", hash = "sha256:3e61e404a90a8b6c8bca197fb9ad5f1accbb34ee206b63e0c588a2ab9aa05862", size = 52567, upload-time = "2026-11-20T13:18:09.455Z" },
 ]

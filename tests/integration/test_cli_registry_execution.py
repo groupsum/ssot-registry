@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from ssot_registry.util.jsonio import stable_json_dumps
+
 from tests.helpers import run_cli, temp_repo_from_fixture, workspace_tempdir
 
 

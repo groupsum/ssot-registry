@@ -3,8 +3,13 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
-from ssot_registry.api import create_document, create_document_reservation, initialize_repo
+from ssot_registry.api import (
+    create_document,
+    create_document_reservation,
+    initialize_repo,
+)
 from ssot_registry.util.errors import ValidationError
+
 from tests.helpers import workspace_tempdir
 
 

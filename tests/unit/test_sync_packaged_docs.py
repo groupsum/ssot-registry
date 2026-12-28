@@ -4,8 +4,9 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts import sync_packaged_docs
 from ssot_registry.util.document_io import dump_document_yaml
+
+from scripts import sync_packaged_docs
 from tests.helpers import workspace_tempdir
 
 
@@ -56,7 +57,7 @@ def _spec_payload(number: int, slug: str) -> dict[str, object]:
 class SyncPackagedDocsTests(unittest.TestCase):
     def _with_project_root(self, root: Path) -> tuple[Path, Path]:
         upstream = root / ".ssot"
-        packaged = root / "pkgs" / "ssot-contracts" / "src" / "ssot_contracts" / "templates"
+        packaged = root / "pkgs" / "000-contracts" / "ssot-contracts" / "src" / "ssot_contracts" / "templates"
         for path in (upstream / "adr", upstream / "specs", packaged / "adr", packaged / "specs"):
             path.mkdir(parents=True, exist_ok=True)
         return upstream, packaged

@@ -4,10 +4,16 @@ import json
 import unittest
 from pathlib import Path
 
-from ssot_registry.api import audit_feature_parent_links, certify_release, migrate_feature_parent_audit_edge, validate_registry
+from ssot_registry.api import (
+    audit_feature_parent_links,
+    certify_release,
+    migrate_feature_parent_audit_edge,
+    validate_registry,
+)
 from ssot_registry.util.jsonio import stable_json_dumps
 from ssot_registry.validators.feature_parent_links import validate_feature_parent_links
 from ssot_registry.validators.identity import build_index
+
 from tests.helpers import temp_repo_from_fixture
 
 

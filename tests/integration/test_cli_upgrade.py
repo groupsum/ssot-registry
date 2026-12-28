@@ -6,12 +6,13 @@ import unittest
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-core" / "src"
+CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"
 if str(CORE_SRC_ROOT) not in sys.path:
     sys.path.insert(0, str(CORE_SRC_ROOT))
 
 from ssot_registry import __version__
 from ssot_registry.util.jsonio import stable_json_dumps
+
 from tests.helpers import run_cli, temp_repo_from_fixture, workspace_tempdir
 
 

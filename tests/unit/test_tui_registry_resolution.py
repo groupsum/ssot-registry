@@ -2,25 +2,26 @@ from __future__ import annotations
 
 import importlib.util
 import json
-from pathlib import Path
 import unittest
 import uuid
+from pathlib import Path
+from typing import Any
 
 from ssot_registry.util.fs import resolve_registry_path
 from ssot_tui.persistence import SessionStore
 from ssot_tui.services import RegistryWorkspaceService
+
 from tests.helpers import temp_repo_from_fixture
 
 if importlib.util.find_spec("textual") is not None:
-    from textual.app import App, ComposeResult
-
     from ssot_tui.screens.browser import BrowserScreen
     from ssot_tui.widgets import EntityDetailPane, EntityTable
+    from textual.app import App
 else:
     BrowserScreen = None
 
 
-async def _wait_for_workspace_load(screen, pilot) -> None:
+async def _wait_for_workspace_load(screen: Any, pilot: Any) -> None:  # noqa: ANN401 - Test double for the runtime interface.
     worker = getattr(screen, "_active_load_worker", None)
     if worker is not None:
         await worker.wait()

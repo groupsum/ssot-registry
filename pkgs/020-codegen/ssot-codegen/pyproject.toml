@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssot-codegen"
+version = "0.3.1"
+description = "Generators for SSOT contract, CLI, and TUI artifacts."
+readme = "README.md"
+requires-python = ">=3.11,<3.16"
+license = "Apache-2.0"
+authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
+dependencies = [
+  "ssot-contracts==0.3.1",
+  "ssot-views==0.3.1",
+]
+keywords = ["ssot", "codegen", "generators", "contracts", "metadata", "automation", "registry"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Code Generators",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Utilities",
+]
+
+[project.scripts]
+ssot-codegen = "ssot_codegen.main:main"
+
+[project.urls]
+Homepage = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/020-codegen/ssot-codegen"
+Repository = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/020-codegen/ssot-codegen"
+Issues = "https://github.com/groupsum/ssot-registry/issues"
+Discord = "https://discord.gg/mAjzxwSwRp"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+brand = "project"
+brand_catalog = "../../../docs/brands.toml"
+repository = "https://github.com/groupsum/ssot-registry"
+ref = "master"
+package_path = "pkgs/020-codegen/ssot-codegen"
+license_file = "LICENSE"
+layer = "020-codegen"
+lifecycle = "active"
+
+[tool.readme_standards.distributions.pypi]
+name = "ssot-codegen"
+published = true
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.py"
+expected_exit_code = 0
+test = "tests/test_ssot_codegen.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.py"
+expected_exit_code = 0
+test = "tests/test_ssot_codegen.py"
+
+[tool.readme_standards.statuses.readme]
+label = "Package guide"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/020-codegen/ssot-codegen/README.md"
+
+[tool.readme_standards.statuses.tests]
+label = "Tests"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/020-codegen/ssot-codegen/tests/test_ssot_codegen.py"
+
+[tool.readme_standards.statuses.certification]
+label = "not certified"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/020-codegen/ssot-codegen/README.md"
+
+[tool.readme_standards.statuses.governance]
+label = "Repository policy"
+url = "https://github.com/groupsum/ssot-registry/blob/master/.github/monorepo.toml"
+
+[tool.readme_standards.statuses.evidence]
+label = "Verification runs"
+url = "https://github.com/groupsum/ssot-registry/blob/master/.github/workflows/ci.yml"

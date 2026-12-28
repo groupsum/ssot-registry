@@ -1,0 +1,95 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssot-conformance"
+version = "0.3.1"
+description = "Reusable SSOT conformance harness, pytest plugin, and scaffold helpers."
+readme = "README.md"
+requires-python = ">=3.11,<3.16"
+license = "Apache-2.0"
+authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
+dependencies = [
+  "ssot-core==0.3.1",
+  "ssot-contracts==0.3.1",
+]
+keywords = ["ssot", "conformance", "pytest", "governance", "validation", "scaffold"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: Plugins",
+  "Framework :: Pytest",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Information Technology",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Software Development :: Testing",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/040-conformance/ssot-conformance"
+Repository = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/040-conformance/ssot-conformance"
+Issues = "https://github.com/groupsum/ssot-registry/issues"
+Discord = "https://discord.gg/mAjzxwSwRp"
+
+[project.entry-points.pytest11]
+ssot-conformance = "ssot_conformance.plugin"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+brand = "project"
+brand_catalog = "../../../docs/brands.toml"
+repository = "https://github.com/groupsum/ssot-registry"
+ref = "master"
+package_path = "pkgs/040-conformance/ssot-conformance"
+license_file = "LICENSE"
+layer = "040-conformance"
+lifecycle = "active"
+
+[tool.readme_standards.distributions.pypi]
+name = "ssot-conformance"
+published = true
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.py"
+expected_exit_code = 0
+test = "tests/test_ssot_conformance.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.py"
+expected_exit_code = 0
+test = "tests/test_ssot_conformance.py"
+
+[tool.readme_standards.statuses.readme]
+label = "Package guide"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/040-conformance/ssot-conformance/README.md"
+
+[tool.readme_standards.statuses.tests]
+label = "Tests"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/040-conformance/ssot-conformance/tests/test_ssot_conformance.py"
+
+[tool.readme_standards.statuses.certification]
+label = "not certified"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/040-conformance/ssot-conformance/README.md"
+
+[tool.readme_standards.statuses.governance]
+label = "Repository policy"
+url = "https://github.com/groupsum/ssot-registry/blob/master/.github/monorepo.toml"
+
+[tool.readme_standards.statuses.evidence]
+label = "Verification runs"
+url = "https://github.com/groupsum/ssot-registry/blob/master/.github/workflows/ci.yml"

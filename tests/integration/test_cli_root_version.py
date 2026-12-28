@@ -63,10 +63,10 @@ def _project_version(pyproject_path: Path) -> str:
 
 
 def _expected_source_tree_versions() -> dict[str, str]:
-    packages_root = CLI_SRC_ROOT.parents[1]
+    packages_root = CLI_SRC_ROOT.parents[2]
     return {
         package_dir.name: _project_version(package_dir / "pyproject.toml")
-        for package_dir in packages_root.glob("ssot-*")
+        for package_dir in packages_root.glob("*/ssot-*")
         if (package_dir / "pyproject.toml").exists()
     }
 

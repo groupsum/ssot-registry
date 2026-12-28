@@ -5,26 +5,36 @@ import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
+from typing import Any, Never
 from unittest.mock import patch
 
 from ssot_tui.actions import ActionDefinition, ActionRegistry
 from ssot_tui.persistence import SessionStore
-from ssot_tui.presentations import build_detail_view_model, build_section_specs, render_structured_detail
+from ssot_tui.presentations import (
+    build_detail_view_model,
+    build_section_specs,
+    render_structured_detail,
+)
 from ssot_tui.providers import BridgeActionProvider, WorkspaceProvider
-from ssot_tui.services import ENTITY_SECTIONS, RegistryWorkspaceService, effective_feature_status
+from ssot_tui.services import (
+    ENTITY_SECTIONS,
+    RegistryWorkspaceService,
+    effective_feature_status,
+)
 from ssot_tui.state import SessionState
+
 from tests.helpers import temp_repo_from_fixture
 
 if importlib.util.find_spec("textual") is not None:
-    from textual.app import App
-    from textual.worker import WorkerState
     from ssot_tui.screens.browser import BrowserScreen
     from ssot_tui.widgets import EntityTable
+    from textual.app import App
+    from textual.worker import WorkerState
 else:
     BrowserScreen = None
 
 
-async def _wait_for_workspace_load(screen, pilot) -> None:
+async def _wait_for_workspace_load(screen: Any, pilot: Any) -> None:  # noqa: ANN401 - Test double for the runtime interface.
     worker = getattr(screen, "_active_load_worker", None)
     if worker is not None:
         await worker.wait()
@@ -32,7 +42,7 @@ async def _wait_for_workspace_load(screen, pilot) -> None:
 
 
 class NoStartupWorkspaceProvider(WorkspaceProvider):
-    def resolve_preferred_registry_path(self, path):
+    def resolve_preferred_registry_path(self, path: object) -> Never:
         raise FileNotFoundError("startup auto-detect disabled for test")
 
 
@@ -154,7 +164,7 @@ class TuiOverhaulUnitTests(unittest.TestCase):
 
         env = run_mock.call_args.kwargs["env"]
         pythonpath = env["PYTHONPATH"]
-        self.assertIn(str(Path("pkgs") / "ssot-pack-contracts" / "src"), pythonpath)
+        self.assertIn(str(Path("pkgs") / "000-contracts" / "ssot-pack-contracts" / "src"), pythonpath)
 
     def test_detail_view_model_builds_related_entity_and_file_resources(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
@@ -771,7 +781,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
         session_root = Path(temp_dir.name) / "session"
 
         class ExplodingService(RegistryWorkspaceService):
-            def load_workspace(self, path):
+            def load_workspace(self, path: object) -> Never:
                 raise AssertionError("load_workspace must not run inline in the UI event handler")
 
         class TestApp(App[None]):

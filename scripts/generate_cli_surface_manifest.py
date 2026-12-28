@@ -3,20 +3,20 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
 import sys
+from pathlib import Path
 from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 SRC_DIR = REPO_ROOT / "src"
-CORE_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-core" / "src"
-CONTRACTS_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-contracts" / "src"
-VIEWS_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-views" / "src"
-CODEGEN_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-codegen" / "src"
-CLI_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-cli" / "src"
-TUI_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-tui" / "src"
-CONFORMANCE_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-conformance" / "src"
-PACK_CONTRACTS_SRC_DIR = REPO_ROOT / "pkgs" / "ssot-pack-contracts" / "src"
+CORE_SRC_DIR = REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"
+CONTRACTS_SRC_DIR = REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src"
+VIEWS_SRC_DIR = REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src"
+CODEGEN_SRC_DIR = REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src"
+CLI_SRC_DIR = REPO_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src"
+TUI_SRC_DIR = REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src"
+CONFORMANCE_SRC_DIR = REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src"
+PACK_CONTRACTS_SRC_DIR = REPO_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src"
 for path in (
     CORE_SRC_DIR,
     CODEGEN_SRC_DIR,

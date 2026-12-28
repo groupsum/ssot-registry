@@ -1,26 +1,17 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_release_workflows_build_test_pack_and_publish_lineage_graph_npm_package() -> None:
-    release = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
-    prepare = (ROOT / ".github/workflows/prepare-release.yml").read_text(encoding="utf-8")
-
-    assert "build-npm-distributions" in release
-    assert "publish-ssot-lineage-graph" in release
-    assert "npm publish --access public --provenance" in release
-    assert "uses: actions/setup-node@v6" in release
-    assert 'node-version: "24"' in release
-    assert "package-manager-cache: false" in release
-    assert "NODE_AUTH_TOKEN: ${{ secrets.NPM_API_TOKEN }}" not in release
-    assert "id-token: write" in release
-    assert "id-token: write" in prepare
-    assert "Check npm version availability" in release
-    assert "steps.npm_version.outputs.available == 'true'" in release
-    assert 'TAG="@ssot-registry/lineage-graph@$PACKAGE_VERSION"' in release
-    assert "gh release create" in release
-    assert "release-npm-dist/*.tgz" in release
-    assert "publish_to_npm" in release
-    assert "ssot-lineage-graph" in prepare
+    workflow = (ROOT / ".github/workflows/prepare-release.yml").read_text(encoding="utf-8")
+    assert "github.ref_protected" in workflow
+    assert "needs: qualify" in workflow
+    assert "id-token: write" in workflow
+    assert "NPM_API_TOKEN" not in workflow
+    assert "pnpm install --frozen-lockfile" in workflow
+    assert workflow.index("pnpm test") < workflow.index("npm pack") < workflow.index("npm publish")
+    assert "npm publish --access public --provenance --ignore-scripts release-npm-dist/*.tgz" in workflow
+    assert "if: inputs.publish_to_npm" in workflow
+    assert 'npm view "$TAG" dist.integrity' in workflow
+    assert "gh release create" in workflow

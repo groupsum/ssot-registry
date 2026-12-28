@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from ssot_registry.api import validate_registry
+
 from tests.helpers import temp_repo_from_fixture
 
 

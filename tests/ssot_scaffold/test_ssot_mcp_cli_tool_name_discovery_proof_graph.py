@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 from ssot_mcp.tools import mcp_cli_tool_name_for_path
-from tests.ssot_scaffold._ssot_mcp_cli_parity import build_surface_and_server, server_tool_names
+
+from tests.ssot_scaffold._ssot_mcp_cli_parity import (
+    build_surface_and_server,
+    server_tool_names,
+)
 
 
 def test_ssot_mcp_cli_tool_name_discovery() -> None:

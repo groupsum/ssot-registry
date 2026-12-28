@@ -3,7 +3,11 @@ from __future__ import annotations
 from pathlib import Path
 
 from ssot_registry.control.service import ControlPlane
-from tests.unit.test_worker_control_plane import _registry_missing_target_claim, _write_registry
+
+from tests.unit.test_worker_control_plane import (
+    _registry_missing_target_claim,
+    _write_registry,
+)
 
 
 def test_repair_blocked_transition_returns_resolved_blocker_identity(tmp_path: Path) -> None:

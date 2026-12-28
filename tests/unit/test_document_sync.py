@@ -11,6 +11,7 @@ from ssot_registry.model.document import extension_pack_reservation_owner
 from ssot_registry.util.errors import ValidationError
 from ssot_registry.util.jsonio import save_json
 from ssot_registry.version import __version__
+
 from tests.helpers import temp_repo_from_fixture
 
 

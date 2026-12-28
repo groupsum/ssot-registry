@@ -9,16 +9,15 @@ from pathlib import Path
 
 from tests.helpers import PROJECT_ROOT, workspace_tempdir
 
-
-CORE_PROJECT_ROOT = PROJECT_ROOT / "pkgs" / "ssot-core"
+CORE_PROJECT_ROOT = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core"
 CORE_SRC_ROOT = CORE_PROJECT_ROOT / "src"
-CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-contracts" / "src"
-VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-views" / "src"
-CODEGEN_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-codegen" / "src"
-CLI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-cli" / "src"
-TUI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-tui" / "src"
-CONFORMANCE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-conformance" / "src"
-PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-pack-contracts" / "src"
+CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src"
+VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "src"
+CODEGEN_SRC_ROOT = PROJECT_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src"
+CLI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src"
+TUI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src"
+CONFORMANCE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src"
+PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src"
 
 
 def _project_version() -> str:
@@ -59,7 +58,7 @@ class VersionResolutionTests(unittest.TestCase):
             [
                 sys.executable,
                 "-c",
-                "import ssot_registry; import ssot_registry.version; "
+                "import ssot_registry; import ssot_registry.version; " +
                 "print(ssot_registry.__version__); print(ssot_registry.version.__version__)",
             ],
             check=True,

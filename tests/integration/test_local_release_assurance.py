@@ -12,6 +12,7 @@ from ssot_registry.api import (
     verify_local_release,
 )
 from ssot_registry.util.fs import sha256_path
+
 from tests.helpers import run_cli, workspace_tempdir
 
 

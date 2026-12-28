@@ -3,18 +3,17 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from ssot_mcp.tools import (
     abandon_slice,
     ack_worker_events,
     claim_next_maturation_slice,
-    configure_repo,
     complete_slice,
+    configure_repo,
+    get_blocked_transitions,
     get_campaign_status,
     get_slice_context,
     get_ssot_cli_surface,
     get_worker_events,
-    get_blocked_transitions,
     registry_entity_delete,
     registry_entity_get,
     registry_entity_link,
@@ -22,15 +21,20 @@ from ssot_mcp.tools import (
     registry_entity_search,
     registry_entity_unlink,
     registry_entity_upsert,
+    renew_lease,
     repair_blocked_transition,
     repair_blocked_transitions,
     run_ssot_cli,
     scaffold_target_claim_wiring,
-    renew_lease,
 )
+
 from tests.helpers import temp_repo_from_fixture
 
-from .test_worker_control_plane import _registry, _registry_missing_target_claim, _write_registry
+from .test_worker_control_plane import (
+    _registry,
+    _registry_missing_target_claim,
+    _write_registry,
+)
 
 
 def test_mcp_tools_delegate_to_control_plane(tmp_path: Path) -> None:

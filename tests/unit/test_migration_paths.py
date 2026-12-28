@@ -5,7 +5,11 @@ from pathlib import Path
 
 from ssot_registry.api import upgrade
 from ssot_registry.model.enums import SCHEMA_VERSION
-from ssot_registry.model.schema_version import LEGACY_SCHEMA_VERSIONS, SUPPORTED_SEMVER_SCHEMA_VERSIONS, schema_version_meets_minimum
+from ssot_registry.model.schema_version import (
+    LEGACY_SCHEMA_VERSIONS,
+    SUPPORTED_SEMVER_SCHEMA_VERSIONS,
+    schema_version_meets_minimum,
+)
 
 
 class MigrationPathTests(unittest.TestCase):

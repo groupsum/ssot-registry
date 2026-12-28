@@ -12,10 +12,9 @@ from binascii import crc32
 from contextlib import redirect_stdout
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CLI_ASSET_ROOT = PROJECT_ROOT / "pkgs" / "ssot-cli" / "assets"
-TUI_ASSET_ROOT = PROJECT_ROOT / "pkgs" / "ssot-tui" / "assets"
+CLI_ASSET_ROOT = PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "assets"
+TUI_ASSET_ROOT = PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "assets"
 DEFAULT_REPO = PROJECT_ROOT
 SCREENSHOT_TEXTUAL_THEME = "textual-dark"
 SCREENSHOT_BACKGROUND_HEX = "#07111f"
@@ -28,12 +27,12 @@ SCREENSHOT_CANVAS_HEIGHT = 2240
 
 def bootstrap_paths() -> None:
     candidate_paths = [
-        PROJECT_ROOT / "pkgs" / "ssot-core" / "src",
-        PROJECT_ROOT / "pkgs" / "ssot-codegen" / "src",
-        PROJECT_ROOT / "pkgs" / "ssot-views" / "src",
-        PROJECT_ROOT / "pkgs" / "ssot-contracts" / "src",
-        PROJECT_ROOT / "pkgs" / "ssot-cli" / "src",
-        PROJECT_ROOT / "pkgs" / "ssot-tui" / "src",
+        PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+        PROJECT_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
+        PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+        PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
+        PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src",
+        PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",
         PROJECT_ROOT / ".venv" / "Lib" / "site-packages",
     ]
     candidate_paths.extend((PROJECT_ROOT / ".venv" / "lib").glob("python*/site-packages"))

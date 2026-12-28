@@ -4,9 +4,20 @@ import unittest
 from pathlib import Path
 
 from ssot_contracts.schema import list_schema_names
-from ssot_registry.api import create_document, initialize_repo, load_registry, update_document, validate_registry
-from ssot_registry.util.document_io import dump_document_yaml, load_document_text, load_document_yaml
+from ssot_registry.api import (
+    create_document,
+    initialize_repo,
+    load_registry,
+    update_document,
+    validate_registry,
+)
+from ssot_registry.util.document_io import (
+    dump_document_yaml,
+    load_document_text,
+    load_document_yaml,
+)
 from ssot_registry.util.errors import ValidationError
+
 from tests.helpers import workspace_tempdir
 
 
@@ -60,7 +71,7 @@ class DocumentYamlCanonicalTests(unittest.TestCase):
             _registry_path, repo_root, registry = load_registry(repo)
             row = next(row for row in registry["adrs"] if row["id"] == "adr:1000")
             yaml_path = repo_root / row["path"]
-            payload = load_document_yaml(yaml_path)
+            load_document_yaml(yaml_path)
             self.assertTrue(yaml_path.exists())
             self.assertIn("schema_version:", yaml_path.read_text(encoding="utf-8"))
 

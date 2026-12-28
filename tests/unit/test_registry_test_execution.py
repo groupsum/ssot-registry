@@ -9,16 +9,16 @@ from tests.helpers import temp_repo_from_fixture
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-contracts" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
 ):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
 from ssot_registry.api import run_tests
 from ssot_registry.api.validate import validate_registry_document
+from ssot_registry.util.fs import repo_root_from_registry_path, resolve_registry_path
 from ssot_registry.util.jsonio import load_json
-from ssot_registry.util.fs import resolve_registry_path, repo_root_from_registry_path
 
 
 class RegistryTestExecutionTests(unittest.TestCase):

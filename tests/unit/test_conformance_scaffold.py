@@ -1,25 +1,26 @@
 from __future__ import annotations
 
+import json
 import sys
 import unittest
-import json
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-codegen" / "src",
-    REPO_ROOT / "pkgs" / "ssot-views" / "src",
-    REPO_ROOT / "pkgs" / "ssot-contracts" / "src",
-    REPO_ROOT / "pkgs" / "ssot-cli" / "src",
-    REPO_ROOT / "pkgs" / "ssot-tui" / "src",
-    REPO_ROOT / "pkgs" / "ssot-conformance" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
+    REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
+    REPO_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src",
+    REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",
+    REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src",
 ):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
 from ssot_conformance.catalog import build_catalog_slice, resolve_selected_families
 from ssot_conformance.scaffold import apply_scaffold, plan_scaffold
+
 from tests.helpers import temp_repo_from_fixture
 
 

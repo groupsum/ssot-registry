@@ -7,8 +7,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-conformance" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src",
 ):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))

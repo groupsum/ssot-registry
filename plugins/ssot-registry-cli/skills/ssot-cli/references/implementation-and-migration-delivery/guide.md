@@ -11,10 +11,10 @@ In a workspace, keep each frozen boundary's owner on test, evidence, and follow-
 - Only inspect parser or help text when the user explicitly asks about the CLI surface or when observed runtime behavior contradicts the command patterns documented here.
 ## Repo checklist
 
-- update packaged schemas in `pkgs/ssot-contracts/src/ssot_contracts/schema/`
-- update canonical runtime models and APIs in `pkgs/ssot-core/src/ssot_registry/model/` and `pkgs/ssot-core/src/ssot_registry/api/`
-- update CLI surface in `pkgs/ssot-cli/src/ssot_cli/` when command behavior or flags change
-- update upgrade-path logic in `pkgs/ssot-core/src/ssot_registry/api/upgrade.py`
+- update packaged schemas in `pkgs/000-contracts/ssot-contracts/src/ssot_contracts/schema/`
+- update canonical runtime models and APIs in `pkgs/030-core/ssot-core/src/ssot_registry/model/` and `pkgs/030-core/ssot-core/src/ssot_registry/api/`
+- update CLI surface in `pkgs/050-cli/ssot-cli/src/ssot_cli/` when command behavior or flags change
+- update upgrade-path logic in `pkgs/030-core/ssot-core/src/ssot_registry/api/upgrade.py`
 - update tests and checked-in schema or report fixtures when behavior changes
 
 ## Workflow

@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ssot_registry.api import update_entity, validate_registry
 from ssot_registry.api.load import load_registry
+
 from tests.helpers import temp_repo_from_fixture
 
 

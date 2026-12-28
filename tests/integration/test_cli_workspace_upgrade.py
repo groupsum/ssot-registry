@@ -1,13 +1,15 @@
 from __future__ import annotations
 
 import base64
-from pathlib import Path
 import shutil
+from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 from ssot_registry.api import workspace_upgrade
 from ssot_registry.util.jsonio import load_json, save_json
 from ssot_registry.util.registry_lock import write_bytes_atomic
+
 from tests.helpers import FIXTURES_ROOT, workspace_tempdir
 from tests.integration.test_cli_workspace import _child, _cli, _init_workspace
 
@@ -90,7 +92,7 @@ def test_batch_upgrade_preflights_every_member_and_resumes_with_proofs_intact() 
 
         commit = workspace_upgrade._commit_member
 
-        def interrupt(directory, plan):
+        def interrupt(directory: Path, plan: dict[str, Any]) -> None:
             if directory == legacy:
                 name, item = next(
                     (name, item) for name, item in plan.items()

@@ -1,0 +1,55 @@
+{
+  "name": "@ssot-registry/lineage-graph",
+  "author": "Jacob Stewart <jacob@swarmauri.com>",
+  "version": "0.3.0",
+  "description": "Portable React viewer for SSOT lineage graph payloads.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/groupsum/ssot-registry",
+    "directory": "pkgs/010-views/ssot-lineage-graph"
+  },
+  "type": "module",
+  "main": "./dist/lineage-graph.cjs",
+  "module": "./dist/lineage-graph.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/lineage-graph.js",
+      "require": "./dist/lineage-graph.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "vite build && tsc -p tsconfig.build.json && npm run copy:vendor",
+    "copy:vendor": "node scripts/copy-vendored.mjs",
+    "perf": "tsx scripts/megascale-perf-test.ts",
+    "test": "vitest run",
+    "verify:vendor": "npm run build && git diff --exit-code -- ../../../pkgs/030-core/ssot-core/src/ssot_registry/assets/lineage_graph"
+  },
+  "dependencies": {
+    "lucide-react": "0.546.0",
+    "motion": "12.23.24"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-dom": ">=18"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.1.14",
+    "@types/react": "19.2.17",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.2.0",
+    "react": "19.2.6",
+    "react-dom": "19.2.6",
+    "tailwindcss": "4.1.14",
+    "tsx": "4.21.0",
+    "typescript": "5.9.3",
+    "vite": "7.3.3",
+    "vitest": "3.2.4"
+  }
+}

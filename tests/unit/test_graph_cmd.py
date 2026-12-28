@@ -7,6 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from ssot_cli.graph_cmd import _open_file, run_lineage
+
 from tests.helpers import workspace_tempdir
 
 

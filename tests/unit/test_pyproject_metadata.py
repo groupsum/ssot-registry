@@ -1,11 +1,9 @@
 from __future__ import annotations
 
 import re
+import tomllib
 import unittest
 from pathlib import Path
-
-import tomllib
-
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -33,13 +31,13 @@ class PyprojectMetadataTests(unittest.TestCase):
             "Programming Language :: Python :: 3.15",
         }
         for path in (
-            "pkgs/ssot-contracts/pyproject.toml",
-            "pkgs/ssot-views/pyproject.toml",
-            "pkgs/ssot-codegen/pyproject.toml",
-            "pkgs/ssot-core/pyproject.toml",
-            "pkgs/ssot-registry/pyproject.toml",
-            "pkgs/ssot-cli/pyproject.toml",
-            "pkgs/ssot-tui/pyproject.toml",
+            "pkgs/000-contracts/ssot-contracts/pyproject.toml",
+            "pkgs/010-views/ssot-views/pyproject.toml",
+            "pkgs/020-codegen/ssot-codegen/pyproject.toml",
+            "pkgs/030-core/ssot-core/pyproject.toml",
+            "pkgs/070-facade/ssot-registry/pyproject.toml",
+            "pkgs/050-cli/ssot-cli/pyproject.toml",
+            "pkgs/060-integrations/ssot-tui/pyproject.toml",
         ):
             project = _load_toml(path)["project"]
             self.assertEqual(project["requires-python"], ">=3.11,<3.16")
@@ -52,20 +50,20 @@ class PyprojectMetadataTests(unittest.TestCase):
         self.assertIn("textual>=8.2.3", data["dependency-groups"]["dev"])
 
     def test_registry_package_does_not_ship_cli_scripts(self) -> None:
-        data = _load_toml("pkgs/ssot-registry/pyproject.toml")
+        data = _load_toml("pkgs/070-facade/ssot-registry/pyproject.toml")
         self.assertNotIn("scripts", data["project"])
 
     def test_cli_package_owns_all_cli_entry_points(self) -> None:
-        data = _load_toml("pkgs/ssot-cli/pyproject.toml")
+        data = _load_toml("pkgs/050-cli/ssot-cli/pyproject.toml")
         scripts = data["project"]["scripts"]
         self.assertEqual(scripts["ssot"], "ssot_cli.main:main")
         self.assertEqual(scripts["ssot-cli"], "ssot_cli.main:main")
         self.assertEqual(scripts["ssot-registry"], "ssot_cli.main:main")
 
     def test_cli_and_tui_declare_direct_contract_dependencies(self) -> None:
-        cli = _load_toml("pkgs/ssot-cli/pyproject.toml")["project"]["dependencies"]
-        tui = _load_toml("pkgs/ssot-tui/pyproject.toml")["project"]["dependencies"]
-        core_version = _load_toml("pkgs/ssot-contracts/pyproject.toml")["project"]["version"]
+        cli = _load_toml("pkgs/050-cli/ssot-cli/pyproject.toml")["project"]["dependencies"]
+        tui = _load_toml("pkgs/060-integrations/ssot-tui/pyproject.toml")["project"]["dependencies"]
+        core_version = _load_toml("pkgs/000-contracts/ssot-contracts/pyproject.toml")["project"]["version"]
         compatible_range = f">={core_version},<{_next_minor_upper_bound(core_version)}"
         self.assertIn(f"ssot-contracts{compatible_range}", cli)
         self.assertIn(f"ssot-core{compatible_range}", cli)
@@ -76,24 +74,24 @@ class PyprojectMetadataTests(unittest.TestCase):
     def test_core_train_packages_remain_lockstep(self) -> None:
         versions = []
         for path in (
-            "pkgs/ssot-contracts/pyproject.toml",
-            "pkgs/ssot-views/pyproject.toml",
-            "pkgs/ssot-codegen/pyproject.toml",
-            "pkgs/ssot-core/pyproject.toml",
-            "pkgs/ssot-registry/pyproject.toml",
+            "pkgs/000-contracts/ssot-contracts/pyproject.toml",
+            "pkgs/010-views/ssot-views/pyproject.toml",
+            "pkgs/020-codegen/ssot-codegen/pyproject.toml",
+            "pkgs/030-core/ssot-core/pyproject.toml",
+            "pkgs/070-facade/ssot-registry/pyproject.toml",
         ):
             versions.append(_load_toml(path)["project"]["version"])
         self.assertEqual(len(set(versions)), 1)
 
     def test_all_publishable_packages_have_urls_and_readmes(self) -> None:
         for path in (
-            "pkgs/ssot-contracts/pyproject.toml",
-            "pkgs/ssot-views/pyproject.toml",
-            "pkgs/ssot-codegen/pyproject.toml",
-            "pkgs/ssot-core/pyproject.toml",
-            "pkgs/ssot-registry/pyproject.toml",
-            "pkgs/ssot-cli/pyproject.toml",
-            "pkgs/ssot-tui/pyproject.toml",
+            "pkgs/000-contracts/ssot-contracts/pyproject.toml",
+            "pkgs/010-views/ssot-views/pyproject.toml",
+            "pkgs/020-codegen/ssot-codegen/pyproject.toml",
+            "pkgs/030-core/ssot-core/pyproject.toml",
+            "pkgs/070-facade/ssot-registry/pyproject.toml",
+            "pkgs/050-cli/ssot-cli/pyproject.toml",
+            "pkgs/060-integrations/ssot-tui/pyproject.toml",
         ):
             data = _load_toml(path)
             self.assertEqual(data["project"]["readme"], "README.md")

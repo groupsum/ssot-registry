@@ -43,13 +43,13 @@ def pytest_collect_file(file_path, parent):
         env = os.environ.copy()
         env["PYTHONPATH"] = os.pathsep.join(
             [
-                str(REPO_ROOT / "pkgs" / "ssot-core" / "src"),
-                str(REPO_ROOT / "pkgs" / "ssot-codegen" / "src"),
-                str(REPO_ROOT / "pkgs" / "ssot-views" / "src"),
-                str(REPO_ROOT / "pkgs" / "ssot-contracts" / "src"),
-                str(REPO_ROOT / "pkgs" / "ssot-cli" / "src"),
-                str(REPO_ROOT / "pkgs" / "ssot-tui" / "src"),
-                str(REPO_ROOT / "pkgs" / "ssot-conformance" / "src"),
+                str(REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"),
+                str(REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src"),
+                str(REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src"),
+                str(REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src"),
+                str(REPO_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src"),
+                str(REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src"),
+                str(REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src"),
             ]
         )
         env["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
@@ -58,7 +58,7 @@ def pytest_collect_file(file_path, parent):
                 sys.executable,
                 "-m",
                 "pytest",
-                str(REPO_ROOT / "pkgs" / "ssot-conformance" / "src" / "ssot_conformance" / "cases" / "test_registry_contract.py"),
+                str(REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src" / "ssot_conformance" / "cases" / "test_registry_contract.py"),
                 str(custom_test),
                 "-p",
                 "ssot_conformance.plugin",

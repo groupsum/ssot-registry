@@ -4,10 +4,10 @@ import json
 import unittest
 from pathlib import Path
 
-from scripts.generate_cli_surface_manifest import generate_manifest
 from ssot_mcp.tools import configure_repo, get_ssot_cli_surface, run_ssot_cli
-from tests.helpers import PROJECT_ROOT, temp_repo_from_fixture
 
+from scripts.generate_cli_surface_manifest import generate_manifest
+from tests.helpers import PROJECT_ROOT, temp_repo_from_fixture
 
 MANIFEST_PATH = PROJECT_ROOT / "tests" / "fixtures" / "cli_surface_manifest.json"
 

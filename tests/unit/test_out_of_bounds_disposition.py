@@ -7,6 +7,7 @@ from pathlib import Path
 
 from ssot_registry.api import plan_features, validate_registry
 from ssot_registry.util.jsonio import save_json
+
 from tests.helpers import temp_repo_from_fixture
 
 

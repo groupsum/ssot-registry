@@ -7,15 +7,14 @@ from pathlib import Path
 
 from ssot_registry.util.fs import sha256_normalized_text_path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PATTERNS = {
     "adr": re.compile(r"^ADR-(?P<number>\d{4})-(?P<slug>[a-z0-9-]+)\.yaml$"),
     "specs": re.compile(r"^SPEC-(?P<number>\d{4})-(?P<slug>[a-z0-9-]+)\.yaml$"),
 }
 PACKAGED_ROOTS = {
-    "adr": REPO_ROOT / "pkgs" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "adr",
-    "specs": REPO_ROOT / "pkgs" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "specs",
+    "adr": REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "adr",
+    "specs": REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src" / "ssot_contracts" / "templates" / "specs",
 }
 UPSTREAM_REGISTRY = json.loads((REPO_ROOT / ".ssot" / "registry.json").read_text(encoding="utf-8"))
 
@@ -40,7 +39,7 @@ def _upstream_numbers(origin: str, kind: str) -> set[int]:
     section = "adrs" if kind == "adr" else "specs"
     rows = UPSTREAM_REGISTRY.get(section, [])
     if not isinstance(rows, list):
-        raise AssertionError(f"Expected {section} to be a list in upstream registry")
+        raise AssertionError(f"Expected {section} to be a list in upstream registry")  # noqa: TRY004 - Keep the validation error contract.
     return {
         row["number"]
         for row in rows

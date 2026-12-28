@@ -1,0 +1,13 @@
+schema_version = 1
+repository = "groupsum/ssot-registry"
+description = "SSOT registry, CLI and tools for traceable software delivery."
+owners = ["@cobycloud"]
+branch = "master"
+ecosystems = ["pypi", "npm"]
+release = true
+coverage = false
+merge_queue = false
+ssot_profile = "root"
+pnpm_version = "10.28.0"
+actions_ref = "07f9ddca69efaca64deec1be2fda6a8387324f90"
+notice = false

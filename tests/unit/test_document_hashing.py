@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from ssot_registry.util.fs import sha256_normalized_text_path
+
 from tests.helpers import workspace_tempdir
 
 

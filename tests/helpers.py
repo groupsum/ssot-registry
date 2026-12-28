@@ -7,18 +7,17 @@ import sys
 import tempfile
 from pathlib import Path
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 FIXTURES_ROOT = PROJECT_ROOT / "tests" / "fixtures"
-CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-core" / "src"
-CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-contracts" / "src"
-VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-views" / "src"
-CODEGEN_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-codegen" / "src"
-CLI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-cli" / "src"
-MCP_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-mcp" / "src"
-TUI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-tui" / "src"
-CONFORMANCE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-conformance" / "src"
-PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "ssot-pack-contracts" / "src"
+CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"
+CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src"
+VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "src"
+CODEGEN_SRC_ROOT = PROJECT_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src"
+CLI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src"
+MCP_SRC_ROOT = PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-mcp" / "src"
+TUI_SRC_ROOT = PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src"
+CONFORMANCE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src"
+PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src"
 TEMP_ROOT = PROJECT_ROOT / ".tmp_test_runs"
 
 

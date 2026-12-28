@@ -3,11 +3,11 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import tomllib
 import unittest
 from pathlib import Path
 
-import tomllib
-
+from tests.governance.package_index import verify_index
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -17,8 +17,11 @@ def _load_toml(path: str) -> dict:
 
 
 class WorkspacePackageDagTests(unittest.TestCase):
+    def test_index_owns_every_native_member_and_dependency_direction(self) -> None:
+        verify_index()
+
     def test_core_and_workspace_lock_do_not_require_orjson(self) -> None:
-        dependencies = _load_toml("pkgs/ssot-core/pyproject.toml")["project"]["dependencies"]
+        dependencies = _load_toml("pkgs/030-core/ssot-core/pyproject.toml")["project"]["dependencies"]
         self.assertFalse(any(dep.lower().startswith("orjson") for dep in dependencies))
         self.assertNotIn("orjson", {pkg["name"] for pkg in _load_toml("uv.lock")["package"]})
 
@@ -27,31 +30,31 @@ class WorkspacePackageDagTests(unittest.TestCase):
         self.assertEqual(
             root["tool"]["uv"]["workspace"]["members"],
             [
-                "pkgs/ssot-contracts",
-                "pkgs/ssot-pack-contracts",
-                "pkgs/ssot-views",
-                "pkgs/ssot-codegen",
-                "pkgs/ssot-core",
-                "pkgs/ssot-conformance",
-                "pkgs/ssot-registry",
-                "pkgs/ssot-mcp",
-                "pkgs/ssot-cli",
-                "pkgs/ssot-tui",
+                "pkgs/000-contracts/ssot-contracts",
+                "pkgs/000-contracts/ssot-pack-contracts",
+                "pkgs/010-views/ssot-views",
+                "pkgs/020-codegen/ssot-codegen",
+                "pkgs/030-core/ssot-core",
+                "pkgs/040-conformance/ssot-conformance",
+                "pkgs/070-facade/ssot-registry",
+                "pkgs/060-integrations/ssot-mcp",
+                "pkgs/050-cli/ssot-cli",
+                "pkgs/060-integrations/ssot-tui",
             ],
         )
 
     def test_workspace_package_dependency_edges_match_governed_dag(self) -> None:
         packages = {
-            "ssot-contracts": "pkgs/ssot-contracts/pyproject.toml",
-            "ssot-pack-contracts": "pkgs/ssot-pack-contracts/pyproject.toml",
-            "ssot-views": "pkgs/ssot-views/pyproject.toml",
-            "ssot-codegen": "pkgs/ssot-codegen/pyproject.toml",
-            "ssot-core": "pkgs/ssot-core/pyproject.toml",
-            "ssot-conformance": "pkgs/ssot-conformance/pyproject.toml",
-            "ssot-registry": "pkgs/ssot-registry/pyproject.toml",
-            "ssot-mcp": "pkgs/ssot-mcp/pyproject.toml",
-            "ssot-cli": "pkgs/ssot-cli/pyproject.toml",
-            "ssot-tui": "pkgs/ssot-tui/pyproject.toml",
+            "ssot-contracts": "pkgs/000-contracts/ssot-contracts/pyproject.toml",
+            "ssot-pack-contracts": "pkgs/000-contracts/ssot-pack-contracts/pyproject.toml",
+            "ssot-views": "pkgs/010-views/ssot-views/pyproject.toml",
+            "ssot-codegen": "pkgs/020-codegen/ssot-codegen/pyproject.toml",
+            "ssot-core": "pkgs/030-core/ssot-core/pyproject.toml",
+            "ssot-conformance": "pkgs/040-conformance/ssot-conformance/pyproject.toml",
+            "ssot-registry": "pkgs/070-facade/ssot-registry/pyproject.toml",
+            "ssot-mcp": "pkgs/060-integrations/ssot-mcp/pyproject.toml",
+            "ssot-cli": "pkgs/050-cli/ssot-cli/pyproject.toml",
+            "ssot-tui": "pkgs/060-integrations/ssot-tui/pyproject.toml",
         }
         edges: set[tuple[str, str]] = set()
         for package_name, path in packages.items():
