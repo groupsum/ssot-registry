@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ssot_contracts.values import record, strings
+from ssot_contracts.values import record
 
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
 from ssot_registry.guards.feature_requirements import evaluate_required_feature_failures
@@ -8,6 +8,12 @@ from ssot_registry.guards.profile_requirements import evaluate_required_profile_
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
 
 IN_SCOPE_HORIZONS = {"current", "explicit"}
+
+
+def _coverage_link_ids(value: object) -> list[str]:
+    # Structural and reference validators report invalid links. Retain real IDs
+    # so malformed members do not prevent the rest of coverage from being checked.
+    return [link for link in value if isinstance(link, str)] if isinstance(value, list) else []
 
 
 def validate_coverage(index: dict[str, dict[str, dict[str, object]]], failures: list[str], warnings: list[str]) -> None:
@@ -71,7 +77,7 @@ def validate_coverage(index: dict[str, dict[str, dict[str, object]]], failures: 
             continue
         for feature_id in resolve_boundary_feature_ids(boundary, index):
             if not any(
-                claim_id in index["claims"] and feature_id in strings(index["claims"][claim_id].get("feature_ids", []))
-                for claim_id in strings(release.get("claim_ids", []))
+                claim_id in index["claims"] and feature_id in _coverage_link_ids(index["claims"][claim_id].get("feature_ids", []))
+                for claim_id in _coverage_link_ids(release.get("claim_ids", []))
             ):
                 failures.append(f"releases.{release_id} has no claim coverage for boundary feature {feature_id}")
