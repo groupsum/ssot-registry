@@ -23,8 +23,18 @@ class FullRepoCertificationTests(unittest.TestCase):
             repo.mkdir()
             shutil.copytree(PROJECT_ROOT / ".ssot", repo / ".ssot")
             shutil.copytree(PROJECT_ROOT / "tests", repo / "tests")
-            shutil.copytree(PROJECT_ROOT / "pkgs" / "040-conformance" / "ssot-conformance", repo / "pkgs" / "040-conformance" / "ssot-conformance")
-            shutil.copytree(PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts", repo / "pkgs" / "000-contracts" / "ssot-pack-contracts")
+            # Include every registered test source outside tests/ and .ssot/,
+            # including indexed packages and downstream compatibility scripts.
+            _, _, source = load_registry(PROJECT_ROOT)
+            cases = source["tests"]
+            assert isinstance(cases, list)
+            for case in cases:
+                relative = Path(case["path"])
+                if relative.parts[0] in {"pkgs", "scripts"}:
+                    self.assertNotIn("..", relative.parts)
+                    destination = repo / relative
+                    destination.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(PROJECT_ROOT / relative, destination)
 
             validation = validate_registry(repo)
             self.assertTrue(validation["passed"], validation)
