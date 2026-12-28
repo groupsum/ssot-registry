@@ -27,6 +27,26 @@ class CliOutputFormatsTests(unittest.TestCase):
         self.assertEqual(rows[0]["id"], "feat:rfc.9000.connection-migration")
         self.assertEqual(rows[0]["title"], "RFC 9000 connection migration")
 
+    def test_list_table_keeps_multiline_description_on_one_row(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        feature_id = "feat:rfc.9000.connection-migration"
+        for description in ("first\nsecond", "first\r\nsecond"):
+            with self.subTest(description=repr(description)):
+                update = run_cli("feature", "update", str(repo), "--id", feature_id, "--description", description)
+                self.assertEqual(update.returncode, 0, update.stderr)
+
+                result = run_cli("--output-format", "df", "feature", "list", str(repo))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                header, _, row = result.stdout.strip().splitlines()
+                self.assertIn(r"first\nsecond", row)
+                self.assertEqual(row.index(feature_id), header.index("id", header.index("description")))
+
+                json_result = run_cli("--output-format", "json", "feature", "list", str(repo))
+                self.assertEqual(json_result.returncode, 0, json_result.stderr)
+                self.assertEqual(json.loads(json_result.stdout)[0]["description"], description)
+
     def test_registry_export_supports_toml(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)
