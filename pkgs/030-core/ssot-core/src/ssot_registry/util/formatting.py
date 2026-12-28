@@ -87,20 +87,30 @@ def _yaml_quote(text: str) -> str:
 def _render_yaml(value: object, indent: int = 0) -> str:
     prefix = "  " * indent
     if isinstance(value, dict):
+        if not value:
+            return f"{prefix}{{}}"
         lines: list[str] = []
         for key, item in value.items():
             if isinstance(item, (dict, list)):
-                lines.append(f"{prefix}{key}:")
-                lines.append(_render_yaml(item, indent + 1))
+                if not item:
+                    lines.append(f"{prefix}{key}: " + ("{}" if isinstance(item, dict) else "[]"))
+                else:
+                    lines.append(f"{prefix}{key}:")
+                    lines.append(_render_yaml(item, indent + 1))
             else:
                 lines.append(f"{prefix}{key}: {_yaml_quote(_scalar_to_text(item))}")
         return "\n".join(lines)
     if isinstance(value, list):
+        if not value:
+            return f"{prefix}[]"
         lines = []
         for item in value:
             if isinstance(item, (dict, list)):
-                lines.append(f"{prefix}-")
-                lines.append(_render_yaml(item, indent + 1))
+                if not item:
+                    lines.append(f"{prefix}- " + ("{}" if isinstance(item, dict) else "[]"))
+                else:
+                    lines.append(f"{prefix}-")
+                    lines.append(_render_yaml(item, indent + 1))
             else:
                 lines.append(f"{prefix}- {_yaml_quote(_scalar_to_text(item))}")
         return "\n".join(lines)
