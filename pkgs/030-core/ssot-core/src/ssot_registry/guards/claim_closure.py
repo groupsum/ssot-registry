@@ -15,7 +15,13 @@ def _dependency_closure_contains(
     seen: set[str] | None = None,
 ) -> bool:
     seen = seen or set()
-    for dependency_id in strings(claim.get("depends_on_claim_ids", [])):
+    dependencies = claim.get("depends_on_claim_ids", [])
+    if not isinstance(dependencies, list):
+        return False
+    # Structural and reference validators report malformed dependency IDs.
+    for dependency_id in dependencies:
+        if not isinstance(dependency_id, str):
+            continue
         if dependency_id == target_claim_id:
             return True
         if dependency_id in seen or dependency_id not in index["claims"]:
