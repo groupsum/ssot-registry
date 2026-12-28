@@ -299,7 +299,8 @@ def main(argv: list[str] | None = None) -> int:
     if args.output_file is not None:
         path = Path(args.output_file)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(rendered, encoding="utf-8")
+        newline = "" if args.output_format.lower() == "csv" else None
+        path.write_text(rendered, encoding="utf-8", newline=newline)
     print(rendered, end="")
     if isinstance(payload, dict):
         return 0 if payload.get("passed", True) else 1
