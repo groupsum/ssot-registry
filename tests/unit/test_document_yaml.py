@@ -5,11 +5,23 @@ from pathlib import Path
 
 from ssot_contracts.schema import list_schema_names
 from ssot_registry.api import create_document, initialize_repo, load_registry, update_document, validate_registry
-from ssot_registry.util.document_io import dump_document_yaml, load_document_yaml
+from ssot_registry.util.document_io import dump_document_yaml, load_document_text, load_document_yaml
+from ssot_registry.util.errors import ValidationError
 from tests.helpers import workspace_tempdir
 
 
 class DocumentYamlCanonicalTests(unittest.TestCase):
+    def test_json_and_quoted_yaml_strings_decode_consistently(self) -> None:
+        expected = {"title": "Café\n☃"}
+        for text in ('\ufeff{"title": "Café\\n\\u2603"}', 'title: "Café\\n\\u2603"'):
+            with self.subTest(text=text):
+                self.assertEqual(load_document_text(text, source="fixture"), expected)
+
+    def test_invalid_json_and_quoted_yaml_preserve_the_validation_boundary(self) -> None:
+        for text in ('{"a":NaN}', '{"a":Infinity}', '{"a":1e999}', '{"a":1,"a":2}', 'title: "unterminated', '[]'):
+            with self.subTest(text=text), self.assertRaisesRegex(ValidationError, "fixture"):
+                load_document_text(text, source="fixture")
+
     def test_document_schemas_are_packaged(self) -> None:
         names = set(list_schema_names())
         self.assertIn("adr.schema.json", names)

@@ -14,6 +14,25 @@ from tests.helpers import PROJECT_ROOT, temp_repo_from_fixture, workspace_tempdi
 
 
 class RegistryFileLockTests(unittest.TestCase):
+    def test_malformed_recent_lock_cannot_claim_to_be_expired(self) -> None:
+        with workspace_tempdir() as temp_dir:
+            registry = Path(temp_dir) / "registry.json"
+            lock = registry_lock_path(registry)
+            for data in (
+                b'{"expires_at_epoch":-Infinity}',
+                b'{"expires_at_epoch":-1e999}',
+                b'{"expires_at_epoch":' + b'9' * 400 + b'}',
+                b'{"expires_at_epoch":1,"expires_at_epoch":0}',
+                b'[]',
+                b'\xff',
+            ):
+                lock.write_bytes(data)
+                with self.subTest(data=data):
+                    with self.assertRaisesRegex(RegistryLockError, "Registry is locked"):
+                        with RegistryFileLock(registry):
+                            self.fail("a recent malformed lock must use the file modification time")
+                    self.assertEqual(lock.read_bytes(), data)
+
     def test_registry_file_lock_creates_and_removes_sidecar(self) -> None:
         with workspace_tempdir() as temp_dir:
             registry_path = Path(temp_dir) / ".ssot" / "registry.json"

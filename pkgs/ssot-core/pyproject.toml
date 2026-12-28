@@ -11,7 +11,6 @@ requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
-  "orjson>=3.10,<4.0",
   "ssot-contracts==0.3.1",
   "ssot-pack-contracts>=0.2.25,<0.3.0",
   "ssot-views==0.3.1",
