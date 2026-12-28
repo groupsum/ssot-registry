@@ -98,10 +98,12 @@ def _write_pack(
     _write_dist_info(root, dist_name=dist_name, version=version, top_level=package_name)
     manifest_rows = []
     for entry in entries or [{"id": "spc:5000", "number": 5000, "slug": "cli-pack-spec", "title": "CLI Pack Spec"}]:
-        filename = f"SPEC-{int(entry['number']):04d}-{entry['slug']}.yaml"
+        number = entry["number"]
+        assert isinstance(number, int)
+        filename = f"SPEC-{number:04d}-{entry['slug']}.yaml"
         document_path = docs_root / filename
         document_path.write_text(
-            _document(str(entry["id"]), int(entry["number"]), str(entry["slug"]), str(entry["title"])),
+            _document(str(entry["id"]), number, str(entry["slug"]), str(entry["title"])),
             encoding="utf-8",
             newline="\n",
         )

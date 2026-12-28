@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import record
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
     REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
@@ -25,8 +27,8 @@ class ConformanceEvidenceOutputTests(unittest.TestCase):
             selected_families=["registry"],
             cases=[{"nodeid": "case::one", "family": "registry", "outcome": "passed"}],
         )
-        self.assertEqual(payload["summary"]["passed"], 1)
-        self.assertEqual(payload["summary"]["total"], 1)
+        self.assertEqual(record(payload["summary"])["passed"], 1)
+        self.assertEqual(record(payload["summary"])["total"], 1)
 
     def test_write_evidence_output_persists_json(self) -> None:
         temp_path = REPO_ROOT / ".tmp_test_runs" / "conformance-evidence.json"

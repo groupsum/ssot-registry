@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import record, records, strings
+
 from ssot_registry.guards.lifecycle import evaluate_feature_lifecycle_transition_guard
 from ssot_registry.util.errors import GuardError, ValidationError
 from ssot_registry.validators.identity import build_index
@@ -25,7 +27,7 @@ def set_feature_lifecycle(
     if failures:
         raise ValidationError("Registry identity validation failed before lifecycle transition")
 
-    feature_rows = {row["id"]: row for row in registry["features"]}
+    feature_rows = {row["id"]: row for row in records(registry["features"])}
     missing = [feature_id for feature_id in ids if feature_id not in feature_rows]
     if missing:
         raise ValueError(f"Unknown feature ids: {', '.join(sorted(missing))}")
@@ -41,12 +43,12 @@ def set_feature_lifecycle(
         )
         for feature_id in ids
     ]
-    guard_failures = [failure for report in guard_reports for failure in report["failures"]]
+    guard_failures = [failure for report in guard_reports for failure in strings(report["failures"])]
     if guard_failures:
         raise GuardError("; ".join(guard_failures))
 
     for feature_id in ids:
-        lifecycle = feature_rows[feature_id]["lifecycle"]
+        lifecycle = record(feature_rows[feature_id]["lifecycle"])
         lifecycle["stage"] = stage
         lifecycle["replacement_feature_ids"] = replacement_feature_ids or []
         lifecycle["note"] = note

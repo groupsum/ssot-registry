@@ -99,7 +99,7 @@ class RegistryFileLockTests(unittest.TestCase):
         with workspace_tempdir() as temp_dir:
             registry_path = Path(temp_dir) / ".ssot" / "registry.json"
             registry_path.parent.mkdir(parents=True)
-            invalid = {"schema_version": "0.7.0"}
+            invalid: dict[str, object] = {"schema_version": "0.7.0"}
 
             save_registry_unchecked(registry_path, invalid)
 

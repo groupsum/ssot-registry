@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import records
+
 from ssot_registry.api.load import load_registry
 from ssot_registry.api.save import save_registry_unchecked
 from ssot_registry.api.validate import validate_registry_document
@@ -42,7 +44,7 @@ def scaffold_target_claim_wiring(repo_root: str | Path, feature_id: str, target_
     created: dict[str, list[str]] = {"claims": [], "tests": [], "evidence": [], "files": []}
 
     if claim_id not in index["claims"]:
-        working.setdefault("claims", []).append(
+        records(working.setdefault("claims", [])).append(
             {
                 "id": claim_id,
                 "title": f"{feature.get('title', feature_id)} {target_tier} claim",
@@ -64,7 +66,7 @@ def scaffold_target_claim_wiring(repo_root: str | Path, feature_id: str, target_
         created["claims"].append(claim_id)
 
     if test_id not in index["tests"]:
-        working.setdefault("tests", []).append(
+        records(working.setdefault("tests", [])).append(
             {
                 "id": test_id,
                 "title": f"{feature.get('title', feature_id)} {target_tier} scaffold test",
@@ -80,7 +82,7 @@ def scaffold_target_claim_wiring(repo_root: str | Path, feature_id: str, target_
         created["tests"].append(test_id)
 
     if evidence_id not in index["evidence"]:
-        working.setdefault("evidence", []).append(
+        records(working.setdefault("evidence", [])).append(
             {
                 "id": evidence_id,
                 "title": f"{feature.get('title', feature_id)} {target_tier} scaffold evidence",

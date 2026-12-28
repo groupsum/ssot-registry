@@ -38,6 +38,7 @@ dev = [
   {include-group = "governance"},
   {include-group = "test"},
   {include-group = "lint"},
+  "packaging",
   "swarmauri_vectorstore_git",
   "textual>=8.2.3",
 ]
@@ -66,9 +67,6 @@ license_file = "LICENSE"
 title = "SSOT Registry"
 description = "Manage traceable software requirements, tests, evidence and releases."
 license = "Apache-2.0"
-
-[tool.ty]
-baseline = "tests/governance/ty-baseline.json"
 
 [tool.ty.environment]
 extra-paths = ["scripts"]

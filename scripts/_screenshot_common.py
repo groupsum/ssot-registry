@@ -1,5 +1,10 @@
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from textual.app import App
+
 import io
 import os
 import re
@@ -131,7 +136,7 @@ def write_text_screenshot_png(output_path: Path, text: str, *, width: int = 120,
     asyncio.run(_capture())
 
 
-def save_textual_screenshot_png(app: object, output_path: Path) -> None:
+def save_textual_screenshot_png(app: App[None], output_path: Path) -> None:
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=output_path.parent) as temp_dir:
         svg_path = Path(temp_dir) / f"{output_path.stem}.svg"
@@ -352,7 +357,7 @@ def _svg_background_rgba(svg_path: Path) -> tuple[int, int, int, int]:
     if match is None:
         return (0, 0, 0, 255)
     value = match.group(1)
-    return tuple(int(value[index : index + 2], 16) for index in (1, 3, 5)) + (255,)
+    return int(value[1:3], 16), int(value[3:5], 16), int(value[5:7], 16), 255
 
 
 def _render_svg_to_png_with_powershell(svg_path: Path, output_path: Path) -> None:

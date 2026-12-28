@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import string, strings
+
 from ssot_registry.model.ids import filesystem_safe_id
 from ssot_registry.snapshots.hashing import hash_paths
 from ssot_registry.util.fs import sha256_path
@@ -36,7 +38,7 @@ def build_release_snapshot(
         "claims": claims,
         "tests": tests,
         "evidence": evidence,
-        "file_hashes": hash_paths(repo_root, relative_paths),
+        "file_hashes": hash_paths(repo_root, strings(relative_paths)),
         "summary": {
             "release_id": release["id"],
             "version": release["version"],
@@ -51,5 +53,5 @@ def build_release_snapshot(
             "status": release["status"],
         },
     }
-    output_path = repo_root / ".ssot" / "releases" / filesystem_safe_id(release["id"]) / "release.snapshot.json"
+    output_path = repo_root / ".ssot" / "releases" / filesystem_safe_id(string(release["id"])) / "release.snapshot.json"
     return snapshot, output_path

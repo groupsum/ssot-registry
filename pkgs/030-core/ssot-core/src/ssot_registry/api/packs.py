@@ -6,6 +6,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import array, record, records
 from ssot_pack_contracts import (
     InvalidPackManifestError,
     load_document_manifest,
@@ -106,6 +107,13 @@ def _materialized_document_id(kind: str, pack_id: str, source_id: str) -> str:
     source_suffix = _source_document_suffix(source_id)
     suffix = _shorten_part(f"pack.{pack_suffix}.{source_suffix}", max_length=124)
     return f"{prefix}{suffix}"
+
+
+def _document_number(row: dict[str, object]) -> int:
+    number = row.get("number", -1)
+    if not isinstance(number, (str, int)):
+        raise TypeError("Expected an integer document number")
+    return int(number)
 
 
 def _materialized_number(kind: str, pack_id: str, source_id: str) -> int:
@@ -237,13 +245,13 @@ def preflight_pack(
 
     for document_kind in ("adr", "spec"):
         section = section_for_document_kind(document_kind)
-        existing_by_id = {row.get("id"): row for row in registry.get(section, []) if isinstance(row, dict)}
-        existing_by_number = {row.get("number"): row for row in registry.get(section, []) if isinstance(row, dict)}
-        existing_by_path = {row.get("path"): row for row in registry.get(section, []) if isinstance(row, dict)}
+        existing_rows = [row for row in array(registry.get(section, [])) if isinstance(row, dict)]
+        existing_by_id = {row.get("id"): row for row in existing_rows}
+        existing_by_number = {row.get("number"): row for row in existing_rows}
+        existing_by_path = {row.get("path"): row for row in existing_rows}
         existing_by_source = {
             key: row
-            for row in registry.get(section, [])
-            if isinstance(row, dict)
+            for row in existing_rows
             for key in [_source_ref_key(row)]
             if key is not None
         }
@@ -391,7 +399,7 @@ def sync_pack(
     package_version = str(metadata["version"])
     entries = _materialized_entries(package, metadata, registry, kind)
     source_adr_ids: dict[tuple[str, str], str] = {}
-    for row in registry.get("adrs", []):
+    for row in array(registry.get("adrs", [])):
         if not isinstance(row, dict):
             continue
         source_key = _source_ref_key(row)
@@ -419,9 +427,9 @@ def sync_pack(
         document_kind = str(entry.get("_document_kind") or ("adr" if str(entry["id"]).startswith("adr:") else "spec"))
         section = section_for_document_kind(document_kind)
         row = _row_from_entry(entry, package_version=package_version)
-        before_reservations = deepcopy(registry.get("document_id_reservations", {}).get(reservation_kind_key(document_kind), []))
+        before_reservations = deepcopy(record(registry.get("document_id_reservations", {})).get(reservation_kind_key(document_kind), []))
         _ensure_extension_reservation(registry, document_kind, entry)
-        after_reservations = registry.get("document_id_reservations", {}).get(reservation_kind_key(document_kind), [])
+        after_reservations = record(registry.get("document_id_reservations", {})).get(reservation_kind_key(document_kind), [])
         if before_reservations != after_reservations:
             reservation_changes.append({"kind": document_kind, "owner": entry["reservation_owner"], "number": entry["number"]})
         touched_ids.add(str(entry["id"]))
@@ -434,7 +442,7 @@ def sync_pack(
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(packaged_bytes)
             row["content_sha256"] = sha256_normalized_text_path(target)
-        rows = registry.setdefault(section, [])
+        rows = records(registry.setdefault(section, []))
         current = next((candidate for candidate in rows if candidate.get("id") == entry["id"]), None)
         if current is None:
             created.append(entry["id"])
@@ -453,7 +461,9 @@ def sync_pack(
     if reservation_owner:
         for document_kind in ("adr", "spec"):
             section = section_for_document_kind(document_kind)
-            rows = registry.setdefault(section, [])
+            rows = records(registry.setdefault(section, []))
+            reservations = record(registry.get("document_id_reservations", {}))
+            ranges = records(reservations.get(reservation_kind_key(document_kind), []))
             stale_rows = [
                 row
                 for row in rows
@@ -461,10 +471,10 @@ def sync_pack(
                 and row.get("id") not in touched_ids
                 and any(
                     reservation.get("owner") == reservation_owner
-                    and isinstance(reservation.get("start"), int)
-                    and isinstance(reservation.get("end"), int)
-                    and reservation["start"] <= int(row.get("number", -1)) <= reservation["end"]
-                    for reservation in registry.get("document_id_reservations", {}).get(reservation_kind_key(document_kind), [])
+                    and isinstance(start := reservation.get("start"), int)
+                    and isinstance(end := reservation.get("end"), int)
+                    and start <= _document_number(row) <= end
+                    for reservation in ranges
                 )
             ]
             stale.extend(str(row["id"]) for row in stale_rows)
@@ -478,7 +488,7 @@ def sync_pack(
     if not dry_run:
         for document_kind in ("adr", "spec"):
             section = section_for_document_kind(document_kind)
-            registry[section] = sorted(registry.get(section, []), key=lambda row: (row.get("number", 0), row.get("id", "")))
+            registry[section] = sorted(records(registry.get(section, [])), key=lambda row: (row.get("number", 0), row.get("id", "")))
         _validate_and_save(registry_path, repo_root, registry, f"syncing pack {package}")
     published_digest = None
     if not dry_run and workspace_root and kind is None:

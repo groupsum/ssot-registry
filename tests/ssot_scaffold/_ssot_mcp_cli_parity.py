@@ -1,8 +1,10 @@
 from __future__ import annotations
 
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
+from ssot_contracts.values import record
 from ssot_mcp.server import build_server
 from ssot_mcp.tools import MCP_CLI_ROOT_TOOL_NAME, get_ssot_cli_surface
 
@@ -19,7 +21,7 @@ def server_tool_names(server: Any) -> set[str]:  # noqa: ANN401 - Dynamic MCP to
 
 
 def tool_for_path(server: Any, surface: dict[str, object], path: str) -> Any:  # noqa: ANN401 - Dynamic MCP tool interface.
-    tool_name = surface["tool_name_by_path"][path]
+    tool_name = record(surface["tool_name_by_path"])[path]
     return server._tool_manager.get_tool(tool_name)
 
 
@@ -27,7 +29,7 @@ def live_manifest() -> dict[str, object]:
     return generate_manifest()
 
 
-def temp_repo_path() -> tuple[object, Path]:
+def temp_repo_path() -> tuple[TemporaryDirectory[str], Path]:
     temp_dir = temp_repo_from_fixture("repo_valid")
     return temp_dir, Path(temp_dir.name) / "repo"
 

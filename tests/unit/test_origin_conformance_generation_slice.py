@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from ssot_contracts.values import records
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
@@ -90,8 +91,8 @@ def test_downstream_origin_row_generation_creates_feature_and_test_rows(request:
     repo = _repo(request)
     result = apply_origin_conformance(repo, kinds=["adr"], include_claims=True, include_evidence=True)
     registry = _registry(repo)
-    feature_ids = {row["id"] for row in registry["features"]}
-    test_ids = {row["id"] for row in registry["tests"]}
+    feature_ids = {row["id"] for row in records(registry["features"])}
+    test_ids = {row["id"] for row in records(registry["tests"])}
     assert set(result["created"]["features"]).issubset(feature_ids)
     assert set(result["created"]["tests"]).issubset(test_ids)
 
@@ -112,8 +113,9 @@ def test_downstream_origin_test_file_generation_writes_files(request: pytest.Fix
 def test_downstream_origin_execution_metadata_populates_command_contract(request: pytest.FixtureRequest) -> None:
     repo = _repo(request)
     result = apply_origin_conformance(repo, kinds=["spec"], include_claims=True, include_evidence=True)
-    tests = {row["id"]: row for row in _registry(repo)["tests"]}
+    tests = {row["id"]: row for row in records(_registry(repo)["tests"])}
     execution = tests[result["created"]["tests"][0]]["execution"]
+    assert isinstance(execution, dict)
     assert execution["mode"] == "command"
     assert execution["argv"][:3] == ["python", "-m", "pytest"]
 

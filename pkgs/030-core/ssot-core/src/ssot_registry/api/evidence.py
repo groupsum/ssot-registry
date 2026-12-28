@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import strings
+
 from ssot_registry.model.enums import CLAIM_TIER_RANK
 from ssot_registry.validators.identity import build_index
 
@@ -58,7 +60,7 @@ def verify_evidence_rows(path: str | Path, evidence_id: str | None = None) -> di
             }
         )
 
-    all_failures = failures + [failure for report in reports for failure in report["failures"]]
+    all_failures = failures + [failure for report in reports for failure in strings(report["failures"])]
     return {
         "passed": not all_failures,
         "registry_path": registry_path.as_posix(),

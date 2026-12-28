@@ -193,7 +193,7 @@ def _proof_path(root: Path, digest: str) -> Path:
 
 
 def _read_proof(root: Path, release: dict[str, Any]) -> dict[str, Any]:
-    digest = release.get("workspace_certification_digest")
+    digest = release.get("workspace_certification_digest", "")
     path = _proof_path(root, digest)
     if not path.is_file():
         raise ValidationError(f"Missing certification bundle {digest}")

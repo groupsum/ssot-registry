@@ -5,8 +5,10 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
+from ssot_contracts.values import record, records, string, strings
 from ssot_registry.api import plan_features, validate_registry
 from ssot_registry.util.jsonio import save_json
+from ssot_views.reports.validation_report import ValidationReport
 
 from tests.helpers import temp_repo_from_fixture
 
@@ -65,13 +67,13 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
         registry = json.loads((repo / ".ssot" / "registry.json").read_text(encoding="utf-8"))
         return temp_dir, repo, registry
 
-    def _write_and_validate(self, repo: Path, registry: dict[str, object]) -> dict[str, object]:
+    def _write_and_validate(self, repo: Path, registry: dict[str, object]) -> ValidationReport:
         save_json(repo / ".ssot" / "registry.json", registry)
         return validate_registry(repo)
 
     def test_tolerated_non_absent_out_of_bounds_feature_passes(self) -> None:
         _temp_dir, repo, registry = self._repo_and_registry()
-        registry["features"].append(_out_of_bounds_feature())
+        records(registry["features"]).append(_out_of_bounds_feature())
 
         report = self._write_and_validate(repo, registry)
 
@@ -81,24 +83,24 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
         _temp_dir, repo, registry = self._repo_and_registry()
         feature = _out_of_bounds_feature()
         feature["plan"] = deepcopy(feature["plan"])
-        feature["plan"].pop("out_of_bounds_disposition")
-        registry["features"].append(feature)
+        record(feature["plan"]).pop("out_of_bounds_disposition")
+        records(registry["features"]).append(feature)
 
         report = self._write_and_validate(repo, registry)
 
         self.assertFalse(report["passed"])
-        self.assertIn("plan.out_of_bounds_disposition is not set", "\n".join(report["failures"]))
+        self.assertIn("plan.out_of_bounds_disposition is not set", "\n".join(strings(report["failures"])))
 
     def test_prohibited_non_absent_out_of_bounds_feature_requires_removal_target_and_blocker(self) -> None:
         _temp_dir, repo, registry = self._repo_and_registry()
         feature = _out_of_bounds_feature()
         feature["plan"] = deepcopy(feature["plan"])
-        feature["plan"]["out_of_bounds_disposition"] = "prohibited"
-        registry["features"].append(feature)
+        record(feature["plan"])["out_of_bounds_disposition"] = "prohibited"
+        records(registry["features"]).append(feature)
 
         report = self._write_and_validate(repo, registry)
 
-        joined = "\n".join(report["failures"])
+        joined = "\n".join(strings(report["failures"]))
         self.assertFalse(report["passed"])
         self.assertIn("plan.target_lifecycle_stage is not removed", joined)
         self.assertIn("has no open release-blocking issue or active release-blocking risk", joined)
@@ -107,10 +109,10 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
         _temp_dir, repo, registry = self._repo_and_registry()
         feature = _out_of_bounds_feature()
         feature["plan"] = deepcopy(feature["plan"])
-        feature["plan"]["out_of_bounds_disposition"] = "prohibited"
-        feature["plan"]["target_lifecycle_stage"] = "removed"
-        registry["features"].append(feature)
-        registry["issues"].append(_release_blocking_issue(str(feature["id"])))
+        record(feature["plan"])["out_of_bounds_disposition"] = "prohibited"
+        record(feature["plan"])["target_lifecycle_stage"] = "removed"
+        records(registry["features"]).append(feature)
+        records(registry["issues"]).append(_release_blocking_issue(str(feature["id"])))
 
         report = self._write_and_validate(repo, registry)
 
@@ -119,14 +121,14 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
     def test_out_of_bounds_feature_cannot_remain_in_active_boundary(self) -> None:
         _temp_dir, repo, registry = self._repo_and_registry()
         feature = _out_of_bounds_feature()
-        registry["features"].append(feature)
-        boundary = next(row for row in registry["boundaries"] if row["id"] == registry["program"]["active_boundary_id"])
-        boundary["feature_ids"].append(feature["id"])
+        records(registry["features"]).append(feature)
+        boundary = next(row for row in records(registry["boundaries"]) if row["id"] == record(registry["program"])["active_boundary_id"])
+        strings(boundary["feature_ids"]).append(string(feature["id"]))
 
         report = self._write_and_validate(repo, registry)
 
         self.assertFalse(report["passed"])
-        self.assertIn("out_of_bounds but is still present in the active boundary", "\n".join(report["failures"]))
+        self.assertIn("out_of_bounds but is still present in the active boundary", "\n".join(strings(report["failures"])))
 
     def test_plan_api_sets_and_clears_out_of_bounds_disposition(self) -> None:
         _temp_dir, repo, registry = self._repo_and_registry()
@@ -140,7 +142,7 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
                 "target_lifecycle_stage": "active",
             },
         )
-        registry["features"].append(feature)
+        records(registry["features"]).append(feature)
         self._write_and_validate(repo, registry)
 
         plan_features(

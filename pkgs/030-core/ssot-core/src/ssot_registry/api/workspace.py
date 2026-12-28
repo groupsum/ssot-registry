@@ -211,6 +211,8 @@ def edit_workspace(path: str | Path | None, action: str, *, registry_id: str | N
             raise ValidationError("Resume the pending workspace upgrade before changing membership")
         members = dict(workspace.members)
         if action == "add":
+            if relative is None:
+                raise ValidationError("Expected a workspace directory")
             directory = _directory(root, relative)
             path, registry = exact_registry(directory)
             registry_id = registry["repo"]["id"]
@@ -234,6 +236,8 @@ def edit_workspace(path: str | Path | None, action: str, *, registry_id: str | N
             old_path = members.pop(registry_id)
             result = {"registry_id": registry_id, "path": old_path}
         else:
+            if relative is None:
+                raise ValidationError("Expected a workspace directory")
             directory = _directory(root, relative)
             if directory == root or any(_directory(root, entry) == directory for key, entry in members.items() if key != registry_id):
                 raise ValidationError(f"Duplicate workspace directory: {relative}")

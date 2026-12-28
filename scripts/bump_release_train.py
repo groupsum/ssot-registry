@@ -3,23 +3,15 @@ from __future__ import annotations
 
 import argparse
 import json
-from pathlib import Path
-
-try:
-    from packaging.version import Version
-except ModuleNotFoundError:  # pragma: no cover
-    try:
-        from setuptools._vendor.packaging.version import Version
-    except ModuleNotFoundError:  # pragma: no cover
-        from pip._vendor.packaging.version import Version
-
 import tomllib
+from pathlib import Path
 
 from bump_pyproject_version import (
     bump_version,
     read_project_version,
     write_project_version,
 )
+from packaging.version import Version
 from release_metadata import (
     CORE_PACKAGES,
     NPM_PACKAGE_INFOS,

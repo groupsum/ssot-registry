@@ -35,7 +35,7 @@ def _parse_version_triplet(version: str) -> tuple[int, int, int]:
         numbers.append(int("".join(current)))
     while len(numbers) < 3:
         numbers.append(0)
-    return tuple(numbers[:3])
+    return numbers[0], numbers[1], numbers[2]
 
 
 def legacy_repo_kinds_allowed(version: str | None = None) -> bool:

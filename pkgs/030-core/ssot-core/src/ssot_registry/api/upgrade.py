@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import record, string
+
 from ssot_registry.model.document import (
     build_document_path,
     default_document_id_reservations,
@@ -742,18 +744,18 @@ def upgrade_registry(
     workspace_root = find_workspace(repo_root)
     if workspace_root is not None and (workspace_root / ".ssot/catalog/sync-pending.json").is_file():
         raise RegistryError("Resume the pending workspace document sync before upgrading")
-    if sync_docs and registry.get("repo", {}).get("managed_docs") is not None:
+    if sync_docs and record(registry.get("repo", {})).get("managed_docs") is not None:
         raise RegistryError("Use docs sync separately for a catalog-backed registry")
     source_schema = registry.get("schema_version")
     original_schema = source_schema
-    schema_root = (repo_root / registry.get("paths", {}).get("schema_root", ".ssot/schemas")).resolve()
+    schema_root = (repo_root / string(record(registry.get("paths", {})).get("schema_root", ".ssot/schemas"))).resolve()
     if not schema_root.is_relative_to(repo_root.resolve()):
         raise ValidationError("Packaged schema destination must be inside the registry")
     if workspace_root is not None and (source_schema != SCHEMA_VERSION or sync_docs):
         history = []
         verify_frozen_documents(repo_root, registry, changing_catalog=True, history=history)
         retain_legacy_inputs(repo_root, history)
-    source_tooling_version = registry.get("tooling", {}).get("ssot_registry_version", LEGACY_V3_VERSION)
+    source_tooling_version = string(record(registry.get("tooling", {})).get("ssot_registry_version", LEGACY_V3_VERSION))
     migrations: list[str] = []
     schema_migrations: list[str] = []
     rename_summary: list[dict[str, str]] = []
@@ -922,7 +924,7 @@ def upgrade_registry(
             result["report_path"] = report_path.as_posix()
         return result
 
-    tooling = working.setdefault("tooling", {})
+    tooling = record(working.setdefault("tooling", {}))
     initialized_with = tooling.get("initialized_with_version") or source_tooling_version or target_version
     tooling["initialized_with_version"] = initialized_with
     tooling["last_upgraded_from_version"] = source_tooling_version

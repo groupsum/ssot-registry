@@ -61,7 +61,9 @@ def _string_list(*values: object) -> list[str]:
 
 
 def _maybe_source(item: dict[str, Any]) -> dict[str, Any] | None:
-    source = item.get("source") if isinstance(item.get("source"), dict) else {}
+    source = item.get("source")
+    if not isinstance(source, dict):
+        source = {}
     path = _string_value(item.get("path")) or _string_value(source.get("path"))
     url = _string_value(item.get("url")) or _string_value(source.get("url"))
     document_id = _string_value(item.get("document_id")) or _string_value(source.get("documentId"))
@@ -79,7 +81,9 @@ def _maybe_source(item: dict[str, Any]) -> dict[str, Any] | None:
 
 
 def _validation_for(item: dict[str, Any]) -> dict[str, Any]:
-    raw = item.get("validation") if isinstance(item.get("validation"), dict) else {}
+    raw = item.get("validation")
+    if not isinstance(raw, dict):
+        raw = {}
     status = _string_value(raw.get("status")) or _string_value(item.get("validation_status")) or "unknown"
     issues = _string_list(raw.get("issues"), item.get("validation_issues"))
     payload: dict[str, Any] = {"status": status}
@@ -92,8 +96,12 @@ def _validation_for(item: dict[str, Any]) -> dict[str, Any]:
 
 
 def _proof_for(item: dict[str, Any], family: str) -> dict[str, Any] | None:
-    raw = item.get("proof") if isinstance(item.get("proof"), dict) else {}
-    plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
+    raw = item.get("proof")
+    if not isinstance(raw, dict):
+        raw = {}
+    plan = item.get("plan")
+    if not isinstance(plan, dict):
+        plan = {}
     payload: dict[str, Any] = {}
     claim_tier = _string_value(raw.get("claimTier")) or _string_value(item.get("tier")) or _string_value(plan.get("target_claim_tier"))
     if claim_tier:
@@ -112,7 +120,9 @@ def _proof_for(item: dict[str, Any], family: str) -> dict[str, Any] | None:
 
 def _lineage_payload(registry: dict[str, Any]) -> dict[str, Any]:
     graph = build_graph_json(registry)
-    repo = registry.get("repo") if isinstance(registry.get("repo"), dict) else {}
+    repo = registry.get("repo")
+    if not isinstance(repo, dict):
+        repo = {}
     edges = [
         {
             "from": edge["from"],
@@ -135,8 +145,12 @@ def _lineage_payload(registry: dict[str, Any]) -> dict[str, Any]:
             entity_id = item.get("id")
             if not isinstance(entity_id, str):
                 continue
-            plan = item.get("plan") if isinstance(item.get("plan"), dict) else {}
-            lifecycle = item.get("lifecycle") if isinstance(item.get("lifecycle"), dict) else {}
+            plan = item.get("plan")
+            if not isinstance(plan, dict):
+                plan = {}
+            lifecycle = item.get("lifecycle")
+            if not isinstance(lifecycle, dict):
+                lifecycle = {}
             family = _family_from_id(entity_id)
             governance_packs = _string_list(item.get("governance_packs"), item.get("governance_pack_ids"))
             contract_packs = _string_list(item.get("contract_packs"), item.get("contract_pack_ids"))

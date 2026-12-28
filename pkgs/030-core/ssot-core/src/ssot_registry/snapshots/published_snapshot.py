@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import string
+
 from ssot_registry.model.ids import filesystem_safe_id
 from ssot_registry.util.fs import sha256_path
 from ssot_registry.util.time import utc_now_iso
@@ -36,5 +38,5 @@ def build_published_snapshot(
             "evidence_count": len(evidence),
         },
     }
-    output_path = repo_root / ".ssot" / "releases" / filesystem_safe_id(release["id"]) / "published.snapshot.json"
+    output_path = repo_root / ".ssot" / "releases" / filesystem_safe_id(string(release["id"])) / "published.snapshot.json"
     return snapshot, output_path

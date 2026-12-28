@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from ssot_contracts.values import string
 from ssot_registry.api import export_lineage_graph
 
 from tests.helpers import temp_repo_from_fixture
@@ -10,7 +11,7 @@ def test_lineage_html_uses_vendored_current_react_viewer() -> None:
     try:
         repo = Path(temp_dir.name) / "repo"
         result = export_lineage_graph(repo)
-        html = Path(result["output_path"]).read_text(encoding="utf-8")
+        html = Path(string(result["output_path"])).read_text(encoding="utf-8")
 
         assert result["passed"]
         assert "window.__SSOT_LINEAGE_PAYLOAD__=" in html

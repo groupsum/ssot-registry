@@ -9,8 +9,9 @@ import tempfile
 import time
 from dataclasses import dataclass
 from datetime import datetime
+from importlib import import_module
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, runtime_checkable
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMP_ROOT = REPO_ROOT / ".tmp_test_runs"
@@ -23,14 +24,52 @@ if str(LOCAL_ORJSON_ROOT) not in sys.path and LOCAL_ORJSON_ROOT.exists():
 if str(LOCAL_REGISTRY_RS_ROOT) not in sys.path and LOCAL_REGISTRY_RS_ROOT.exists():
     sys.path.insert(0, str(LOCAL_REGISTRY_RS_ROOT))
 
-try:
-    import orjson
-except ImportError:
-    orjson = None
-try:
-    import registry_bench_rs
-except ImportError:
-    registry_bench_rs = None
+@runtime_checkable
+class JsonCodec(Protocol):
+    OPT_SORT_KEYS: int
+    OPT_APPEND_NEWLINE: int
+
+    def dumps(self, data: object, /, *, option: int) -> bytes: ...
+    def loads(self, data: bytes, /) -> object: ...
+
+
+def _optional_codec() -> JsonCodec | None:
+    try:
+        codec = import_module("orjson")
+    except ImportError:
+        return None
+    if not isinstance(codec, JsonCodec):
+        raise TypeError("Incompatible orjson module")
+    return codec
+
+
+@runtime_checkable
+class RegistryBackend(Protocol):
+    def create_feature(self, payload: bytes, index: int) -> bytes: ...
+    def read_feature(self, payload: bytes, entity_id: str) -> dict[str, object]: ...
+    def update_feature(self, payload: bytes, entity_id: str, suffix: str) -> bytes: ...
+    def delete_feature(self, payload: bytes, entity_id: str) -> bytes: ...
+    def list_features(self, payload: bytes) -> list[str]: ...
+    def traverse_children(self, payload: bytes, feature_id: str) -> list[dict[str, object]]: ...
+    def traverse_parents(self, payload: bytes, test_id: str) -> list[dict[str, object]]: ...
+    def search_features(self, payload: bytes, query: str) -> list[str]: ...
+
+
+def _optional_backend() -> RegistryBackend | None:
+    try:
+        backend = import_module("registry_bench_rs")
+    except ImportError:
+        return None
+    # The Rust source directory alone can resolve as an empty namespace package.
+    if backend.__file__ is None:
+        return None
+    if not isinstance(backend, RegistryBackend):
+        raise TypeError("Incompatible registry_bench_rs module")
+    return backend
+
+
+orjson = _optional_codec()
+registry_bench_rs = _optional_backend()
 
 SECTIONS = ("features", "claims", "tests", "evidence")
 
@@ -332,6 +371,7 @@ class RustPyo3SingleJsonStrategy(SingleJsonStrategy):
     def __init__(self, root: Path) -> None:
         if registry_bench_rs is None:
             raise RuntimeError("registry_bench_rs is not installed")
+        self._backend = registry_bench_rs
         super().__init__(root)
 
     def _load_bytes(self) -> bytes:
@@ -341,31 +381,31 @@ class RustPyo3SingleJsonStrategy(SingleJsonStrategy):
         _write_json(self.registry_path, registry)
 
     def create(self) -> None:
-        payload = registry_bench_rs.create_feature(self._load_bytes(), len(self.list_features()) + 1_000_000)
+        payload = self._backend.create_feature(self._load_bytes(), len(self.list_features()) + 1_000_000)
         self.registry_path.write_bytes(payload)
 
     def read(self, entity_id: str) -> dict[str, Any]:
-        return dict(registry_bench_rs.read_feature(self._load_bytes(), entity_id))
+        return dict(self._backend.read_feature(self._load_bytes(), entity_id))
 
     def update(self, entity_id: str) -> None:
-        payload = registry_bench_rs.update_feature(self._load_bytes(), entity_id, " Updated by benchmark.")
+        payload = self._backend.update_feature(self._load_bytes(), entity_id, " Updated by benchmark.")
         self.registry_path.write_bytes(payload)
 
     def delete(self, entity_id: str) -> None:
-        payload = registry_bench_rs.delete_feature(self._load_bytes(), entity_id)
+        payload = self._backend.delete_feature(self._load_bytes(), entity_id)
         self.registry_path.write_bytes(payload)
 
     def list_features(self) -> list[str]:
-        return list(registry_bench_rs.list_features(self._load_bytes()))
+        return list(self._backend.list_features(self._load_bytes()))
 
     def traverse_children(self, feature_id: str) -> list[dict[str, Any]]:
-        return list(registry_bench_rs.traverse_children(self._load_bytes(), feature_id))
+        return list(self._backend.traverse_children(self._load_bytes(), feature_id))
 
     def traverse_parents(self, test_id: str) -> list[dict[str, Any]]:
-        return list(registry_bench_rs.traverse_parents(self._load_bytes(), test_id))
+        return list(self._backend.traverse_parents(self._load_bytes(), test_id))
 
     def search(self, query: str) -> list[str]:
-        return list(registry_bench_rs.search_features(self._load_bytes(), query))
+        return list(self._backend.search_features(self._load_bytes(), query))
 
 
 class ShardedIndexStrategy:

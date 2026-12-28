@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ssot_contracts.values import record, strings
+
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
 from ssot_registry.guards.feature_requirements import evaluate_required_feature_failures
 from ssot_registry.guards.profile_requirements import evaluate_required_profile_failures
@@ -10,7 +12,7 @@ IN_SCOPE_HORIZONS = {"current", "explicit"}
 
 def validate_coverage(index: dict[str, dict[str, dict[str, object]]], failures: list[str], warnings: list[str]) -> None:
     for feature_id, row in index["features"].items():
-        horizon = row.get("plan", {}).get("horizon")
+        horizon = record(row.get("plan", {})).get("horizon")
         if row.get("implementation_status") == "implemented":
             if not row.get("claim_ids"):
                 failures.append(f"features.{feature_id} is implemented but has no linked claims")
@@ -69,7 +71,7 @@ def validate_coverage(index: dict[str, dict[str, dict[str, object]]], failures: 
             continue
         for feature_id in resolve_boundary_feature_ids(boundary, index):
             if not any(
-                claim_id in index["claims"] and feature_id in index["claims"][claim_id].get("feature_ids", [])
-                for claim_id in release.get("claim_ids", [])
+                claim_id in index["claims"] and feature_id in strings(index["claims"][claim_id].get("feature_ids", []))
+                for claim_id in strings(release.get("claim_ids", []))
             ):
                 failures.append(f"releases.{release_id} has no claim coverage for boundary feature {feature_id}")

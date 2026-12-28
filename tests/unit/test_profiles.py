@@ -3,6 +3,7 @@ from __future__ import annotations
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import record, records, strings
 from ssot_registry.api.profile_eval import evaluate_profile
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
 from ssot_registry.api.validate import validate_registry_document
@@ -23,7 +24,7 @@ class ProfileEvaluationTests(unittest.TestCase):
 
     def test_profile_passes_when_all_features_have_satisfying_claims(self) -> None:
         repo, registry = self._load_registry()
-        registry["profiles"].append(
+        records(registry["profiles"]).append(
             {
                 "id": "prf:http3-core",
                 "title": "HTTP3 core",
@@ -37,15 +38,15 @@ class ProfileEvaluationTests(unittest.TestCase):
             }
         )
         index = build_index(registry, [])
-        result = evaluate_profile(index["profiles"]["prf:http3-core"], index, registry["guard_policies"])
+        result = evaluate_profile(index["profiles"]["prf:http3-core"], index, record(registry["guard_policies"]))
         self.assertTrue(result["passed"], result)
-        self.assertIn("feat:rfc.9000.connection-migration", result["resolved_feature_ids"])
+        self.assertIn("feat:rfc.9000.connection-migration", strings(result["resolved_feature_ids"]))
         self.assertTrue(validate_registry_document(registry, repo / ".ssot" / "registry.json", repo)["passed"])
 
     def test_profile_fails_when_feature_target_claim_tier_not_met(self) -> None:
         _repo, registry = self._load_registry()
-        registry["claims"][0]["tier"] = "T1"
-        profile = {
+        records(registry["claims"])[0]["tier"] = "T1"
+        profile: dict[str, object] = {
             "id": "prf:targeted",
             "title": "Targeted",
             "description": "targeted",
@@ -56,17 +57,17 @@ class ProfileEvaluationTests(unittest.TestCase):
             "claim_tier": "T3",
             "evaluation": {"mode": "all_features_must_pass", "allow_feature_override_tier": True},
         }
-        registry["profiles"].append(profile)
+        records(registry["profiles"]).append(profile)
         index = build_index(registry, [])
-        result = evaluate_profile(profile, index, registry["guard_policies"])
+        result = evaluate_profile(profile, index, record(registry["guard_policies"]))
         self.assertFalse(result["passed"])
-        self.assertTrue(any("tier" in failure.lower() for failure in result["failures"]))
+        self.assertTrue(any("tier" in failure.lower() for failure in strings(result["failures"])))
 
     def test_profile_claim_tier_applies_when_feature_has_no_target(self) -> None:
         _repo, registry = self._load_registry()
-        registry["features"][0]["plan"]["target_claim_tier"] = None
-        registry["claims"][0]["tier"] = "T1"
-        profile = {
+        record(records(registry["features"])[0]["plan"])["target_claim_tier"] = None
+        records(registry["claims"])[0]["tier"] = "T1"
+        profile: dict[str, object] = {
             "id": "prf:fallback-tier",
             "title": "Fallback",
             "description": "fallback",
@@ -77,15 +78,15 @@ class ProfileEvaluationTests(unittest.TestCase):
             "claim_tier": "T2",
             "evaluation": {"mode": "all_features_must_pass", "allow_feature_override_tier": True},
         }
-        registry["profiles"].append(profile)
+        records(registry["profiles"]).append(profile)
         index = build_index(registry, [])
-        result = evaluate_profile(profile, index, registry["guard_policies"])
+        result = evaluate_profile(profile, index, record(registry["guard_policies"]))
         self.assertFalse(result["passed"])
-        self.assertTrue(any("T2" in failure for failure in result["failures"]))
+        self.assertTrue(any("T2" in failure for failure in strings(result["failures"])))
 
     def test_nested_profile_cycle_is_reported(self) -> None:
         _repo, registry = self._load_registry()
-        registry["profiles"].extend(
+        records(registry["profiles"]).extend(
             [
                 {
                     "id": "prf:a",
@@ -112,13 +113,13 @@ class ProfileEvaluationTests(unittest.TestCase):
             ]
         )
         index = build_index(registry, [])
-        result = evaluate_profile(index["profiles"]["prf:a"], index, registry["guard_policies"])
+        result = evaluate_profile(index["profiles"]["prf:a"], index, record(registry["guard_policies"]))
         self.assertFalse(result["passed"])
-        self.assertTrue(any("cycle" in failure.lower() for failure in result["failures"]))
+        self.assertTrue(any("cycle" in failure.lower() for failure in strings(result["failures"])))
 
     def test_boundary_profile_resolution_includes_transitive_features(self) -> None:
         _repo, registry = self._load_registry()
-        registry["features"].append(
+        records(registry["features"]).append(
             {
                 "id": "feat:extra",
                 "title": "extra",
@@ -132,7 +133,7 @@ class ProfileEvaluationTests(unittest.TestCase):
                 "requires": [],
             }
         )
-        registry["profiles"].extend(
+        records(registry["profiles"]).extend(
             [
                 {
                     "id": "prf:child",
@@ -158,7 +159,7 @@ class ProfileEvaluationTests(unittest.TestCase):
                 },
             ]
         )
-        boundary = {"id": "bnd:x", "feature_ids": [], "profile_ids": ["prf:parent"]}
+        boundary: dict[str, object] = {"id": "bnd:x", "feature_ids": [], "profile_ids": ["prf:parent"]}
         index = build_index(registry, [])
         resolved = resolve_boundary_feature_ids(boundary, index)
         self.assertEqual(resolved, ["feat:rfc.9000.connection-migration", "feat:extra"])

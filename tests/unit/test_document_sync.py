@@ -73,7 +73,7 @@ class DocumentSyncTests(unittest.TestCase):
         )
         payload_bytes = payload.encode("utf-8")
         payload_hash = hashlib.sha256(payload_bytes.replace(b"\r\n", b"\n")).hexdigest()
-        provider = {
+        provider: document_model.DocumentCatalogProvider = {
             "catalog_id": "demo",
             "trusted_by_default": True,
             "load_manifest": lambda kind: [
@@ -123,7 +123,7 @@ class DocumentSyncTests(unittest.TestCase):
         self.addCleanup(temp_dir.cleanup)
         repo = Path(temp_dir.name) / "repo"
 
-        provider = {
+        provider: document_model.DocumentCatalogProvider = {
             "catalog_id": "demo-untrusted",
             "trusted_by_default": False,
             "load_manifest": lambda kind: [

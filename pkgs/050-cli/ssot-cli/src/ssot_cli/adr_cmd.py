@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 
@@ -132,7 +132,7 @@ def run_get(args: argparse.Namespace) -> dict[str, object]:
     return get_document(args.path, "adr", args.id)
 
 
-def run_list(args: argparse.Namespace) -> dict[str, object]:
+def run_list(args: argparse.Namespace) -> list[dict[str, object]]:
     return list_documents(args.path, "adr", ids=args.ids)
 
 

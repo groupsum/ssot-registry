@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import string
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
     REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
@@ -28,7 +30,7 @@ class ConformanceBoundaryGovernanceTests(unittest.TestCase):
         boundaries = {row["id"]: row for row in registry["boundaries"]}
         features = {row["id"]: row for row in registry["features"]}
         tests = {row["id"]: row for row in registry["tests"]}
-        expected_feature_ids = {row["id"] for row in build_catalog_slice(["all"])["features"]} | EXTRA_CONFORMANCE_FEATURE_IDS
+        expected_feature_ids = {string(row["id"]) for row in build_catalog_slice(["all"])["features"]} | EXTRA_CONFORMANCE_FEATURE_IDS
 
         boundary = boundaries["bnd:conformance.v1"]
         self.assertTrue(boundary["frozen"])
@@ -48,7 +50,7 @@ class ConformanceBoundaryGovernanceTests(unittest.TestCase):
     def test_live_conformance_boundary_snapshot_matches_registry(self) -> None:
         snapshot_path = REPO_ROOT / ".ssot" / "releases" / "boundaries" / "bnd__conformance.v1.snapshot.json"
         snapshot = json.loads(snapshot_path.read_text(encoding="utf-8"))
-        expected_feature_ids = {row["id"] for row in build_catalog_slice(["all"])["features"]} | EXTRA_CONFORMANCE_FEATURE_IDS
+        expected_feature_ids = {string(row["id"]) for row in build_catalog_slice(["all"])["features"]} | EXTRA_CONFORMANCE_FEATURE_IDS
 
         self.assertEqual(snapshot["summary"]["boundary_id"], "bnd:conformance.v1")
         self.assertTrue(snapshot["summary"]["frozen"])

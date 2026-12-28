@@ -1,6 +1,16 @@
 from __future__ import annotations
 
+from typing import TypedDict
+
 from .summary import build_summary
+
+
+class ValidationReport(TypedDict):
+    passed: bool
+    registry_path: str
+    failures: list[str]
+    warnings: list[str]
+    summary: dict[str, object]
 
 
 def build_validation_report(
@@ -8,7 +18,7 @@ def build_validation_report(
     registry_path: str,
     failures: list[str],
     warnings: list[str],
-) -> dict[str, object]:
+) -> ValidationReport:
     return {
         "passed": not failures,
         "registry_path": registry_path,

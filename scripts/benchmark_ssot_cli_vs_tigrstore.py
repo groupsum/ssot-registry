@@ -12,8 +12,9 @@ import time
 from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
+from importlib import import_module
 from pathlib import Path
-from typing import Any
+from typing import Any, Protocol, TypedDict, runtime_checkable
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMP_ROOT = REPO_ROOT / ".tmp_test_runs"
@@ -111,35 +112,57 @@ METADATA_CONFIG_BLOCK_SELECTIONS = {
     "compaction_gc": "retention-gc",
 }
 
-DOCUMENT_OBJECT_SIMPLE_PREFIX_SEQUENCE = {
+class StoreConfiguration(TypedDict):
+    name: str
+    selections: dict[str, str]
+    search: str
+    versioning: str
+
+
+@runtime_checkable
+class EngineModule(Protocol):
+    def build_tigrstore_engine(self, *, mapping: dict[str, object]) -> tuple[object, object]: ...
+
+
+class SequenceEntry(Protocol):
+    sequence: int
+    value: bytes
+
+
+@runtime_checkable
+class VersioningModule(Protocol):
+    def SequenceLatest(self, sequence: int, value: bytes, /) -> SequenceEntry: ...
+
+
+DOCUMENT_OBJECT_SIMPLE_PREFIX_SEQUENCE: StoreConfiguration = {
     "name": "document-object-simple-prefix-seqlatest",
     "selections": DOCUMENT_OBJECT_SIMPLE_SELECTIONS,
     "search": "prefix-search",
     "versioning": "sequence-latest",
 }
 
-DOCUMENT_OBJECT_BLOCK_SECONDARY_SEQUENCE = {
+DOCUMENT_OBJECT_BLOCK_SECONDARY_SEQUENCE: StoreConfiguration = {
     "name": "document-object-block-secondary-seqlatest",
     "selections": DOCUMENT_OBJECT_BLOCK_SELECTIONS,
     "search": "secondary-search",
     "versioning": "sequence-latest",
 }
 
-METADATA_CONFIG_SIMPLE_PREFIX_MVCC = {
+METADATA_CONFIG_SIMPLE_PREFIX_MVCC: StoreConfiguration = {
     "name": "metadata-config-simple-prefix-mvcc",
     "selections": METADATA_CONFIG_SIMPLE_SELECTIONS,
     "search": "prefix-search",
     "versioning": "mvcc",
 }
 
-METADATA_CONFIG_BLOCK_SECONDARY_MVCC = {
+METADATA_CONFIG_BLOCK_SECONDARY_MVCC: StoreConfiguration = {
     "name": "metadata-config-block-secondary-mvcc",
     "selections": METADATA_CONFIG_BLOCK_SELECTIONS,
     "search": "secondary-search",
     "versioning": "mvcc",
 }
 
-METADATA_CONFIG_BLOCK_WAL_SEGMENT_GC = {
+METADATA_CONFIG_BLOCK_WAL_SEGMENT_GC: StoreConfiguration = {
     "name": "metadata-config-block-wal-segmentgc",
     "selections": {
         "data_model": "metadata-config",
@@ -530,7 +553,7 @@ class CompiledTigrstoreRunner:
         self.selections = selections
         self.search_slug = search_slug
         self.versioning_slug = versioning_slug
-        self._sequence_latest_state: dict[str, Any] = {}
+        self._sequence_latest_state: dict[str, SequenceEntry] = {}
         self._bench_timestamp = 0
         self._runtime_root: Path | None = None
 
@@ -576,13 +599,19 @@ class CompiledTigrstoreRunner:
 
     def _build_engine(self) -> Any:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         sys.path[:0] = [str(path) for path in TIGRSTORE_PYTHONPATH_PARTS if str(path) not in sys.path]
-        from tigrbl_engine_tigrstore import build_tigrstore_engine
+        versioning = import_module("tigrstore.versioning")
+        if not isinstance(versioning, VersioningModule):
+            raise TypeError("Expected SequenceLatest in tigrstore.versioning")
+        self._versioning = versioning
+        engine_module = import_module("tigrbl_engine_tigrstore")
+        if not isinstance(engine_module, EngineModule):
+            raise TypeError("Expected a Tigrstore engine builder")
 
         TEMP_ROOT.mkdir(parents=True, exist_ok=True)
         temp_dir = Path(tempfile.mkdtemp(dir=TEMP_ROOT))
         self._runtime_root = temp_dir / "store"
         self._runtime_root.mkdir(parents=True, exist_ok=True)
-        mapping = {
+        mapping: dict[str, object] = {
             "name": self.name,
             "root": str(self._runtime_root),
             "namespace": "bench",
@@ -598,8 +627,8 @@ class CompiledTigrstoreRunner:
             "compaction": self.selections["compaction_gc"],
             "log": self.selections["log"],
         }
-        engine, _factory = build_tigrstore_engine(mapping=mapping)
-        if engine.compiled_store is None:
+        engine, _factory = engine_module.build_tigrstore_engine(mapping=mapping)
+        if getattr(engine, "compiled_store", None) is None:
             raise RuntimeError("compiled_store was not attached to engine")
         return engine
 
@@ -743,8 +772,6 @@ class CompiledTigrstoreRunner:
         return f"entity/{family}/{entity_id}"
 
     def _put_compiled_entity(self, engine: Any, family: str, entity_id: str, doc: dict[str, Any]) -> None:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
-        from tigrstore.versioning import SequenceLatest
-
         compiled = engine.compiled_store
         payload = json.dumps(doc, sort_keys=True, separators=(",", ":")).encode("utf-8")
         key = self._entity_key(family, entity_id)
@@ -756,7 +783,7 @@ class CompiledTigrstoreRunner:
             state = self._sequence_latest_state
             current = state.get(key)
             next_sequence = 1 if current is None else current.sequence + 1
-            state[key] = SequenceLatest(next_sequence, payload)
+            state[key] = self._versioning.SequenceLatest(next_sequence, payload)
         store = self._load_store(engine)
         model_name = self._family_model_name(family)
         store.setdefault(model_name, {})[entity_id] = json.loads(payload.decode("utf-8"))
@@ -784,6 +811,8 @@ class CompiledTigrstoreRunner:
             value = store.get(model_name, {}).get(entity_id)
             if value is None:
                 raise RuntimeError(f"compiled lookup missed {key}")
+            if not isinstance(value, dict):
+                raise TypeError(f"Expected an entity object for {key}")
             return deepcopy(value)
         return json.loads(payload.decode("utf-8"))
 

@@ -5,6 +5,8 @@ import sys
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import records
+
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"
 if str(CORE_SRC_ROOT) not in sys.path:
@@ -44,5 +46,5 @@ class FullRepoCertificationTests(unittest.TestCase):
             self.assertTrue((repo / ".ssot" / "reports" / "certification.report.json").exists())
 
             _registry_path, _repo_root, registry = load_registry(repo)
-            release = next(row for row in registry["releases"] if row["id"] == "rel:full-cert")
+            release = next(row for row in records(registry["releases"]) if row["id"] == "rel:full-cert")
             self.assertEqual(release["status"], "candidate")

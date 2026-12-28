@@ -1,12 +1,13 @@
 from __future__ import annotations
 
+import asyncio
 import importlib.util
 import json
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from typing import Any, Never
-from unittest.mock import patch
+from typing import TYPE_CHECKING, Any, Never
+from unittest.mock import Mock, patch
 
 from ssot_tui.actions import ActionDefinition, ActionRegistry
 from ssot_tui.persistence import SessionStore
@@ -25,11 +26,12 @@ from ssot_tui.state import SessionState
 
 from tests.helpers import temp_repo_from_fixture
 
-if importlib.util.find_spec("textual") is not None:
+if TYPE_CHECKING or importlib.util.find_spec("textual") is not None:
     from ssot_tui.screens.browser import BrowserScreen
-    from ssot_tui.widgets import EntityTable
+    from ssot_tui.widgets import EntityDetailPane, EntityTable
     from textual.app import App
-    from textual.worker import WorkerState
+    from textual.widgets import Input
+    from textual.worker import Worker, WorkerState
 else:
     BrowserScreen = None
 
@@ -310,11 +312,11 @@ class TuiOverhaulUnitTests(unittest.TestCase):
     @unittest.skipUnless(BrowserScreen is not None, "textual is not installed")
     def test_stale_workspace_load_result_is_ignored(self) -> None:
         screen = BrowserScreen()
-        stale_worker = SimpleNamespace(result=SimpleNamespace(request_id=1), error=None)
+        stale_worker = Mock(spec=Worker, result=SimpleNamespace(request_id=1), error=None)
         screen._load_request_id = 2
         screen._active_load_worker = stale_worker
 
-        screen.on_worker_state_changed(SimpleNamespace(worker=stale_worker, state=WorkerState.SUCCESS))
+        screen.on_worker_state_changed(Worker.StateChanged(stale_worker, WorkerState.SUCCESS))
 
         self.assertIsNone(screen.workspace)
         self.assertIsNone(screen._active_load_worker)
@@ -336,10 +338,11 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 table = screen.query_one(EntityTable)
                 self.assertIsNone(screen.state_store.state.session.filter_text)
-                self.assertEqual(screen.query_one("#filter_input").value, "")
+                self.assertEqual(screen.query_one("#filter_input", Input).value, "")
                 self.assertEqual(table.row_count, len(screen.workspace.collections["features"]))
         finally:
             temp_dir.cleanup()
@@ -358,10 +361,11 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 table = screen.query_one(EntityTable)
                 starting_rows = table.row_count
-                filter_input = screen.query_one("#filter_input")
+                filter_input = screen.query_one("#filter_input", Input)
                 filter_input.value = "definitely-no-match"
                 await pilot.pause()
                 self.assertLess(table.row_count, starting_rows)
@@ -432,9 +436,10 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 table = screen.query_one(EntityTable)
-                filter_input = screen.query_one("#filter_input")
+                filter_input = screen.query_one("#filter_input", Input)
 
                 filter_input.value = "absent"
                 await pilot.pause()
@@ -481,10 +486,11 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 screen._select_entity_id("feat:rfc.9000.connection-migration")
                 await pilot.pause()
-                detail = screen.query_one("#detail_pane")
+                detail = screen.query_one("#detail_pane", EntityDetailPane)
                 structured = detail._current_markdown
                 screen.action_toggle_detail_mode()
                 await pilot.pause()
@@ -510,12 +516,13 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 table = screen.query_one(EntityTable)
                 table.focus()
                 screen.action_activate_selection()
                 await pilot.pause()
-                detail = screen.query_one("#detail_pane")
+                detail = screen.query_one("#detail_pane", EntityDetailPane)
                 self.assertIn("## Primary", detail._current_markdown)
                 self.assertNotIn("Badges", detail._current_markdown)
         finally:
@@ -535,6 +542,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 entity = next(row for row in screen.workspace.collections["features"] if row["id"] == "feat:rfc.9000.connection-migration")
                 screen._show_entity(entity)
@@ -560,14 +568,20 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 rows = screen.workspace.collections["features"]
 
                 for entity in rows[:5]:
                     screen._show_entity(entity)
 
+                detail = screen.query_one("#detail_pane", EntityDetailPane)
+                # A pilot pause drains messages, but Markdown renders in a separate worker.
+                renders = [worker for worker in app.workers if worker.group == "entity_detail_markdown"]
+                self.assertLessEqual(len(renders), 1)
+                for worker in renders:
+                    await asyncio.wait_for(worker.wait(), timeout=5)
                 await pilot.pause()
-                detail = screen.query_one("#detail_pane")
                 self.assertFalse(detail._markdown_update_running)
                 self.assertIsNone(detail._pending_markdown)
                 self.assertIn(str(rows[min(4, len(rows) - 1)]["id"]), detail._current_markdown)
@@ -588,6 +602,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 section, rows = next((name, items) for name, items in screen.workspace.collections.items() if len(items) > 1)
                 screen._select_section(section)
@@ -615,6 +630,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 table = screen.query_one(EntityTable)
 
@@ -668,6 +684,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 workspace_status = screen.query_one("#workspace_status")
                 rendered = str(workspace_status.render())
@@ -699,6 +716,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test() as pilot:
                     await pilot.pause()
                     screen = app.screen
+                    assert isinstance(screen, BrowserScreen)
                     await _wait_for_workspace_load(screen, pilot)
 
                     startup_message = str(screen.query_one("#startup_message").render())
@@ -731,6 +749,7 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
                 async with app.run_test() as pilot:
                     await pilot.pause()
                     screen = app.screen
+                    assert isinstance(screen, BrowserScreen)
                     await _wait_for_workspace_load(screen, pilot)
 
                     startup_message = str(screen.query_one("#startup_message").render())
@@ -763,8 +782,9 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
-                repo_input = screen.query_one("#repo_path")
+                repo_input = screen.query_one("#repo_path", Input)
                 repo_input.value = nested.as_posix()
                 screen.action_reload_workspace()
                 await _wait_for_workspace_load(screen, pilot)
@@ -794,8 +814,9 @@ class TuiOverhaulInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
-                screen.query_one("#repo_path").value = repo.as_posix()
+                screen.query_one("#repo_path", Input).value = repo.as_posix()
                 with patch.object(screen, "_load_workspace_background", return_value=object()) as load_worker:
                     screen.action_reload_workspace()
 

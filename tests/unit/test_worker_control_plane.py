@@ -5,6 +5,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
+from ssot_contracts.values import record, records
 from ssot_registry.control.paths import ensure_allowed_path, path_overlaps
 from ssot_registry.control.service import ControlPlane
 from ssot_registry.control.sqlite_store import ControlStore
@@ -155,21 +156,21 @@ def _registry(tmp_path: Path, *, t1_ready: bool = False, t2_ready: bool = False)
 
 def _registry_missing_target_claim(tmp_path: Path) -> dict[str, object]:
     registry = _registry(tmp_path, t1_ready=False, t2_ready=False)
-    feature = registry["features"][0]
+    feature = records(registry["features"])[0]
     assert isinstance(feature, dict)
     feature["id"] = "feat:control.missing-wiring"
     feature["claim_ids"] = ["clm:control.worker.t2"]
     feature["lease_roots"] = [".ssot/evidence/control/missing-wiring"]
     feature["test_ids"] = ["tst:control.worker"]
-    registry["claims"] = [registry["claims"][2]]
+    registry["claims"] = [records(registry["claims"])[2]]
     registry["claims"][0]["feature_ids"] = [feature["id"]]
     registry["claims"][0]["test_ids"] = ["tst:control.worker"]
     registry["claims"][0]["evidence_ids"] = ["evd:control.worker.t2"]
     registry["claims"][0]["depends_on_claim_ids"] = []
-    registry["tests"][0]["feature_ids"] = [feature["id"]]
-    registry["tests"][0]["claim_ids"] = ["clm:control.worker.t2"]
-    registry["tests"][0]["evidence_ids"] = ["evd:control.worker.t2"]
-    registry["evidence"] = [registry["evidence"][1]]
+    records(registry["tests"])[0]["feature_ids"] = [feature["id"]]
+    records(registry["tests"])[0]["claim_ids"] = ["clm:control.worker.t2"]
+    records(registry["tests"])[0]["evidence_ids"] = ["evd:control.worker.t2"]
+    registry["evidence"] = [records(registry["evidence"])[1]]
     registry["evidence"][0]["claim_ids"] = ["clm:control.worker.t2"]
     registry["evidence"][0]["test_ids"] = ["tst:control.worker"]
     registry["evidence"][0].pop("source_evidence_ids", None)
@@ -256,10 +257,14 @@ def test_sqlite_store_rejects_duplicate_os_user_and_open_transition(tmp_path: Pa
 
 def test_maturation_selector_moves_t0_to_t1_then_t1_to_t2(tmp_path: Path) -> None:
     registry = _registry(tmp_path, t1_ready=False, t2_ready=False)
-    assert next_maturation_slice(registry, repo_root=tmp_path)["to_tier"] == "T1"
+    candidate = next_maturation_slice(registry, repo_root=tmp_path)
+    assert candidate is not None
+    assert candidate["to_tier"] == "T1"
 
     registry = _registry(tmp_path, t1_ready=True, t2_ready=False)
-    assert next_maturation_slice(registry, repo_root=tmp_path)["to_tier"] == "T2"
+    candidate = next_maturation_slice(registry, repo_root=tmp_path)
+    assert candidate is not None
+    assert candidate["to_tier"] == "T2"
 
     registry = _registry(tmp_path, t1_ready=True, t2_ready=True)
     assert next_maturation_slice(registry, repo_root=tmp_path) is None
@@ -267,7 +272,7 @@ def test_maturation_selector_moves_t0_to_t1_then_t1_to_t2(tmp_path: Path) -> Non
 
 def test_maturation_selector_limits_in_bounds_feature_scan_by_default(tmp_path: Path) -> None:
     registry = _registry(tmp_path, t1_ready=False, t2_ready=False)
-    template = deepcopy(registry["features"][0])
+    template = deepcopy(records(registry["features"])[0])
     registry["features"] = []
     active_roots: list[str] = []
     for index in range(26):
@@ -288,14 +293,14 @@ def test_maturation_selector_limits_in_bounds_feature_scan_by_default(tmp_path: 
 
 def test_campaign_completion_hides_out_of_bounds_features_and_applies_limit(tmp_path: Path) -> None:
     registry = _registry(tmp_path, t1_ready=False, t2_ready=False)
-    active = deepcopy(registry["features"][0])
+    active = deepcopy(records(registry["features"])[0])
     active["id"] = "feat:control.active"
     active["claim_ids"] = []
     active["test_ids"] = []
     active["lease_roots"] = ["tests/control/active"]
     out_of_bounds = deepcopy(active)
     out_of_bounds["id"] = "feat:control.out-of-bounds"
-    out_of_bounds["plan"]["horizon"] = "out_of_bounds"
+    record(out_of_bounds["plan"])["horizon"] = "out_of_bounds"
     registry["features"] = [active, out_of_bounds]
     _write_registry(tmp_path, registry)
     plane = ControlPlane(tmp_path)
@@ -388,12 +393,12 @@ def test_control_plane_blocks_non_actionable_missing_target_claim_without_lease(
 
 def test_control_plane_skips_open_blocked_transition_on_retry(tmp_path: Path) -> None:
     registry = _registry_missing_target_claim(tmp_path)
-    second = _registry(tmp_path, t1_ready=False, t2_ready=False)["features"][0]
+    second = records(_registry(tmp_path, t1_ready=False, t2_ready=False)["features"])[0]
     assert isinstance(second, dict)
     second["id"] = "feat:control.worker-b"
     second["claim_ids"] = ["clm:control.worker.t0", "clm:control.worker.t1", "clm:control.worker.t2"]
     second["lease_roots"] = ["tests/control", ".ssot/evidence/control/worker"]
-    registry["features"].append(second)
+    records(registry["features"]).append(second)
     _write_registry(tmp_path, registry)
     plane = ControlPlane(tmp_path)
 
@@ -409,12 +414,12 @@ def test_control_plane_skips_open_blocked_transition_on_retry(tmp_path: Path) ->
 
 def test_control_plane_scopes_campaign_to_feature_ids(tmp_path: Path) -> None:
     registry = _registry(tmp_path, t1_ready=False, t2_ready=False)
-    second = _registry(tmp_path, t1_ready=False, t2_ready=False)["features"][0]
+    second = records(_registry(tmp_path, t1_ready=False, t2_ready=False)["features"])[0]
     assert isinstance(second, dict)
     second["id"] = "feat:control.worker-b"
     second["claim_ids"] = ["clm:control.worker.t0", "clm:control.worker.t1", "clm:control.worker.t2"]
     second["lease_roots"] = ["tests/control", ".ssot/evidence/control/worker"]
-    registry["features"].append(second)
+    records(registry["features"]).append(second)
     _write_registry(tmp_path, registry)
     plane = ControlPlane(tmp_path)
 
@@ -433,12 +438,12 @@ def test_control_plane_scopes_campaign_to_feature_ids(tmp_path: Path) -> None:
 
 def test_control_plane_scoped_claim_ignores_unrelated_open_blockers(tmp_path: Path) -> None:
     registry = _registry_missing_target_claim(tmp_path)
-    second = _registry(tmp_path, t1_ready=False, t2_ready=False)["features"][0]
+    second = records(_registry(tmp_path, t1_ready=False, t2_ready=False)["features"])[0]
     assert isinstance(second, dict)
     second["id"] = "feat:control.worker-b"
     second["claim_ids"] = ["clm:control.worker.t0", "clm:control.worker.t1", "clm:control.worker.t2"]
     second["lease_roots"] = ["tests/control", ".ssot/evidence/control/worker"]
-    registry["features"].append(second)
+    records(registry["features"]).append(second)
     _write_registry(tmp_path, registry)
     plane = ControlPlane(tmp_path)
 
@@ -467,12 +472,12 @@ def test_control_plane_scoped_claim_ignores_unrelated_open_blockers(tmp_path: Pa
 
 def test_control_plane_caps_blocker_discovery_per_claim(tmp_path: Path) -> None:
     registry = _registry_missing_target_claim(tmp_path)
-    second = _registry_missing_target_claim(tmp_path)["features"][0]
+    second = records(_registry_missing_target_claim(tmp_path)["features"])[0]
     assert isinstance(second, dict)
     second["id"] = "feat:control.missing-wiring-b"
     second["claim_ids"] = ["clm:control.worker.t2"]
     second["lease_roots"] = [".ssot/evidence/control/missing-wiring-b"]
-    registry["features"].append(second)
+    records(registry["features"]).append(second)
     _write_registry(tmp_path, registry)
     plane = ControlPlane(tmp_path)
 
@@ -508,7 +513,7 @@ def test_control_plane_auto_scaffolds_missing_target_claim_wiring(tmp_path: Path
 
 def test_scaffold_target_claim_wiring_allows_unrelated_baseline_validation_drift(tmp_path: Path) -> None:
     registry = _registry_missing_target_claim(tmp_path)
-    feature = registry["features"][0]
+    feature = records(registry["features"])[0]
     assert isinstance(feature, dict)
     feature.pop("parent_feature_ids", None)
     _write_registry(tmp_path, registry)
@@ -568,12 +573,12 @@ def test_repair_blocked_transition_returns_already_resolved_rows_without_error(t
 
 def test_repair_blocked_transitions_bulk_repairs_scoped_blockers(tmp_path: Path) -> None:
     registry = _registry_missing_target_claim(tmp_path)
-    second = _registry_missing_target_claim(tmp_path)["features"][0]
+    second = records(_registry_missing_target_claim(tmp_path)["features"])[0]
     assert isinstance(second, dict)
     second["id"] = "feat:control.missing-wiring-b"
     second["claim_ids"] = ["clm:control.worker.t2"]
     second["lease_roots"] = [".ssot/evidence/control/missing-wiring-b"]
-    registry["features"].append(second)
+    records(registry["features"]).append(second)
     _write_registry(tmp_path, registry)
     plane = ControlPlane(tmp_path)
 
@@ -667,7 +672,9 @@ def test_control_plane_completion_failure_keeps_lease_active_and_emits_failure(t
     )
 
     assert failed["passed"] is False
-    assert plane.store.get_lease(lease["lease_id"])["status"] == "active"
+    stored = plane.store.get_lease(lease["lease_id"])
+    assert stored is not None
+    assert stored["status"] == "active"
     assert "completion requires passing tests_run entries" in failed["completion"]["failures"]
     events = plane.get_worker_events(worker_id="worker-01")["events"]
     assert events[-1]["kind"] == "tier_gate_failed"

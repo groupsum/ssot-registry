@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import record, strings
 from ssot_registry.util.jsonio import stable_json_dumps
 
 from tests.helpers import run_cli, temp_repo_from_fixture
@@ -432,10 +433,10 @@ class CliFeatureTests(unittest.TestCase):
         registry = json.loads(registry_path.read_text(encoding="utf-8"))
         test_lookup = {row["id"]: row for row in registry["tests"]}
         for scaffolded_payload in scaffold_payloads:
-            scaffolded = scaffolded_payload["scaffolded"]
+            scaffolded = record(scaffolded_payload["scaffolded"])
             for test_id, planned_path in zip(
-                scaffolded["test_ids"],
-                scaffolded["test_paths"],
+                strings(scaffolded["test_ids"]),
+                strings(scaffolded["test_paths"]),
                 strict=True,
             ):
                 executable_path = planned_path.replace("tests/planned/", "tests/ssot_proof/")

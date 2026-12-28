@@ -104,7 +104,7 @@ def run_command_suite(
         check=False,
     )
     outcome = "passed" if result.returncode == 0 else "failed"
-    case = {
+    case: dict[str, object] = {
         "nodeid": "command-suite",
         "runner": "command",
         "command": list(command),

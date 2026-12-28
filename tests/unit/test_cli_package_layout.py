@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import argparse
 import contextlib
 import importlib
 import importlib.util
@@ -102,6 +103,7 @@ class CliPackageLayoutTests(unittest.TestCase):
         parser = build_parser(prog="ssot")
         subparsers_action = next(action for action in parser._actions if action.dest == "command")
 
+        assert isinstance(subparsers_action, argparse._SubParsersAction)
         self.assertIn("decision history", subparsers_action.choices["adr"].description)
         self.assertIn("normative or operational contract", subparsers_action.choices["spec"].description)
         self.assertIn("targetable implementation units", subparsers_action.choices["feature"].description)

@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import record, string
+
 from tests.helpers import run_cli, temp_repo_from_fixture
 
 
@@ -17,15 +19,25 @@ class CliIssueSurfaceTests(unittest.TestCase):
         self.update_body_path = self.repo / "issue-body-update.txt"
         self.update_body_path.write_text("updated issue body from file", encoding="utf-8")
 
-    def _run_ok(self, *args: str) -> dict[str, object] | list[dict[str, object]]:
+    def _run_ok(self, *args: str) -> dict[str, object]:
+        payload = self._result(*args)
+        assert isinstance(payload, dict)
+        return payload
+
+    def _list_issues(self, *args: str) -> list[dict[str, object]]:
+        payload = self._result("issue", "list", str(self.repo), *args)
+        assert isinstance(payload, list)
+        return payload
+
+    def _result(self, *args: str) -> dict[str, object] | list[dict[str, object]]:
         result = run_cli(*args)
         self.assertEqual(result.returncode, 0, result.stderr)
         return json.loads(result.stdout)
 
-    def _run_error(self, *args: str) -> dict[str, object]:
+    def _run_error(self, *args: str) -> str:
         result = run_cli(*args)
         self.assertNotEqual(result.returncode, 0)
-        return json.loads(result.stdout)
+        return string(record(json.loads(result.stdout))["error"])
 
     def _get_issue(self, issue_id: str) -> dict[str, object]:
         payload = self._run_ok("issue", "get", str(self.repo), "--id", issue_id)
@@ -141,17 +153,14 @@ class CliIssueSurfaceTests(unittest.TestCase):
             release_blocking=False,
         )
 
-        list_payload = self._run_ok("issue", "list", str(self.repo))
+        list_payload = self._list_issues()
         self.assertIsInstance(list_payload, list)
         self.assertEqual(
             [row["id"] for row in list_payload],
             ["iss:cli.defaults", "iss:cli.generated"],
         )
 
-        filtered_payload = self._run_ok(
-            "issue",
-            "list",
-            str(self.repo),
+        filtered_payload = self._list_issues(
             "--ids",
             "iss:cli.generated",
         )
@@ -201,7 +210,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             str(self.update_body_path),
             "--no-release-blocking",
         )
-        self.assertEqual(update_payload["entity"]["title"], "CLI lifecycle issue updated")
+        self.assertEqual(record(update_payload["entity"])["title"], "CLI lifecycle issue updated")
         self._assert_issue_fields(
             "iss:cli.lifecycle",
             title="CLI lifecycle issue updated",
@@ -221,7 +230,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "iss:cli.lifecycle",
             "--release-blocking",
         )
-        self.assertTrue(enable_blocking_payload["entity"]["release_blocking"])
+        self.assertTrue(record(enable_blocking_payload["entity"])["release_blocking"])
         self._assert_issue_fields("iss:cli.lifecycle", release_blocking=True)
 
         plan_payload = self._run_ok(
@@ -254,8 +263,8 @@ class CliIssueSurfaceTests(unittest.TestCase):
         self.assertTrue(delete_payload["passed"])
         self.assertEqual(delete_payload["deleted_id"], "iss:cli.lifecycle")
 
-        missing_payload = self._run_error("issue", "get", str(self.repo), "--id", "iss:cli.lifecycle")
-        self.assertIn("Unknown issue id: iss:cli.lifecycle", missing_payload["error"])
+        missing_error = self._run_error("issue", "get", str(self.repo), "--id", "iss:cli.lifecycle")
+        self.assertIn("Unknown issue id: iss:cli.lifecycle", missing_error)
 
     def test_issue_link_and_unlink_cover_all_supported_surfaces(self) -> None:
         self._create_supporting_risk()
@@ -298,7 +307,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "--risk-ids",
             "rsk:cli.generated",
         )
-        self.assertEqual(link_payload["entity"]["id"], "iss:cli.links")
+        self.assertEqual(record(link_payload["entity"])["id"], "iss:cli.links")
         self._assert_issue_fields(
             "iss:cli.links",
             feature_ids=["feat:rfc.9000.connection-migration"],
@@ -326,7 +335,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "--risk-ids",
             "rsk:cli.generated",
         )
-        self.assertEqual(unlink_payload["entity"]["id"], "iss:cli.links")
+        self.assertEqual(record(unlink_payload["entity"])["id"], "iss:cli.links")
         self._assert_issue_fields(
             "iss:cli.links",
             feature_ids=["feat:rfc.9000.connection-migration"],
@@ -348,7 +357,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "--risk-ids",
             "rsk:cli.generated",
         )
-        self.assertEqual(relink_payload["entity"]["risk_ids"], ["rsk:cli.generated"])
+        self.assertEqual(record(relink_payload["entity"])["risk_ids"], ["rsk:cli.generated"])
         self.assertEqual(self._get_risk("rsk:cli.generated")["issue_ids"], ["iss:cli.links"])
 
     def test_issue_rejects_duplicate_empty_and_missing_operations(self) -> None:
@@ -364,7 +373,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "seed issue",
         )
 
-        duplicate_payload = self._run_error(
+        duplicate_error = self._run_error(
             "issue",
             "create",
             str(self.repo),
@@ -373,30 +382,30 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "--title",
             "CLI duplicate issue",
         )
-        self.assertIn("Issue already exists: iss:cli.invalid", duplicate_payload["error"])
+        self.assertIn("Issue already exists: iss:cli.invalid", duplicate_error)
 
-        update_payload = self._run_error("issue", "update", str(self.repo), "--id", "iss:cli.invalid")
-        self.assertIn("At least one update field is required", update_payload["error"])
+        update_error = self._run_error("issue", "update", str(self.repo), "--id", "iss:cli.invalid")
+        self.assertIn("At least one update field is required", update_error)
 
-        link_payload = self._run_error("issue", "link", str(self.repo), "--id", "iss:cli.invalid")
-        self.assertIn("At least one link field is required", link_payload["error"])
+        link_error = self._run_error("issue", "link", str(self.repo), "--id", "iss:cli.invalid")
+        self.assertIn("At least one link field is required", link_error)
 
-        unlink_payload = self._run_error("issue", "unlink", str(self.repo), "--id", "iss:cli.invalid")
-        self.assertIn("At least one link field is required", unlink_payload["error"])
+        unlink_error = self._run_error("issue", "unlink", str(self.repo), "--id", "iss:cli.invalid")
+        self.assertIn("At least one link field is required", unlink_error)
 
-        missing_get_payload = self._run_error("issue", "get", str(self.repo), "--id", "iss:cli.missing")
-        self.assertIn("Unknown issue id: iss:cli.missing", missing_get_payload["error"])
+        missing_get_error = self._run_error("issue", "get", str(self.repo), "--id", "iss:cli.missing")
+        self.assertIn("Unknown issue id: iss:cli.missing", missing_get_error)
 
-        missing_delete_payload = self._run_error("issue", "delete", str(self.repo), "--id", "iss:cli.missing")
-        self.assertIn("Unknown issue id: iss:cli.missing", missing_delete_payload["error"])
+        missing_delete_error = self._run_error("issue", "delete", str(self.repo), "--id", "iss:cli.missing")
+        self.assertIn("Unknown issue id: iss:cli.missing", missing_delete_error)
 
-        missing_close_payload = self._run_error("issue", "close", str(self.repo), "--id", "iss:cli.missing")
-        self.assertIn("Unknown issue id: iss:cli.missing", missing_close_payload["error"])
+        missing_close_error = self._run_error("issue", "close", str(self.repo), "--id", "iss:cli.missing")
+        self.assertIn("Unknown issue id: iss:cli.missing", missing_close_error)
 
-        missing_reopen_payload = self._run_error("issue", "reopen", str(self.repo), "--id", "iss:cli.missing")
-        self.assertIn("Unknown issue id: iss:cli.missing", missing_reopen_payload["error"])
+        missing_reopen_error = self._run_error("issue", "reopen", str(self.repo), "--id", "iss:cli.missing")
+        self.assertIn("Unknown issue id: iss:cli.missing", missing_reopen_error)
 
-        missing_list_payload = self._run_error(
+        missing_list_error = self._run_error(
             "issue",
             "list",
             str(self.repo),
@@ -404,9 +413,9 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "iss:cli.invalid",
             "iss:cli.missing",
         )
-        self.assertIn("Unknown issue ids: iss:cli.missing", missing_list_payload["error"])
+        self.assertIn("Unknown issue ids: iss:cli.missing", missing_list_error)
 
-        missing_plan_payload = self._run_error(
+        missing_plan_error = self._run_error(
             "issue",
             "plan",
             str(self.repo),
@@ -416,7 +425,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "--horizon",
             "current",
         )
-        self.assertIn("Unknown issue ids: iss:cli.missing", missing_plan_payload["error"])
+        self.assertIn("Unknown issue ids: iss:cli.missing", missing_plan_error)
 
     def test_issue_link_rejects_unknown_target_ids(self) -> None:
         self._run_ok(
@@ -431,7 +440,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
             "issue for permissive links",
         )
 
-        link_payload = self._run_error(
+        link_error = self._run_error(
             "issue",
             "link",
             str(self.repo),
@@ -442,7 +451,7 @@ class CliIssueSurfaceTests(unittest.TestCase):
         )
         self.assertIn(
             "issues.iss:cli.permissive.feature_ids references missing feature feat:unknown.target",
-            link_payload["error"],
+            link_error,
         )
         self._assert_issue_fields("iss:cli.permissive", feature_ids=[], claim_ids=[], test_ids=[], evidence_ids=[], risk_ids=[])
 

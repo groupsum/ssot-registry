@@ -67,8 +67,8 @@ def _open_file(path: Path) -> None:
         raise ValueError(f"Cannot open lineage graph artifact because output path is a directory: {target}")
 
     try:
-        if sys.platform.startswith("win"):
-            os.startfile(target)  # type: ignore[attr-defined]
+        if sys.platform == "win32":
+            os.startfile(target)
         elif sys.platform == "darwin":
             subprocess.Popen(["open", str(target)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         else:

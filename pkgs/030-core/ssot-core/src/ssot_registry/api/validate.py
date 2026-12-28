@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from ssot_contracts.generated.python.enums import SCHEMA_VERSION
+from ssot_views.reports.validation_report import ValidationReport
 
 from ssot_registry.model.schema_version import (
     is_known_schema_version,
@@ -38,7 +39,7 @@ def validate_registry_document(
     repo_root: str | Path,
     *,
     staged_catalog: tuple[dict[str, Any], dict[str, bytes]] | None = None,
-) -> dict[str, object]:
+) -> ValidationReport:
     failures: list[str] = []
     warnings: list[str] = []
 
@@ -74,7 +75,7 @@ def validate_registry_document(
     return build_validation_report(registry, Path(registry_path).as_posix(), sorted(set(failures)), sorted(set(warnings)))
 
 
-def validate_registry(path: str | Path) -> dict[str, object]:
+def validate_registry(path: str | Path) -> ValidationReport:
     registry_path, repo_root, registry = load_registry(path)
     schema_version = registry.get("schema_version")
     if schema_version != SCHEMA_VERSION:

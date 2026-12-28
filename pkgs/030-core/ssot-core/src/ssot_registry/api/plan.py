@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import record, records
+from ssot_views.reports.validation_report import ValidationReport
+
 from ssot_registry.util.errors import ValidationError
 
 from .load import load_registry
@@ -9,7 +12,7 @@ from .save import save_registry
 from .validate import validate_registry_document
 
 
-def _validate_candidate(registry: dict[str, object], registry_path: Path, repo_root: Path) -> dict[str, object]:
+def _validate_candidate(registry: dict[str, object], registry_path: Path, repo_root: Path) -> ValidationReport:
     report = validate_registry_document(registry, registry_path, repo_root)
     if not report["passed"]:
         raise ValidationError("Registry validation failed after attempted mutation")
@@ -26,14 +29,14 @@ def plan_features(
     out_of_bounds_disposition: str | None = None,
 ) -> dict[str, object]:
     registry_path, repo_root, registry = load_registry(path)
-    features = {row["id"]: row for row in registry["features"]}
+    features = {row["id"]: row for row in records(registry["features"])}
 
     missing = [feature_id for feature_id in ids if feature_id not in features]
     if missing:
         raise ValueError(f"Unknown feature ids: {', '.join(sorted(missing))}")
 
     for feature_id in ids:
-        plan = features[feature_id]["plan"]
+        plan = record(features[feature_id]["plan"])
         plan["horizon"] = horizon
         plan["slot"] = slot
         if claim_tier is not None:
@@ -60,14 +63,14 @@ def plan_features(
 
 def plan_issues(path: str | Path, ids: list[str], horizon: str, slot: str | None = None) -> dict[str, object]:
     registry_path, repo_root, registry = load_registry(path)
-    issues = {row["id"]: row for row in registry["issues"]}
+    issues = {row["id"]: row for row in records(registry["issues"])}
 
     missing = [issue_id for issue_id in ids if issue_id not in issues]
     if missing:
         raise ValueError(f"Unknown issue ids: {', '.join(sorted(missing))}")
 
     for issue_id in ids:
-        plan = issues[issue_id]["plan"]
+        plan = record(issues[issue_id]["plan"])
         plan["horizon"] = horizon
         plan["slot"] = slot
 

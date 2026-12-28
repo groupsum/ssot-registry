@@ -16,7 +16,7 @@ test-all-supported-pythons:
 
 lint:
 	uv run --locked ruff check tests pkgs
-	uv run --locked ty check tests pkgs
+	uv run --locked ty check --error-on-warning
 
 build-package:
 	uv build --package $(PACKAGE)

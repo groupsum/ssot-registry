@@ -5,6 +5,7 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
+from ssot_contracts.values import record, records, strings
 from ssot_registry.api.profile_eval import evaluate_feature_passing
 from ssot_registry.api.validate import validate_registry_document
 from ssot_registry.util.jsonio import stable_json_dumps
@@ -25,7 +26,7 @@ class FeatureClaimCeilingTests(unittest.TestCase):
         feature["id"] = "feat:claim-ceiling.validation"
         feature["claim_ids"] = ["clm:claim-ceiling.validation.t0"]
         feature["test_ids"] = ["tst:pytest.rfc.9000.connection-migration"]
-        feature["plan"]["target_claim_tier"] = None
+        record(feature["plan"])["target_claim_tier"] = None
         feature["implementation_status"] = "implemented"
         claim["id"] = "clm:claim-ceiling.validation.t0"
         claim["feature_ids"] = [feature["id"]]
@@ -42,17 +43,17 @@ class FeatureClaimCeilingTests(unittest.TestCase):
 
     def _registry_with_tier_ladder_feature(self) -> tuple[Path, dict[str, object], str]:
         repo, registry, feature_id = self._registry_with_t0_implemented_feature()
-        feature = registry["features"][0]
-        t0_claim = registry["claims"][0]
-        t0_test = registry["tests"][0]
-        t0_evidence = registry["evidence"][0]
+        feature = records(registry["features"])[0]
+        t0_claim = records(registry["claims"])[0]
+        t0_test = records(registry["tests"])[0]
+        t0_evidence = records(registry["evidence"])[0]
 
         feature["claim_ids"] = [
             "clm:claim-ceiling.validation.t0",
             "clm:claim-ceiling.validation.t1",
             "clm:claim-ceiling.validation.t2",
         ]
-        feature["plan"]["target_claim_tier"] = "T2"
+        record(feature["plan"])["target_claim_tier"] = "T2"
         feature["test_ids"] = [
             "tst:claim-ceiling.validation.t0",
             "tst:claim-ceiling.validation.t1",
@@ -90,23 +91,23 @@ class FeatureClaimCeilingTests(unittest.TestCase):
             evidence["claim_ids"] = [claim_id]
             evidence["test_ids"] = [test_id]
             evidence["tier"] = tier
-            registry["claims"].append(claim)
-            registry["tests"].append(test)
-            registry["evidence"].append(evidence)
+            records(registry["claims"]).append(claim)
+            records(registry["tests"]).append(test)
+            records(registry["evidence"]).append(evidence)
 
-        for boundary in registry["boundaries"]:
+        for boundary in records(registry["boundaries"]):
             boundary["feature_ids"] = [
                 feature_id if value == "feat:rfc.9000.connection-migration" else value
-                for value in boundary.get("feature_ids", [])
+                for value in strings(boundary.get("feature_ids", []))
             ]
-        for release in registry["releases"]:
+        for release in records(registry["releases"]):
             release["claim_ids"] = [
                 "clm:claim-ceiling.validation.t2" if value == "clm:rfc.9000.connection-migration.t3" else value
-                for value in release.get("claim_ids", [])
+                for value in strings(release.get("claim_ids", []))
             ]
             release["evidence_ids"] = [
                 "evd:claim-ceiling.validation.t2" if value == "evd:t3.rfc.9000.connection-migration.bundle" else value
-                for value in release.get("evidence_ids", [])
+                for value in strings(release.get("evidence_ids", []))
             ]
 
         (repo / ".ssot" / "registry.json").write_text(stable_json_dumps(registry), encoding="utf-8")
@@ -127,17 +128,17 @@ class FeatureClaimCeilingTests(unittest.TestCase):
         _repo, registry, feature_id = self._registry_with_t0_implemented_feature()
         index = build_index(registry, [])
 
-        result = evaluate_feature_passing(index["features"][feature_id], index, registry["guard_policies"])
+        result = evaluate_feature_passing(index["features"][feature_id], index, record(registry["guard_policies"]))
 
         self.assertFalse(result["passed"])
-        self.assertTrue(any("active T0 claim" in failure for failure in result["failures"]), result)
+        self.assertTrue(any("active T0 claim" in failure for failure in strings(result["failures"])), result)
 
     def test_t0_t1_t2_claim_ladder_satisfies_implemented_feature(self) -> None:
         repo, registry, feature_id = self._registry_with_tier_ladder_feature()
 
         report = validate_registry_document(registry, repo / ".ssot" / "registry.json", repo)
         index = build_index(registry, [])
-        result = evaluate_feature_passing(index["features"][feature_id], index, registry["guard_policies"])
+        result = evaluate_feature_passing(index["features"][feature_id], index, record(registry["guard_policies"]))
 
         self.assertTrue(report["passed"], report["failures"])
         self.assertTrue(result["passed"], result)

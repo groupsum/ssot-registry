@@ -42,6 +42,8 @@ def capture_documents(
         key = row["content_sha256"]
         pin = {"document_id": document_id, "digest": key}
         if "catalog_source" in row:
+            if state is None:
+                raise ValidationError("Missing catalog state for managed document")
             pin["source"] = row["catalog_source"]
             pin["catalog_digest"] = state["source_locks"][pin["source"]]
             read_blob(document_store(root, registry), key)
@@ -89,7 +91,7 @@ class HistoricalDocuments:
 
 
 def _legacy_inputs(root: Path, snapshot: dict[str, Any]) -> HistoricalDocuments:
-    key = digest_key(snapshot.get("registry_sha256"))
+    key = digest_key(snapshot.get("registry_sha256", ""))
     archived = _store_path(root, "history", f"{key}.json")
     live = root / ".ssot" / "registry.json"
     for path in (archived, live):

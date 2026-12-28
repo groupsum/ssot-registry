@@ -12,7 +12,12 @@ from textual.screen import Screen
 from textual.widgets import Input, Static
 from textual.worker import Worker, WorkerState
 
-from ssot_tui.actions import ActionDefinition, ActionRegistry
+from ssot_tui.actions import (
+    ActionDefinition,
+    ActionEnabled,
+    ActionHandler,
+    ActionRegistry,
+)
 from ssot_tui.persistence import SessionStore
 from ssot_tui.presentations import (
     SectionPresentationSpec,
@@ -164,8 +169,8 @@ class BrowserScreen(Screen[None]):
         description: str,
         keybinding: str | None,
         scope: str,
-        handler: callable,
-        enabled: callable,
+        handler: ActionHandler,
+        enabled: ActionEnabled,
     ) -> ActionDefinition:
         return ActionDefinition(action_id, label, description, keybinding, scope, handler, enabled)
 
@@ -399,7 +404,7 @@ class BrowserScreen(Screen[None]):
     def _push_status(self, message: str, level: str = "info") -> None:
         self.state_store.push_status(message, level=level)
 
-    def _format_load_error(self, path: str, exc: Exception) -> str:
+    def _format_load_error(self, path: str, exc: BaseException) -> str:
         if isinstance(exc, FileNotFoundError):
             return f"Registry not found for {path}. Point at a repo root, .ssot directory, registry.json file, or nested path inside the repo."
         if isinstance(exc, json.JSONDecodeError):
@@ -484,10 +489,10 @@ class BrowserScreen(Screen[None]):
 
     def action_show_palette(self) -> None:
         actions = self.action_registry.enabled_actions()
-        self.push_screen(CommandPaletteScreen(actions), self._run_palette_action)
+        self.app.push_screen(CommandPaletteScreen(actions), self._run_palette_action)
 
     def action_show_help(self) -> None:
-        self.push_screen(HelpScreen(self.action_registry.enabled_actions()))
+        self.app.push_screen(HelpScreen(self.action_registry.enabled_actions()))
 
     def action_cycle_focus(self) -> None:
         self._cycle_focus(reverse=False)
@@ -584,10 +589,7 @@ class BrowserScreen(Screen[None]):
             self.query_one(EntityDetailPane),
         ]
         current = self.focused
-        try:
-            index = widgets.index(current)
-        except ValueError:
-            index = 0
+        index = next((i for i, widget in enumerate(widgets) if widget is current), 0)
         next_index = (index - 1) % len(widgets) if reverse else (index + 1) % len(widgets)
         widgets[next_index].focus()
 

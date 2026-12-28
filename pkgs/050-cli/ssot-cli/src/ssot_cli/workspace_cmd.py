@@ -4,6 +4,7 @@ import argparse
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import record, string
 from ssot_registry.api.document_catalog import catalog_state, current_catalogs
 from ssot_registry.api.document_proof import verify_frozen_documents
 from ssot_registry.api.validate import validate_registry
@@ -73,7 +74,7 @@ def run_docs(args: argparse.Namespace) -> dict[str, Any]:
         from ssot_registry.api.load import load_registry
 
         _, _, registry = load_registry(workspace.root if args.workspace else Path.cwd())
-        registry_id = registry["repo"]["id"]
+        registry_id = string(record(registry["repo"])["id"])
     if args.docs_command == "sync":
         return sync_documents(workspace.root, registry_id=registry_id, source=args.source, catalog_digest=args.catalog_digest,
                               dry_run=args.dry_run)

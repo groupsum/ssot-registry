@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import record, records, string
+
 from ssot_registry.snapshots.boundary_snapshot import build_boundary_snapshot
 from ssot_registry.util.errors import ValidationError
 from ssot_registry.util.jsonio import load_json, save_json
@@ -30,8 +32,8 @@ def freeze_boundary(path: str | Path, boundary_id: str | None = None) -> dict[st
     if not preflight["passed"]:
         raise ValidationError("Registry validation failed; boundary freeze refused")
 
-    boundary_lookup = {row["id"]: row for row in registry["boundaries"]}
-    selected_boundary_id = boundary_id or registry["program"]["active_boundary_id"]
+    boundary_lookup = {row["id"]: row for row in records(registry["boundaries"])}
+    selected_boundary_id = boundary_id or string(record(registry["program"])["active_boundary_id"])
     boundary = boundary_lookup.get(selected_boundary_id)
     if boundary is None:
         raise ValueError(f"Unknown boundary id: {selected_boundary_id}")
@@ -57,7 +59,7 @@ def freeze_boundary(path: str | Path, boundary_id: str | None = None) -> dict[st
     if not postflight["passed"]:
         raise ValidationError("Registry validation failed after boundary freeze")
 
-    features = {row["id"]: row for row in registry["features"]}
+    features = {row["id"]: row for row in records(registry["features"])}
     from ssot_registry.validators.identity import build_index
 
     index = build_index(registry, [])

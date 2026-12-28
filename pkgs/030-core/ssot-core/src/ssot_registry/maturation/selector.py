@@ -46,7 +46,9 @@ def _as_string_list(value: object) -> list[str]:
 
 
 def _feature_target_tier(feature: dict[str, Any], default: str) -> str:
-    plan = feature.get("plan") if isinstance(feature.get("plan"), dict) else {}
+    plan = feature.get("plan")
+    if not isinstance(plan, dict):
+        plan = {}
     target = plan.get("target_claim_tier") if isinstance(plan, dict) else None
     if isinstance(target, str) and target in CLAIM_TIER_RANK:
         return target
@@ -54,8 +56,12 @@ def _feature_target_tier(feature: dict[str, Any], default: str) -> str:
 
 
 def _is_in_bounds(feature: dict[str, Any]) -> bool:
-    plan = feature.get("plan") if isinstance(feature.get("plan"), dict) else {}
-    lifecycle = feature.get("lifecycle") if isinstance(feature.get("lifecycle"), dict) else {}
+    plan = feature.get("plan")
+    if not isinstance(plan, dict):
+        plan = {}
+    lifecycle = feature.get("lifecycle")
+    if not isinstance(lifecycle, dict):
+        lifecycle = {}
     return plan.get("horizon") != "out_of_bounds" and lifecycle.get("stage", "active") == "active"
 
 
@@ -125,7 +131,9 @@ def derive_path_roots(feature: dict[str, Any]) -> list[str]:
         values = _as_string_list(feature.get(key))
         if values:
             return [ensure_allowed_path(value) for value in values]
-    plan = feature.get("plan") if isinstance(feature.get("plan"), dict) else {}
+    plan = feature.get("plan")
+    if not isinstance(plan, dict):
+        plan = {}
     values = _as_string_list(plan.get("lease_roots") if isinstance(plan, dict) else None)
     if values:
         return [ensure_allowed_path(value) for value in values]

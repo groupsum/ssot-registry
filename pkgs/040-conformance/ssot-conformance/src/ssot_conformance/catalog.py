@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
+from typing import TypedDict
 
 CATALOG_VERSION = "0.2.14"
 
@@ -240,7 +241,7 @@ def _build_execution_row(test_id: str, path: str, kind: str) -> dict[str, object
 
 
 def list_profiles() -> list[dict[str, object]]:
-    profiles = []
+    profiles: list[dict[str, object]] = []
     for profile_name, families in PROFILE_DEFINITIONS.items():
         profiles.append(
             {
@@ -326,9 +327,19 @@ def _evidence_row(values: tuple[str, str, str, list[str], list[str]]) -> dict[st
     }
 
 
-def build_catalog_slice(profiles: list[str] | None = None) -> dict[str, object]:
+class CatalogSlice(TypedDict):
+    catalog_version: str
+    profiles: list[str]
+    families: list[str]
+    features: list[dict[str, object]]
+    claims: list[dict[str, object]]
+    tests: list[dict[str, object]]
+    evidence: list[dict[str, object]]
+
+
+def build_catalog_slice(profiles: list[str] | None = None) -> CatalogSlice:
     families = resolve_selected_families(profiles)
-    payload = {
+    payload: CatalogSlice = {
         "catalog_version": CATALOG_VERSION,
         "profiles": profiles or ["all"],
         "families": families,

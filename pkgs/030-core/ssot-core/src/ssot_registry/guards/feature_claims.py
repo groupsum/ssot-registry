@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ssot_contracts.values import string, strings
+
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
 
 INACTIVE_CLAIM_STATUSES = {"retired"}
@@ -24,7 +26,7 @@ def claim_satisfies_feature_implementation(
 ) -> bool:
     if claim.get("tier") == "T0":
         return False
-    if required_tier is not None and CLAIM_TIER_RANK[claim["tier"]] < CLAIM_TIER_RANK[required_tier]:
+    if required_tier is not None and CLAIM_TIER_RANK[string(claim["tier"])] < CLAIM_TIER_RANK[required_tier]:
         return False
     return CLAIM_STATUS_RANK.get(claim.get("status"), -999) >= CLAIM_STATUS_RANK["evidenced"]
 
@@ -37,7 +39,7 @@ def _dependency_closure_contains(
     seen: set[str] | None = None,
 ) -> bool:
     seen = seen or set()
-    for dependency_id in claim.get("depends_on_claim_ids", []):
+    for dependency_id in strings(claim.get("depends_on_claim_ids", [])):
         if dependency_id == target_claim_id:
             return True
         if dependency_id in seen or dependency_id not in index["claims"]:
@@ -70,7 +72,7 @@ def feature_claim_ceiling_failures(
         claim
         for claim in active_claims
         if claim.get("tier") != "T0"
-        and (required_tier is None or CLAIM_TIER_RANK[claim["tier"]] >= CLAIM_TIER_RANK[required_tier])
+        and (required_tier is None or CLAIM_TIER_RANK[string(claim["tier"])] >= CLAIM_TIER_RANK[required_tier])
         and (
             not require_evidenced_status
             or CLAIM_STATUS_RANK.get(claim.get("status"), -999) >= CLAIM_STATUS_RANK["evidenced"]

@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from ssot_contracts.values import records
 from ssot_pack_contracts import load_pack_manifest
 
 from ssot_registry.util.errors import ValidationError
@@ -126,7 +127,7 @@ def _link(registry: dict, root: Path, package: str, graph: dict, pack_id: str) -
 
 
 @contextmanager
-def compose_pack(package: str, *, pin: str) -> Iterator[Path]:
+def compose_pack(package: str, *, pin: str) -> Generator[Path, None, None]:
     """The caller selects a trusted installed package. Composition never edits the checkout."""
     if not pin or not isinstance(pin, str):
         raise ValidationError("A nonempty distribution pin is required")
@@ -156,7 +157,7 @@ def run_pack(checkout: Path, package: str, *, pin: str) -> dict:
         binding = json.loads(
             (root / ".ssot/pack-binding.json").read_text(encoding="utf-8")
         )
-        by_id = {row["id"]: row for row in registry["tests"]}
+        by_id = {row["id"]: row for row in records(registry["tests"])}
         tests = [by_id[row["id"]] for row in binding["graph"]["tests"]]
         report = run_resolved_test_rows(
             checkout.resolve(strict=True),

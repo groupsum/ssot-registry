@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import records
 from ssot_registry.util.jsonio import stable_json_dumps
 
 from tests.helpers import run_cli, temp_repo_from_fixture
@@ -34,7 +35,7 @@ class CliStatusSyncTests(unittest.TestCase):
             encoding="utf-8",
         )
 
-        registry["features"].append(
+        records(registry["features"]).append(
             {
                 "id": feature_id,
                 "title": "Feature claim ceiling fixture",
@@ -51,7 +52,7 @@ class CliStatusSyncTests(unittest.TestCase):
             }
         )
         for claim_id, tier in zip(claim_ids, claim_tiers, strict=True):
-            registry["claims"].append(
+            records(registry["claims"]).append(
                 {
                     "id": claim_id,
                     "title": "Feature claim ceiling claim",
@@ -66,7 +67,7 @@ class CliStatusSyncTests(unittest.TestCase):
                     "depends_on_claim_ids": [],
                 }
             )
-        registry["tests"].append(
+        records(registry["tests"]).append(
             {
                 "id": test_id,
             "title": "Feature claim ceiling test",
@@ -79,7 +80,7 @@ class CliStatusSyncTests(unittest.TestCase):
                 "evidence_ids": [evidence_id],
             }
         )
-        evidence_row = {
+        evidence_row: dict[str, object] = {
             "id": evidence_id,
             "title": "Feature claim ceiling evidence",
             "origin": "repo-local",
@@ -93,7 +94,7 @@ class CliStatusSyncTests(unittest.TestCase):
         if max(claim_tiers) >= "T2":
             evidence_row["robustness_dimensions"] = ["negative_cases"]
             evidence_row["source_evidence_ids"] = ["evd:source.t1"]
-        registry["evidence"].append(evidence_row)
+        records(registry["evidence"]).append(evidence_row)
 
     def test_registry_sync_statuses_updates_all_automated_entity_sections(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")

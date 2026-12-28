@@ -1,4 +1,4 @@
-﻿from __future__ import annotations
+from __future__ import annotations
 
 import argparse
 
@@ -156,7 +156,7 @@ def run_get(args: argparse.Namespace) -> dict[str, object]:
     return get_entity(args.path, "claims", args.id)
 
 
-def run_list(args: argparse.Namespace) -> dict[str, object]:
+def run_list(args: argparse.Namespace) -> list[dict[str, object]]:
     return list_entities(args.path, "claims", ids=args.ids, origin=args.origin)
 
 
