@@ -5,24 +5,24 @@
 <p align="center"><strong>ssot-core</strong></p>
 <p align="center">Core Python runtime, registry model, validation, and release workflow APIs for SSOT.</p>
 <p align="center">
-<a href="https://pypi.org/project/ssot-core/"><img alt="pypi: ssot-core" src="https://img.shields.io/pypi/v/ssot-core?labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/pyproject.toml"><img alt="Source version: 0.3.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.1&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/pyproject.toml"><img alt="Python: &gt;=3.11,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.11%2C%3C3.16&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/pyproject.toml"><img alt="Layer: 030-core" src="https://img.shields.io/static/v1?label=Layer&amp;message=030-core&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md#lifecycle-and-migration"><img alt="Lifecycle: active" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=active&amp;labelColor=292421&amp;color=24654A"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md#notices"><img alt="Notice: not required" src="https://img.shields.io/static/v1?label=Notice&amp;message=not%20required&amp;labelColor=292421&amp;color=5F584F"></a>
+<a href="https://pypi.org/project/ssot-core/"><img alt="pypi: ssot-core" src="https://img.shields.io/pypi/v/ssot-core?labelColor=292F34&amp;color=008D65"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/pyproject.toml"><img alt="Source version: 0.3.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.1&amp;labelColor=292F34&amp;color=008D65"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/pyproject.toml"><img alt="Python: &gt;=3.11,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.11%2C%3C3.16&amp;labelColor=292F34&amp;color=008D65"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/pyproject.toml"><img alt="Layer: 030-core" src="https://img.shields.io/static/v1?label=Layer&amp;message=030-core&amp;labelColor=292F34&amp;color=008D65"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md#lifecycle-and-migration"><img alt="Lifecycle: active" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=active&amp;labelColor=292F34&amp;color=24654A"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292F34&amp;color=008D65"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md#notices"><img alt="Notice: not required" src="https://img.shields.io/static/v1?label=Notice&amp;message=not%20required&amp;labelColor=292F34&amp;color=5F584F"></a>
 </p>
 <p align="center">
-<a href="https://pypi.org/project/ssot-core/"><img alt="Monthly PyPI downloads: ssot-core" src="https://img.shields.io/pypi/dm/ssot-core?labelColor=292421&amp;color=08704E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md"><img alt="README hits: ssot-core" src="https://hits.sh/github.com/groupsum/ssot-registry/pkgs/030-core/ssot-core/README.md.svg?label=README%20hits&amp;labelColor=292421&amp;color=08704E"></a>
+<a href="https://pypi.org/project/ssot-core/"><img alt="Monthly PyPI downloads: ssot-core" src="https://img.shields.io/pypi/dm/ssot-core?labelColor=292F34&amp;color=08704E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md"><img alt="README hits: ssot-core" src="https://hits.sh/github.com/groupsum/ssot-registry/pkgs/030-core/ssot-core/README.md.svg?label=README%20hits&amp;labelColor=292F34&amp;color=08704E"></a>
 </p>
 <p align="center">
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md"><img alt="README standards: Package guide" src="https://img.shields.io/static/v1?label=README%20standards&amp;message=Package%20guide&amp;labelColor=292421&amp;color=67437E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/tests/test_ssot_core.py"><img alt="Tests: Tests" src="https://img.shields.io/static/v1?label=Tests&amp;message=Tests&amp;labelColor=292421&amp;color=67437E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md"><img alt="Certification: not certified" src="https://img.shields.io/static/v1?label=Certification&amp;message=not%20certified&amp;labelColor=292421&amp;color=805500"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/.github/monorepo.toml"><img alt="Governance: Repository policy" src="https://img.shields.io/static/v1?label=Governance&amp;message=Repository%20policy&amp;labelColor=292421&amp;color=67437E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/.github/workflows/ci.yml"><img alt="Evidence: Verification runs" src="https://img.shields.io/static/v1?label=Evidence&amp;message=Verification%20runs&amp;labelColor=292421&amp;color=67437E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md"><img alt="README standards: Package guide" src="https://img.shields.io/static/v1?label=README%20standards&amp;message=Package%20guide&amp;labelColor=292F34&amp;color=67437E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/tests/test_ssot_core.py"><img alt="Tests: Tests" src="https://img.shields.io/static/v1?label=Tests&amp;message=Tests&amp;labelColor=292F34&amp;color=67437E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md"><img alt="Certification: not certified" src="https://img.shields.io/static/v1?label=Certification&amp;message=not%20certified&amp;labelColor=292F34&amp;color=805500"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/.github/monorepo.toml"><img alt="Governance: Repository policy" src="https://img.shields.io/static/v1?label=Governance&amp;message=Repository%20policy&amp;labelColor=292F34&amp;color=67437E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/.github/workflows/ci.yml"><img alt="Evidence: Verification runs" src="https://img.shields.io/static/v1?label=Evidence&amp;message=Verification%20runs&amp;labelColor=292F34&amp;color=67437E"></a>
 </p>
 <p align="center"><a href="#overview">Overview</a> · <a href="#installation">Installation</a> · <a href="#quick-start">Quick Start</a> · <a href="#usage">Usage</a> · <a href="#public-api-and-import-surfaces">API</a> · <a href="#contributing">Contributing</a> · <a href="#governance">Governance</a> · <a href="#license">License</a></p>
 <!-- readme-standards:end branding -->
