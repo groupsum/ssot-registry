@@ -21,9 +21,9 @@ permissions:
 
 jobs:
   governance:
-    uses: cobycloud/actions/.github/workflows/reusable-monorepo-release.yml@6bd3f9ebcf33d37219059cb7c4d72e73f151ff30
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-release.yml@bed195e02483130db419b81b8c4e68526f3c3525
     with:
-      actions-revision: "6bd3f9ebcf33d37219059cb7c4d72e73f151ff30"
+      actions-revision: "bed195e02483130db419b81b8c4e68526f3c3525"
       release-id: ${{ inputs.release_id }}
       publish-pypi: ${{ inputs.publish_pypi }}
       publisher-environment: ${{ inputs.publisher_environment }}
