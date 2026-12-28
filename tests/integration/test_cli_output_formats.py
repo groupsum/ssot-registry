@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import shutil
 import unittest
-from csv import DictReader
+from csv import DictReader, reader
 from io import StringIO
 from pathlib import Path
 
@@ -26,6 +26,37 @@ class CliOutputFormatsTests(unittest.TestCase):
         rows = list(DictReader(StringIO(csv_result.stdout)))
         self.assertEqual(rows[0]["id"], "feat:rfc.9000.connection-migration")
         self.assertEqual(rows[0]["title"], "RFC 9000 connection migration")
+
+    def test_csv_files_preserve_record_and_field_newlines(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        description = 'first, "quoted"\nsecond'
+        update = run_cli(
+            "feature", "update", str(repo), "--id", "feat:rfc.9000.connection-migration", "--description", description
+        )
+        self.assertEqual(update.returncode, 0, update.stderr)
+
+        features = repo / "features.csv"
+        registry = repo / "registry.csv"
+        for path, args in (
+            (features, ("--output-format", "csv", "--output-file", str(features), "feature", "list", str(repo))),
+            (registry, ("registry", "export", str(repo), "--format", "csv", "--output", str(registry))),
+        ):
+            with self.subTest(path=path.name):
+                result = run_cli(*args)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                raw = path.read_bytes()
+                self.assertNotIn(b"\r\r\n", raw)
+                self.assertEqual(raw.count(b"\r\n"), 2)
+                with path.open(encoding="utf-8", newline="") as stream:
+                    header, row = reader(stream)
+                self.assertEqual(len(header), len(row))
+                if path == features:
+                    self.assertEqual(row[header.index("description")], description)
+                else:
+                    entries = json.loads(row[header.index("features")])
+                    self.assertEqual(entries[0]["description"], description)
 
     def test_list_table_keeps_multiline_description_on_one_row(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
