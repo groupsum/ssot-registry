@@ -8,6 +8,7 @@ from typing import Any
 
 from ssot_registry.util.jcs import dump_jcs_json
 
+from .linked_execution import run_linked
 from .load import load_registry
 from .profile_resolution import resolve_boundary_feature_ids
 
@@ -151,6 +152,60 @@ def _resolve_tests_for_boundary(registry: dict[str, Any], boundary_id: str | Non
     return boundary_id, feature_ids, _resolve_tests_from_ids(registry, resolved_test_ids)
 
 
+def _case(row: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "nodeid": row["id"],
+        "test_id": row["id"],
+        "title": row["title"],
+        "kind": row["kind"],
+        "path": row["path"],
+        **result,
+    }
+
+
+def _execute(
+    root: Path, test_id: str, execution: dict[str, Any], overrides: dict[str, str],
+) -> dict[str, Any]:
+    command = list(execution["argv"])
+    if command[0] == "python":
+        command[0] = sys.executable
+    cwd = _resolve_command_cwd(root, execution["cwd"], test_id=test_id)
+    env = os.environ.copy()
+    env.pop("SSOT_LINKED_WORKERS", None)
+    env.update(overrides)
+    env.update(execution["env"])
+    expected = execution["success"]["expected"]
+    timeout = execution["timeout_seconds"]
+    result: dict[str, Any] = {
+        "runner": "command",
+        "command": command,
+        "cwd": Path(execution["cwd"]).as_posix(),
+        "expected_exit_code": expected,
+        "outcome": "failed",
+        "returncode": None,
+    }
+    try:
+        completed = subprocess.run(
+            command, cwd=str(cwd), env=env, text=True, capture_output=True,
+            timeout=timeout, check=False,
+        )
+        result["returncode"] = completed.returncode
+        if completed.returncode == expected:
+            result["outcome"] = "passed"
+        if completed.stdout:
+            result["stdout"] = completed.stdout
+        if completed.stderr:
+            result["stderr"] = completed.stderr
+    except subprocess.TimeoutExpired as exc:
+        result["stderr"] = f"Command timed out after {timeout} seconds"
+        for key, stream in (("stdout", exc.stdout), ("stderr_detail", exc.stderr)):
+            if stream:
+                result[key] = stream.decode(errors="replace") if isinstance(stream, bytes) else stream
+    except FileNotFoundError as exc:
+        result["stderr"] = str(exc)
+    return result
+
+
 def _run_test_cases(
     *,
     repo_root: Path,
@@ -158,6 +213,7 @@ def _run_test_cases(
     tests: list[dict[str, Any]],
     evidence_output: str | Path | None,
     dry_run: bool,
+    linked_workers: int = 0,
 ) -> dict[str, Any]:
     resolved_tests = [
         {
@@ -177,61 +233,16 @@ def _run_test_cases(
             "resolved_tests": resolved_tests,
         }
 
-    execution_specs = {row["id"]: _validate_execution_contract(row) for row in tests}
-    cases: list[dict[str, Any]] = []
-    for row in tests:
-        test_id = str(row["id"])
-        execution = execution_specs[test_id]
-        command = list(execution["argv"])
-        if command and command[0] == "python":
-            command[0] = sys.executable
-        command_cwd = _resolve_command_cwd(repo_root, str(execution["cwd"]), test_id=test_id)
-        env = os.environ.copy()
-        env.update(execution["env"])
-        expected_exit = int(execution["success"]["expected"])
-        timeout_seconds = int(execution["timeout_seconds"])
+    contracts = [_validate_execution_contract(row) for row in tests]
+    if linked_workers:
+        results = run_linked(repo_root, tests, contracts, linked_workers, _execute)
+    else:
+        results = [
+            _execute(repo_root, row["id"], execution, {})
+            for row, execution in zip(tests, contracts, strict=True)
+        ]
 
-        case = {
-            "nodeid": test_id,
-            "test_id": test_id,
-            "title": row["title"],
-            "kind": row["kind"],
-            "path": row["path"],
-            "runner": "command",
-            "command": command,
-            "cwd": Path(execution["cwd"]).as_posix(),
-            "expected_exit_code": expected_exit,
-        }
-        try:
-            result = subprocess.run(
-                command,
-                cwd=str(command_cwd),
-                env=env,
-                text=True,
-                capture_output=True,
-                timeout=timeout_seconds,
-                check=False,
-            )
-            case["returncode"] = result.returncode
-            case["outcome"] = "passed" if result.returncode == expected_exit else "failed"
-            if result.stdout:
-                case["stdout"] = result.stdout
-            if result.stderr:
-                case["stderr"] = result.stderr
-        except subprocess.TimeoutExpired as exc:
-            case["returncode"] = None
-            case["outcome"] = "failed"
-            case["stderr"] = f"Command timed out after {timeout_seconds} seconds"
-            if exc.stdout:
-                case["stdout"] = exc.stdout
-            if exc.stderr:
-                case["stderr_detail"] = exc.stderr
-        except FileNotFoundError as exc:
-            case["returncode"] = None
-            case["outcome"] = "failed"
-            case["stderr"] = str(exc)
-        cases.append(case)
-
+    cases = [_case(row, result) for row, result in zip(tests, results, strict=True)]
     resolved_test_ids = [row["id"] for row in tests]
     evidence_payload = _build_evidence_payload(
         repo_root=repo_root,
@@ -277,6 +288,7 @@ def run_tests(
     test_ids: list[str],
     evidence_output: str | Path | None = None,
     dry_run: bool = False,
+    linked_workers: int = 0,
 ) -> dict[str, Any]:
     _registry_path, repo_root, registry = load_registry(path)
     tests = _resolve_tests_from_ids(registry, test_ids)
@@ -286,6 +298,7 @@ def run_tests(
         tests=tests,
         evidence_output=evidence_output,
         dry_run=dry_run,
+        linked_workers=linked_workers,
     )
 
 
