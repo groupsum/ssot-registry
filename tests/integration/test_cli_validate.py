@@ -31,6 +31,24 @@ class CliValidateTests(unittest.TestCase):
         self.assertTrue(any("missing claim" in failure for failure in payload["failures"]))
 
 
+    def test_malformed_claim_evidence_returns_json(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        claim = registry["claims"][0]
+        claim["evidence_ids"] = [123]
+        path.write_text(json.dumps(registry), encoding="utf-8")
+        result = run_cli("validate", str(repo))
+        self.assertEqual(result.returncode, 1, result.stderr or result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        report = json.loads(result.stdout)
+        self.assertFalse(report["passed"])
+        field = f"claims.{claim['id']}.evidence_ids"
+        self.assertIn(f"{field} must be a list of strings", report["failures"])
+        self.assertIn(f"{field} contains a non-normalized id 123", report["failures"])
+
     def test_malformed_issue_risk_link_report(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)

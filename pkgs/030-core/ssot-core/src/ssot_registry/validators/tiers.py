@@ -22,7 +22,14 @@ def validate_tiers(index: dict[str, dict[str, dict[str, object]]], failures: lis
             )
 
     for claim_id, claim in index["claims"].items():
-        linked_evidence = [index["evidence"][evidence_id] for evidence_id in strings(claim.get("evidence_ids", [])) if evidence_id in index["evidence"]]
+        # Structure and reference validation already report malformed links.
+        # Only existing string IDs can satisfy the evidence tier requirement.
+        evidence_ids = claim.get("evidence_ids", [])
+        linked_evidence = [
+            index["evidence"][evidence_id]
+            for evidence_id in (evidence_ids if isinstance(evidence_ids, list) else [])
+            if isinstance(evidence_id, str) and evidence_id in index["evidence"]
+        ]
         if CLAIM_STATUS_RANK.get(claim.get("status"), -999) >= CLAIM_STATUS_RANK["evidenced"]:
             if not linked_evidence:
                 failures.append(f"claims.{claim_id} is evidenced or higher but has no linked evidence")
