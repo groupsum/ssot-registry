@@ -1,0 +1,28 @@
+name: Feature request
+description: Describe a problem and the improvement you need.
+body:
+- type: markdown
+  attributes:
+    value: Remove secrets and personal data. Report suspected vulnerabilities privately through the project's security
+      process.
+- type: textarea
+  id: problem
+  attributes:
+    label: Use case
+    description: Who is affected and what are they trying to do?
+  validations:
+    required: true
+- type: textarea
+  id: outcome
+  attributes:
+    label: Desired outcome
+    description: Give an example of success or a way to verify the change.
+  validations:
+    required: true
+- type: textarea
+  id: alternatives
+  attributes:
+    label: Alternatives
+    description: Describe any workarounds or trade-offs you considered.
+  validations:
+    required: false
