@@ -334,7 +334,7 @@ export const mockCoreRegistry: LineagePayload = {
     validationStatus: "valid",
   },
   package: {
-    id: "pkgs/010-views/ssot-lineage-graph",
+    id: "pkgs/035-views/ssot-lineage-graph",
     name: "@ssot-registry/lineage-graph",
     version: "2.4.0",
     kind: "React Widget Library",
@@ -558,7 +558,7 @@ export const mockDriftRegistry: LineagePayload = {
     validationStatus: "invalid",
   },
   package: {
-    id: "pkgs/010-views/ssot-lineage-graph",
+    id: "pkgs/035-views/ssot-lineage-graph",
     name: "@ssot-registry/lineage-graph",
     version: "2.4.1-beta",
     kind: "React Widget Library",

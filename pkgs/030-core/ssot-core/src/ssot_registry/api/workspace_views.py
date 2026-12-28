@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 from ssot_contracts.values import record
-from ssot_views.graph.workspace import build_workspace_graph, render_workspace_dot
 
+from ssot_registry.graph.workspace import build_workspace_graph, render_workspace_dot
 from ssot_registry.util.errors import RegistryError, ValidationError
 from ssot_registry.util.jsonio import save_json
 

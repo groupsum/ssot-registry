@@ -17,7 +17,7 @@
 
 `ssot-views` provides reusable derived projections for SSOT registries.
 
-These outputs are non-canonical views built from registry data. The registry JSON remains the source of truth; this package focuses on reports and graph exports derived from that source.
+The registry JSON is the source of truth. The public `ssot_views` modules expose the same builders that `ssot-core` uses for validation, certification and graph exports. Installing `ssot-views` installs the matching core version.
 
 ## What this package owns
 
@@ -50,7 +50,7 @@ python -m pip install ssot-views
 For local development from this repository:
 
 ```bash
-python -m pip install -e pkgs/010-views/ssot-views
+python -m pip install -e pkgs/035-views/ssot-views
 ```
 
 ## Public API

@@ -34,7 +34,7 @@ def bootstrap_paths() -> None:
     candidate_paths = [
         PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
         PROJECT_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
-        PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+        PROJECT_ROOT / "pkgs" / "035-views" / "ssot-views" / "src",
         PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
         PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src",
         PROJECT_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",

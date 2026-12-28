@@ -8,8 +8,7 @@ from importlib.resources import files
 from pathlib import Path
 from typing import Any
 
-from ssot_views.graph import build_graph_dot, build_graph_json
-
+from ssot_registry.graph import build_graph_dot, build_graph_json
 from ssot_registry.util.jsonio import save_json
 
 from .load import load_registry

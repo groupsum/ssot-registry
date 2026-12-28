@@ -20,6 +20,24 @@ class WorkspacePackageDagTests(unittest.TestCase):
     def test_index_owns_every_native_member_and_dependency_direction(self) -> None:
         verify_index()
 
+    def test_core_builders_work_without_the_views_distribution(self) -> None:
+        # Exercise imports and lazy report builders in a fresh interpreter.
+        subprocess.run(
+            [
+                sys.executable, "-c",
+                """import sys
+sys.modules["ssot_views"] = None
+from ssot_registry.api import graph, plan, save, validate, workspace_views
+from ssot_registry.graph import build_graph_json
+from ssot_registry.reports import build_summary, build_validation_report
+assert build_graph_json({}) == {"nodes": [], "edges": []}
+assert build_validation_report({}, "registry.json", [], [])["summary"] == build_summary({})
+""",
+            ],
+            cwd=REPO_ROOT,
+            check=True,
+        )
+
     def test_core_and_workspace_lock_do_not_require_orjson(self) -> None:
         dependencies = _load_toml("pkgs/030-core/ssot-core/pyproject.toml")["project"]["dependencies"]
         self.assertFalse(any(dep.lower().startswith("orjson") for dep in dependencies))
@@ -32,9 +50,9 @@ class WorkspacePackageDagTests(unittest.TestCase):
             [
                 "pkgs/000-contracts/ssot-contracts",
                 "pkgs/000-contracts/ssot-pack-contracts",
-                "pkgs/010-views/ssot-views",
                 "pkgs/020-codegen/ssot-codegen",
                 "pkgs/030-core/ssot-core",
+                "pkgs/035-views/ssot-views",
                 "pkgs/040-conformance/ssot-conformance",
                 "pkgs/070-facade/ssot-registry",
                 "pkgs/060-integrations/ssot-mcp",
@@ -47,7 +65,7 @@ class WorkspacePackageDagTests(unittest.TestCase):
         packages = {
             "ssot-contracts": "pkgs/000-contracts/ssot-contracts/pyproject.toml",
             "ssot-pack-contracts": "pkgs/000-contracts/ssot-pack-contracts/pyproject.toml",
-            "ssot-views": "pkgs/010-views/ssot-views/pyproject.toml",
+            "ssot-views": "pkgs/035-views/ssot-views/pyproject.toml",
             "ssot-codegen": "pkgs/020-codegen/ssot-codegen/pyproject.toml",
             "ssot-core": "pkgs/030-core/ssot-core/pyproject.toml",
             "ssot-conformance": "pkgs/040-conformance/ssot-conformance/pyproject.toml",
@@ -67,12 +85,11 @@ class WorkspacePackageDagTests(unittest.TestCase):
         self.assertEqual(
             edges,
             {
-                ("ssot-views", "ssot-contracts"),
+                ("ssot-views", "ssot-core"),
                 ("ssot-codegen", "ssot-contracts"),
-                ("ssot-codegen", "ssot-views"),
                 ("ssot-core", "ssot-contracts"),
                 ("ssot-core", "ssot-pack-contracts"),
-                ("ssot-core", "ssot-views"),
+                ("ssot-registry", "ssot-views"),
                 ("ssot-conformance", "ssot-contracts"),
                 ("ssot-conformance", "ssot-core"),
                 ("ssot-cli", "ssot-contracts"),
@@ -102,9 +119,9 @@ class WorkspacePackageDagTests(unittest.TestCase):
             [
                 "ssot-contracts",
                 "ssot-pack-contracts",
-                "ssot-views",
                 "ssot-codegen",
                 "ssot-core",
+                "ssot-views",
                 "ssot-conformance",
                 "ssot-cli",
                 "ssot-mcp",

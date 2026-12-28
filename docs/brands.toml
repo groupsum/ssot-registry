@@ -1,5 +1,5 @@
 [brands.project]
-name = "ssot-registry"
+name = "SSOT Registry"
 homepage = "https://github.com/groupsum/ssot-registry"
-logo_url = "https://github.com/groupsum/ssot-registry/blob/master/docs/assets/project-logo.svg?raw=true"
-logo_alt = "ssot-registry logo"
+logo_url = "https://raw.githubusercontent.com/groupsum/ssot-registry/master/docs/assets/project-logo.svg"
+logo_alt = "SSOT Registry — linked requirements, tests and evidence"

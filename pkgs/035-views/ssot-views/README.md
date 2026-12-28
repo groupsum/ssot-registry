@@ -1,26 +1,26 @@
 # ssot-views
 
 <!-- readme-standards:begin branding -->
-<p align="center"><a href="https://github.com/groupsum/ssot-registry"><img src="https://github.com/groupsum/ssot-registry/blob/master/docs/assets/project-logo.svg?raw=true" alt="ssot-registry logo" width="300"></a></p>
+<p align="center"><a href="https://github.com/groupsum/ssot-registry"><img src="https://raw.githubusercontent.com/groupsum/ssot-registry/master/docs/assets/project-logo.svg" alt="SSOT Registry — linked requirements, tests and evidence" width="300"></a></p>
 <p align="center"><strong>ssot-views</strong></p>
 <p align="center">Derived projections, reports, and graph exports for SSOT.</p>
 <p align="center">
 <a href="https://pypi.org/project/ssot-views/"><img alt="pypi: ssot-views" src="https://img.shields.io/pypi/v/ssot-views?labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/pyproject.toml"><img alt="Source version: 0.3.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.1&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/pyproject.toml"><img alt="Python: &gt;=3.11,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.11%2C%3C3.16&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/pyproject.toml"><img alt="Layer: 010-views" src="https://img.shields.io/static/v1?label=Layer&amp;message=010-views&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md#lifecycle-and-migration"><img alt="Lifecycle: active" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=active&amp;labelColor=292421&amp;color=24654A"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md#notices"><img alt="Notice: not required" src="https://img.shields.io/static/v1?label=Notice&amp;message=not%20required&amp;labelColor=292421&amp;color=5F584F"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/pyproject.toml"><img alt="Source version: 0.3.1" src="https://img.shields.io/static/v1?label=Source%20version&amp;message=0.3.1&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/pyproject.toml"><img alt="Python: &gt;=3.11,&lt;3.16" src="https://img.shields.io/static/v1?label=Python&amp;message=%3E%3D3.11%2C%3C3.16&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/pyproject.toml"><img alt="Layer: 035-views" src="https://img.shields.io/static/v1?label=Layer&amp;message=035-views&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md#lifecycle-and-migration"><img alt="Lifecycle: active" src="https://img.shields.io/static/v1?label=Lifecycle&amp;message=active&amp;labelColor=292421&amp;color=24654A"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md#notices"><img alt="Notice: not required" src="https://img.shields.io/static/v1?label=Notice&amp;message=not%20required&amp;labelColor=292421&amp;color=5F584F"></a>
 </p>
 <p align="center">
 <a href="https://pypi.org/project/ssot-views/"><img alt="Monthly PyPI downloads: ssot-views" src="https://img.shields.io/pypi/dm/ssot-views?labelColor=292421&amp;color=08704E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md"><img alt="README hits: ssot-views" src="https://hits.sh/github.com/groupsum/ssot-registry/pkgs/010-views/ssot-views/README.md.svg?label=README%20hits&amp;labelColor=292421&amp;color=08704E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md"><img alt="README hits: ssot-views" src="https://hits.sh/github.com/groupsum/ssot-registry/pkgs/035-views/ssot-views/README.md.svg?label=README%20hits&amp;labelColor=292421&amp;color=08704E"></a>
 </p>
 <p align="center">
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md"><img alt="README standards: Package guide" src="https://img.shields.io/static/v1?label=README%20standards&amp;message=Package%20guide&amp;labelColor=292421&amp;color=67437E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/tests/test_ssot_views.py"><img alt="Tests: Tests" src="https://img.shields.io/static/v1?label=Tests&amp;message=Tests&amp;labelColor=292421&amp;color=67437E"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md"><img alt="Certification: not certified" src="https://img.shields.io/static/v1?label=Certification&amp;message=not%20certified&amp;labelColor=292421&amp;color=805500"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md"><img alt="README standards: Package guide" src="https://img.shields.io/static/v1?label=README%20standards&amp;message=Package%20guide&amp;labelColor=292421&amp;color=67437E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/tests/test_ssot_views.py"><img alt="Tests: Tests" src="https://img.shields.io/static/v1?label=Tests&amp;message=Tests&amp;labelColor=292421&amp;color=67437E"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md"><img alt="Certification: not certified" src="https://img.shields.io/static/v1?label=Certification&amp;message=not%20certified&amp;labelColor=292421&amp;color=805500"></a>
 <a href="https://github.com/groupsum/ssot-registry/blob/master/.github/monorepo.toml"><img alt="Governance: Repository policy" src="https://img.shields.io/static/v1?label=Governance&amp;message=Repository%20policy&amp;labelColor=292421&amp;color=67437E"></a>
 <a href="https://github.com/groupsum/ssot-registry/blob/master/.github/workflows/ci.yml"><img alt="Evidence: Verification runs" src="https://img.shields.io/static/v1?label=Evidence&amp;message=Verification%20runs&amp;labelColor=292421&amp;color=67437E"></a>
 </p>
@@ -41,7 +41,7 @@ The separate distribution lets consumers install this package independently.
 
 ### When to Use
 
-See the [detailed ssot-views guide](https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/GUIDE.md) for examples and supported operations.
+See the [detailed ssot-views guide](https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/GUIDE.md) for examples and supported operations.
 
 ### Features
 
@@ -90,7 +90,7 @@ poetry add ssot-views
 #### Example
 
 <!-- readme-standards:begin example.quick-start -->
-Source: [examples/quick_start.py](https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/examples/quick_start.py).
+Source: [examples/quick_start.py](https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/examples/quick_start.py).
 
 ```python
 import ssot_views
@@ -110,7 +110,7 @@ The interpreter prints `ssot_views`.
 ### Common Workflows
 
 <!-- readme-standards:begin example.usage -->
-Source: [examples/usage.py](https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/examples/usage.py).
+Source: [examples/usage.py](https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/examples/usage.py).
 
 ```python
 from importlib.metadata import version
@@ -229,9 +229,9 @@ See the [workspace index](../../../index.toml) for other package members.
 
 <!-- readme-standards:begin project-links -->
 - [Discord](https://discord.gg/mAjzxwSwRp)
-- [Homepage](https://github.com/groupsum/ssot-registry/tree/master/pkgs/010-views/ssot-views)
+- [Homepage](https://github.com/groupsum/ssot-registry/tree/master/pkgs/035-views/ssot-views)
 - [Issues](https://github.com/groupsum/ssot-registry/issues)
-- [Repository](https://github.com/groupsum/ssot-registry/tree/master/pkgs/010-views/ssot-views)
+- [Repository](https://github.com/groupsum/ssot-registry/tree/master/pkgs/035-views/ssot-views)
 - [pypi: ssot-views](https://pypi.org/project/ssot-views/)
 <!-- readme-standards:end project-links -->
 
@@ -274,7 +274,7 @@ Record public interface changes and migration instructions here as the package e
 ### License
 
 <!-- readme-standards:begin license -->
-Licensed under `Apache-2.0`. See [LICENSE](https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/LICENSE).
+Licensed under `Apache-2.0`. See [LICENSE](https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/LICENSE).
 <!-- readme-standards:end license -->
 
 ### Notices

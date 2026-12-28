@@ -8,7 +8,7 @@ from urllib.parse import quote
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CORE_SRC_ROOT = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src"
 CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src"
-VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "src"
+VIEWS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "035-views" / "ssot-views" / "src"
 PACK_CONTRACTS_SRC_ROOT = PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src"
 
 for source_root in (CORE_SRC_ROOT, CONTRACTS_SRC_ROOT, VIEWS_SRC_ROOT, PACK_CONTRACTS_SRC_ROOT):
@@ -107,7 +107,7 @@ def main() -> int:
         (PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "README.md", False),
         (PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "README.md", False),
         (PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "README.md", False),
-        (PROJECT_ROOT / "pkgs" / "010-views" / "ssot-views" / "README.md", False),
+        (PROJECT_ROOT / "pkgs" / "035-views" / "ssot-views" / "README.md", False),
         (PROJECT_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "README.md", False),
         (PROJECT_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "README.md", False),
         (PROJECT_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "README.md", False),

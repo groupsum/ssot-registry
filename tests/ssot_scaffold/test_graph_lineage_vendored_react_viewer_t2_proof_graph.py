@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def test_vendored_react_viewer_ci_checks_asset_freshness_and_wheel_contents() -> None:
     scripts = json.loads((ROOT / "package.json").read_text())["scripts"]
     assert "verify:lineage-graph-vendor" in scripts["test"]
-    viewer = ROOT / "pkgs/010-views/ssot-lineage-graph"
+    viewer = ROOT / "pkgs/035-views/ssot-lineage-graph"
     verify = json.loads((viewer / "package.json").read_text())["scripts"]["verify:vendor"]
     command, path = verify.split(" -- ")
     assert "git diff --exit-code" in command

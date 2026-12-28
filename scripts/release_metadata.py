@@ -14,7 +14,7 @@ from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
-CORE_PACKAGES = ("ssot-contracts", "ssot-views", "ssot-codegen", "ssot-core")
+CORE_PACKAGES = ("ssot-contracts", "ssot-codegen", "ssot-core", "ssot-views")
 LOCKSTEP_PACKAGES = (*CORE_PACKAGES, "ssot-registry")
 _INDEX = tomllib.loads((PROJECT_ROOT / "index.toml").read_text(encoding="utf-8"))
 _LAYERS = {row["id"]: row["order"] for row in _INDEX["layers"]}
@@ -123,21 +123,20 @@ def expected_dependency_specs(
     compatible_tui_range = f">={tui_version},<{_next_minor_upper_bound(tui_version)}"
     return {
         "ssot-pack-contracts": {},
-        "ssot-views": {"ssot-contracts": f"ssot-contracts=={core_version}"},
         "ssot-codegen": {
             "ssot-contracts": f"ssot-contracts=={core_version}",
-            "ssot-views": f"ssot-views=={core_version}",
         },
         "ssot-core": {
             "ssot-contracts": f"ssot-contracts=={core_version}",
             "ssot-pack-contracts": f"ssot-pack-contracts{compatible_pack_contracts_range}",
-            "ssot-views": f"ssot-views=={core_version}",
         },
         "ssot-conformance": {
             "ssot-contracts": f"ssot-contracts=={core_version}",
             "ssot-core": f"ssot-core=={core_version}",
         },
+        "ssot-views": {"ssot-core": f"ssot-core=={core_version}"},
         "ssot-registry": {
+            "ssot-views": f"ssot-views=={core_version}",
             "ssot-contracts": f"ssot-contracts=={core_version}",
             "ssot-pack-contracts": f"ssot-pack-contracts{compatible_pack_contracts_range}",
             "ssot-core": f"ssot-core=={core_version}",

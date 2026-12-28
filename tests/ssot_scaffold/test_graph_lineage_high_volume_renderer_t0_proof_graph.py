@@ -4,9 +4,9 @@ ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_high_volume_renderer_declares_force_cutoff_and_ribbon_controls() -> None:
-    app = (ROOT / "pkgs/010-views/ssot-lineage-graph/src/workspace/components/LineageGraphApp.tsx").read_text(encoding="utf-8")
-    sidebar = (ROOT / "pkgs/010-views/ssot-lineage-graph/src/workspace/components/LeftSidebar.tsx").read_text(encoding="utf-8")
-    canvas_root = ROOT / "pkgs/010-views/ssot-lineage-graph/src/workspace/components/LineageGraphCanvas"
+    app = (ROOT / "pkgs/035-views/ssot-lineage-graph/src/workspace/components/LineageGraphApp.tsx").read_text(encoding="utf-8")
+    sidebar = (ROOT / "pkgs/035-views/ssot-lineage-graph/src/workspace/components/LeftSidebar.tsx").read_text(encoding="utf-8")
+    canvas_root = ROOT / "pkgs/035-views/ssot-lineage-graph/src/workspace/components/LineageGraphCanvas"
     canvas = "\n".join(path.read_text(encoding="utf-8") for path in sorted(canvas_root.glob("*.tsx")))
 
     assert "const [nodeLimit, setNodeLimit] = useState<number>(300)" in app

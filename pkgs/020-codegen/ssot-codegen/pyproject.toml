@@ -12,7 +12,6 @@ license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
   "ssot-contracts==0.3.1",
-  "ssot-views==0.3.1",
 ]
 keywords = ["ssot", "codegen", "generators", "contracts", "metadata", "automation", "registry"]
 classifiers = [

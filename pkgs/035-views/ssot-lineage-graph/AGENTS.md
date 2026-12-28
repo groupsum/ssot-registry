@@ -1,6 +1,6 @@
 # SSOT Lineage Graph Agent Context
 
-This file adds package-local context for Codex work in `pkgs/010-views/ssot-lineage-graph`.
+This file adds package-local context for Codex work in `pkgs/035-views/ssot-lineage-graph`.
 It is additive guidance for the reusable React lineage viewer and should not replace
 repo-wide instructions, SSOT registry rules, or explicit user requests.
 

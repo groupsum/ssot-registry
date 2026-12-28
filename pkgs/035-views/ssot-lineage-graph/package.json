@@ -7,7 +7,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/groupsum/ssot-registry",
-    "directory": "pkgs/010-views/ssot-lineage-graph"
+    "directory": "pkgs/035-views/ssot-lineage-graph"
   },
   "type": "module",
   "main": "./dist/lineage-graph.cjs",

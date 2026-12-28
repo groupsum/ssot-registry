@@ -177,7 +177,7 @@ class BridgeActionProvider:
                 repo_root / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
                 repo_root / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src",
                 repo_root / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
-                repo_root / "pkgs" / "010-views" / "ssot-views" / "src",
+                repo_root / "pkgs" / "035-views" / "ssot-views" / "src",
             ]
             env["PYTHONPATH"] = os.pathsep.join([str(path) for path in src_paths] + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
         return subprocess.run(bridge_command.command, cwd=cwd, env=env, capture_output=True, text=True, check=False)

@@ -26,7 +26,7 @@ class ReleaseMetadataTests(unittest.TestCase):
         payload = json.loads(_run_release_metadata("show").stdout)
         core_versions = [
             payload["packages"][name]["version"]
-            for name in ("ssot-contracts", "ssot-views", "ssot-codegen", "ssot-core", "ssot-registry")
+            for name in ("ssot-contracts", "ssot-codegen", "ssot-core", "ssot-views", "ssot-registry")
         ]
         self.assertEqual(len(set(core_versions)), 1)
 
@@ -37,7 +37,7 @@ class ReleaseMetadataTests(unittest.TestCase):
 
     def test_validate_core_train_enforces_lockstep_group(self) -> None:
         payload = json.loads(_run_release_metadata("validate-train", "--train", "core").stdout)
-        self.assertEqual(payload["targets"], ["ssot-contracts", "ssot-views", "ssot-codegen", "ssot-core"])
+        self.assertEqual(payload["targets"], ["ssot-contracts", "ssot-codegen", "ssot-core", "ssot-views"])
         show_payload = json.loads(_run_release_metadata("show").stdout)
         self.assertEqual(payload["core_version"], show_payload["packages"]["ssot-contracts"]["version"])
 
@@ -52,9 +52,9 @@ class ReleaseMetadataTests(unittest.TestCase):
             [
                 "ssot-contracts",
                 "ssot-pack-contracts",
-                "ssot-views",
                 "ssot-codegen",
                 "ssot-core",
+                "ssot-views",
                 "ssot-conformance",
                 "ssot-cli",
                 "ssot-mcp",
@@ -70,9 +70,9 @@ class ReleaseMetadataTests(unittest.TestCase):
             [
                 "ssot-contracts",
                 "ssot-pack-contracts",
-                "ssot-views",
                 "ssot-codegen",
                 "ssot-core",
+                "ssot-views",
                 "ssot-conformance",
                 "ssot-cli",
                 "ssot-mcp",
@@ -91,9 +91,9 @@ class ReleaseMetadataTests(unittest.TestCase):
         for package_name in (
             "ssot-contracts",
             "ssot-pack-contracts",
-            "ssot-views",
             "ssot-codegen",
             "ssot-core",
+            "ssot-views",
             "ssot-conformance",
             "ssot-registry",
             "ssot-cli",
