@@ -2,9 +2,9 @@
 
 Audience: product, design, frontend engineering, Python/CLI engineering, technical writing, DevRel, copywriting.
 
-Primary implementation area: `packages/ssot-lineage-graph`
+Primary implementation area: `pkgs/010-views/ssot-lineage-graph`
 
-Primary data source: `pkgs/ssot-core/src/ssot_registry/api/graph.py::_lineage_payload()`
+Primary data source: `pkgs/030-core/ssot-core/src/ssot_registry/api/graph.py::_lineage_payload()`
 
 Primary user-facing surfaces:
 
@@ -31,7 +31,7 @@ The component must not become a marketing infographic. It is an operational grap
 
 ## Current Repo-Grounded Baseline
 
-The current React package is `@ssot-registry/lineage-graph` in `packages/ssot-lineage-graph`.
+The current React package is `@ssot-registry/lineage-graph` in `pkgs/010-views/ssot-lineage-graph`.
 
 Current public API:
 
@@ -66,7 +66,7 @@ Current packaging constraints:
 
 - The React package owns rendering, interaction, layout controls, and standalone app behavior.
 - `_lineage_payload()` in `ssot-core` is the canonical payload producer.
-- Built assets are vendored into `pkgs/ssot-core/src/ssot_registry/assets/lineage_graph`.
+- Built assets are vendored into `pkgs/030-core/ssot-core/src/ssot_registry/assets/lineage_graph`.
 - PyPI users must be able to generate and open lineage HTML without Node, npm, a CDN, or network access.
 
 ## Product Goal

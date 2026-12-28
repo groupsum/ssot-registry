@@ -1,6 +1,10 @@
 from __future__ import annotations
 
-from tests.ssot_scaffold._ssot_mcp_cli_parity import build_surface_and_server, temp_repo_path, tool_for_path
+from tests.ssot_scaffold._ssot_mcp_cli_parity import (
+    build_surface_and_server,
+    temp_repo_path,
+    tool_for_path,
+)
 
 
 def test_ssot_mcp_cli_global_flag_parity() -> None:

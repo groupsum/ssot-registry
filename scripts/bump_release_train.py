@@ -13,10 +13,21 @@ except ModuleNotFoundError:  # pragma: no cover
     except ModuleNotFoundError:  # pragma: no cover
         from pip._vendor.packaging.version import Version
 
-from bump_pyproject_version import bump_version, read_project_version, write_project_version
-from release_metadata import CORE_PACKAGES, NPM_PACKAGE_INFOS, PACKAGE_INFOS, expected_dependency_specs, resolve_npm_targets, resolve_targets
-
 import tomllib
+
+from bump_pyproject_version import (
+    bump_version,
+    read_project_version,
+    write_project_version,
+)
+from release_metadata import (
+    CORE_PACKAGES,
+    NPM_PACKAGE_INFOS,
+    PACKAGE_INFOS,
+    expected_dependency_specs,
+    resolve_npm_targets,
+    resolve_targets,
+)
 
 
 def _read_project_dependencies(pyproject_path: Path) -> dict[str, str]:
@@ -28,7 +39,7 @@ def _read_project_dependencies(pyproject_path: Path) -> dict[str, str]:
         dependencies.extend(values)
     for dependency in dependencies:
         for package_name in PACKAGE_INFOS:
-            if dependency.startswith(f"{package_name}==") or dependency.startswith(f"{package_name}>="):
+            if dependency.startswith((f"{package_name}==", f"{package_name}>=")):
                 result[package_name] = dependency
     return result
 
@@ -80,25 +91,8 @@ def _write_npm_version(package_json_path: Path, current_version: str, new_versio
     return True
 
 
-def _write_npm_lock_version(package_lock_path: Path, new_version: str) -> bool:
-    if not package_lock_path.exists():
-        return False
-    payload = json.loads(package_lock_path.read_text(encoding="utf-8"))
-    changed = False
-    if payload.get("version") != new_version:
-        payload["version"] = new_version
-        changed = True
-    root_package = payload.get("packages", {}).get("")
-    if isinstance(root_package, dict) and root_package.get("version") != new_version:
-        root_package["version"] = new_version
-        changed = True
-    if changed:
-        package_lock_path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
-    return changed
-
-
 def _write_lineage_graph_manifest_version(new_version: str) -> Path | None:
-    manifest_path = Path("pkgs/ssot-core/src/ssot_registry/assets/lineage_graph/manifest.json")
+    manifest_path = Path("pkgs/030-core/ssot-core/src/ssot_registry/assets/lineage_graph/manifest.json")
     if not manifest_path.exists():
         return None
     payload = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -110,11 +104,7 @@ def _write_lineage_graph_manifest_version(new_version: str) -> Path | None:
 
 
 def _sync_npm_release_files(package_name: str, new_version: str) -> list[Path]:
-    package_path = Path(NPM_PACKAGE_INFOS[package_name].project_path)
     updated_files: list[Path] = []
-    package_lock = package_path / "package-lock.json"
-    if _write_npm_lock_version(package_lock, new_version):
-        updated_files.append(package_lock)
     if package_name == "ssot-lineage-graph":
         manifest_path = _write_lineage_graph_manifest_version(new_version)
         if manifest_path is not None:

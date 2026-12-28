@@ -1,0 +1,18 @@
+name: ssot-governance
+
+on:
+  workflow_dispatch:
+    inputs:
+      boundary_id:
+        description: Optional SSOT boundary to freeze in a review patch
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  governance:
+    uses: cobycloud/actions/.github/workflows/reusable-ssot-governance.yml@07f9ddca69efaca64deec1be2fda6a8387324f90
+    with:
+      actions-revision: "07f9ddca69efaca64deec1be2fda6a8387324f90"
+      boundary-id: ${{ inputs.boundary_id }}

@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from ssot_registry.api import evaluate_claims, verify_evidence_rows
+
 from tests.helpers import temp_repo_from_fixture
 
 

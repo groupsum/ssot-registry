@@ -1,23 +1,27 @@
 from __future__ import annotations
 
 import base64
-from copy import deepcopy
 import json
-from pathlib import Path
 import shutil
 import subprocess
 import sys
+from copy import deepcopy
+from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
-
 from ssot_registry.api import document_catalog as catalog
 from ssot_registry.api import workspace_sync
 from ssot_registry.api.document_proof import verify_frozen_documents
 from ssot_registry.util.document_io import dump_document_text, load_document_text
 from ssot_registry.util.jsonio import load_json, save_json, stable_json_dumps
+
 from tests.helpers import FIXTURES_ROOT, run_cli, workspace_tempdir
-from tests.integration.test_extension_pack_registry_lifecycle_cli_flags import _run_cli_with_package, _write_pack
+from tests.integration.test_extension_pack_registry_lifecycle_cli_flags import (
+    _run_cli_with_package,
+    _write_pack,
+)
 
 
 def _cli(root: Path, *args: str, status: int = 0) -> dict:
@@ -39,7 +43,7 @@ def _child(root: Path, name: str, *, local: bool = False) -> Path:
     return Path(result["registry_path"])
 
 
-def _revision(root: Path, text: str):
+def _revision(root: Path, text: str) -> tuple[dict[str, Any], dict[str, bytes]]:
     original = catalog.current_catalogs(root)["builtin"]
     manifest = deepcopy(catalog.read_catalog(root, original, "builtin"))
     blobs = catalog.catalog_blobs(root, manifest)
@@ -138,7 +142,7 @@ def test_interrupted_bulk_sync_resumes_original_revision_and_preserves_frozen_pr
             assert preview["catalog_digest"] == f"sha256:{digest_b}"
             assert catalog.current_catalogs(root)["builtin"] == original
 
-            def fail_child(workspace, member, *args):
+            def fail_child(workspace: Any, member: str, *args: Any) -> None:  # noqa: ANN401 - Forward the wrapped callable signature.
                 if member == "repo:zz-local":
                     assert catalog.current_catalogs(root)["builtin"] == digest_b
                     raise OSError("simulated interruption")

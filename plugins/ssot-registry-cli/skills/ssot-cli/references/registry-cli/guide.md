@@ -150,10 +150,10 @@ uv run ssot release certify . --release-id rel:0.1.0 --write-report
 
 ## Source of truth for command surface
 
-- Published package docs: `pkgs/ssot-registry/README.md`
-- Primary CLI docs: `pkgs/ssot-cli/README.md`
+- Published package docs: `pkgs/070-facade/ssot-registry/README.md`
+- Primary CLI docs: `pkgs/050-cli/ssot-cli/README.md`
 - Repo-level CLI overview: `README.md`
-- Compatibility shim: `pkgs/ssot-registry/src/ssot_registry/cli/main.py`
+- Compatibility shim: `pkgs/070-facade/ssot-registry/src/ssot_registry/cli/main.py`
 - Test harness for local execution: `tests/helpers.py`
 
 When README examples disagree with current source, trust the current source and the command patterns documented in these skills over older prose.

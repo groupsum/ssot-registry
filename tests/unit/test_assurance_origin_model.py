@@ -8,6 +8,7 @@ from ssot_registry.api.origin import sync_origin_assurance_rows
 from ssot_registry.api.upgrade import migrate_v0_4_0_to_v0_5_0
 from ssot_registry.api.validate import validate_registry_document
 from ssot_registry.model.registry import build_minimal_registry
+
 from tests.helpers import workspace_tempdir
 
 

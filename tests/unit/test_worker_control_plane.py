@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import sqlite3
 from copy import deepcopy
 from pathlib import Path
 
 import pytest
-
 from ssot_registry.control.paths import ensure_allowed_path, path_overlaps
 from ssot_registry.control.service import ControlPlane
 from ssot_registry.control.sqlite_store import ControlStore
@@ -226,7 +226,7 @@ def test_sqlite_store_enforces_single_active_transition(tmp_path: Path) -> None:
 def test_sqlite_store_rejects_duplicate_os_user_and_open_transition(tmp_path: Path) -> None:
     store = ControlStore(tmp_path)
     store.register_worker("worker-01", os_user="worker")
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.IntegrityError):
         store.register_worker("worker-02", os_user="worker")
 
     store.ensure_campaign("camp:test", "T2")
@@ -241,7 +241,7 @@ def test_sqlite_store_rejects_duplicate_os_user_and_open_transition(tmp_path: Pa
         expires_at="2999-01-01T00:00:00Z",
     )
     store.activate_lease(first["lease_id"])
-    with pytest.raises(Exception):
+    with pytest.raises(sqlite3.IntegrityError):
         store.create_maturation_lease(
             campaign_id="camp:test",
             worker_id="worker-01",

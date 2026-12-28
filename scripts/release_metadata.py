@@ -21,23 +21,18 @@ except ModuleNotFoundError:  # pragma: no cover
 
 import tomllib
 
-
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CORE_PACKAGES = ("ssot-contracts", "ssot-views", "ssot-codegen", "ssot-core")
 LOCKSTEP_PACKAGES = (*CORE_PACKAGES, "ssot-registry")
-RELEASE_ORDER = (
-    "ssot-contracts",
-    "ssot-pack-contracts",
-    "ssot-views",
-    "ssot-codegen",
-    "ssot-core",
-    "ssot-conformance",
-    "ssot-cli",
-    "ssot-mcp",
-    "ssot-tui",
-    "ssot-registry",
+_INDEX = tomllib.loads((PROJECT_ROOT / "index.toml").read_text(encoding="utf-8"))
+_LAYERS = {row["id"]: row["order"] for row in _INDEX["layers"]}
+_MEMBERS = sorted(
+    _INDEX["packages"], key=lambda row: (_LAYERS[row["layer"]], row["order"])
 )
-NPM_RELEASE_ORDER = ("ssot-lineage-graph",)
+RELEASE_ORDER = tuple(row["name"] for row in _MEMBERS if row["ecosystem"] == "pypi")
+NPM_RELEASE_ORDER = tuple(
+    Path(row["path"]).name for row in _MEMBERS if row["ecosystem"] == "npm"
+)
 RELEASE_TRAINS = ("core", "all", *RELEASE_ORDER, *NPM_RELEASE_ORDER, "selected")
 
 
@@ -61,76 +56,18 @@ class NpmPackageInfo:
     npm_url: str
 
 
-PACKAGE_INFOS: dict[str, PackageInfo] = {
-    "ssot-contracts": PackageInfo(
-        name="ssot-contracts",
-        project_path="pkgs/ssot-contracts",
-        workflow="publish-ssot-contracts.yml",
-        pypi_url="https://pypi.org/p/ssot-contracts",
-    ),
-    "ssot-pack-contracts": PackageInfo(
-        name="ssot-pack-contracts",
-        project_path="pkgs/ssot-pack-contracts",
-        workflow="publish-ssot-pack-contracts.yml",
-        pypi_url="https://pypi.org/p/ssot-pack-contracts",
-    ),
-    "ssot-views": PackageInfo(
-        name="ssot-views",
-        project_path="pkgs/ssot-views",
-        workflow="publish-ssot-views.yml",
-        pypi_url="https://pypi.org/p/ssot-views",
-    ),
-    "ssot-codegen": PackageInfo(
-        name="ssot-codegen",
-        project_path="pkgs/ssot-codegen",
-        workflow="publish-ssot-codegen.yml",
-        pypi_url="https://pypi.org/p/ssot-codegen",
-    ),
-    "ssot-core": PackageInfo(
-        name="ssot-core",
-        project_path="pkgs/ssot-core",
-        workflow="publish-ssot-core.yml",
-        pypi_url="https://pypi.org/p/ssot-core",
-    ),
-    "ssot-conformance": PackageInfo(
-        name="ssot-conformance",
-        project_path="pkgs/ssot-conformance",
-        workflow="publish-ssot-conformance.yml",
-        pypi_url="https://pypi.org/p/ssot-conformance",
-    ),
-    "ssot-registry": PackageInfo(
-        name="ssot-registry",
-        project_path="pkgs/ssot-registry",
-        workflow="publish-ssot-registry.yml",
-        pypi_url="https://pypi.org/p/ssot-registry",
-    ),
-    "ssot-cli": PackageInfo(
-        name="ssot-cli",
-        project_path="pkgs/ssot-cli",
-        workflow="publish-ssot-cli.yml",
-        pypi_url="https://pypi.org/p/ssot-cli",
-    ),
-    "ssot-mcp": PackageInfo(
-        name="ssot-mcp",
-        project_path="pkgs/ssot-mcp",
-        workflow="publish-ssot-mcp.yml",
-        pypi_url="https://pypi.org/p/ssot-mcp",
-    ),
-    "ssot-tui": PackageInfo(
-        name="ssot-tui",
-        project_path="pkgs/ssot-tui",
-        workflow="publish-ssot-tui.yml",
-        pypi_url="https://pypi.org/p/ssot-tui",
-    ),
+PACKAGE_INFOS = {
+    row["name"]: PackageInfo(
+        row["name"], row["path"], "release.yml", f"https://pypi.org/p/{row['name']}"
+    )
+    for row in _MEMBERS if row["ecosystem"] == "pypi"
 }
-
-NPM_PACKAGE_INFOS: dict[str, NpmPackageInfo] = {
-    "ssot-lineage-graph": NpmPackageInfo(
-        name="ssot-lineage-graph",
-        package_name="@ssot-registry/lineage-graph",
-        project_path="packages/ssot-lineage-graph",
-        npm_url="https://www.npmjs.com/package/@ssot-registry/lineage-graph",
-    ),
+NPM_PACKAGE_INFOS = {
+    Path(row["path"]).name: NpmPackageInfo(
+        Path(row["path"]).name, row["name"], row["path"],
+        f"https://www.npmjs.com/package/{row['name']}",
+    )
+    for row in _MEMBERS if row["ecosystem"] == "npm"
 }
 
 
@@ -156,7 +93,7 @@ def _package_dependencies(pyproject: dict) -> dict[str, str]:
     result: dict[str, str] = {}
     for dependency in _iter_package_dependency_strings(pyproject):
         for package_name in PACKAGE_INFOS:
-            if dependency.startswith(f"{package_name}==") or dependency.startswith(f"{package_name}>="):
+            if dependency.startswith((f"{package_name}==", f"{package_name}>=")):
                 result[package_name] = dependency
     return result
 

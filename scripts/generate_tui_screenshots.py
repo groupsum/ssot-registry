@@ -14,15 +14,13 @@ from _screenshot_common import (
     save_textual_screenshot_png,
 )
 
-
 bootstrap_paths()
 
 
 async def capture_tui_screenshots(repo_path: Path, asset_root: Path) -> list[Path]:
-    from textual.widgets import Input
-
     from ssot_tui.app import SsotTuiApp
     from ssot_tui.widgets import EntityTable
+    from textual.widgets import Input
 
     app = SsotTuiApp()
     app.theme = SCREENSHOT_TEXTUAL_THEME

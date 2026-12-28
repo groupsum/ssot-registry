@@ -3,7 +3,6 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-
 from ssot_registry.acl.policy import AclPolicy, LinuxAclAdapter, WindowsAclAdapter
 from ssot_registry.acl.wrapper import main as acl_wrapper_main
 from ssot_registry.control.events import format_sse_event

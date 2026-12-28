@@ -18,8 +18,7 @@ def test_windows_transient_replace_failure_is_retried(tmp_path: Path) -> None:
     def flaky_replace(source: str, target: Path) -> None:
         attempts["count"] += 1
         if attempts["count"] == 1:
-            error = PermissionError("access denied")
-            error.winerror = 5  # type: ignore[attr-defined]
+            error = WindowsAccessDenied("access denied")
             raise error
         original_replace(source, target)
 
@@ -28,3 +27,7 @@ def test_windows_transient_replace_failure_is_retried(tmp_path: Path) -> None:
 
     assert attempts["count"] == 2
     assert load_json(registry_path)["repo"]["id"] == "repo:new"
+
+
+class WindowsAccessDenied(PermissionError):
+    winerror = 5

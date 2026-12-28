@@ -35,7 +35,7 @@ Registry identity comes from `repo.id`. A qualified entity reference is an objec
 
 ## 2. CLI and selection
 
-Syntax is `ssot [global flags] command [subcommand ...] [path] [operation flags]`. The existing executable aliases keep the same parser. The tables enumerate every global flag and every command, subcommand and flag introduced or changed by this proposal. The [current complete parser table](../pkgs/ssot-cli/README.md#complete-parser-manifest) and its [machine-readable fixture](../tests/fixtures/cli_surface_manifest.json) enumerate existing commands and flags. The live parser governs any discrepancy.
+Syntax is `ssot [global flags] command [subcommand ...] [path] [operation flags]`. The existing executable aliases keep the same parser. The tables enumerate every global flag and every command, subcommand and flag introduced or changed by this proposal. The [current complete parser table](../pkgs/050-cli/ssot-cli/README.md#complete-parser-manifest) and its [machine-readable fixture](../tests/fixtures/cli_surface_manifest.json) enumerate existing commands and flags. The live parser governs any discrepancy.
 
 ### 2.1 Global flags
 
@@ -373,15 +373,15 @@ Apply under ordered root and child locks. Stage objects before committing the on
 
 | Package or area | Expected change |
 | --- | --- |
-| [`ssot-contracts`](../pkgs/ssot-contracts) | Own versioned JSON schemas and fixtures for the workspace inventory, managed document modes and imports, frozen document closures, boundary members, release inputs, proofs, receipts and aggregate outputs. Keep registry schema additions optional for existing registries. If a schema bump is required, publish the supported compatibility and migration window before use. |
-| [`ssot-core`](../pkgs/ssot-core) | Own discovery and resolved registry context, inventory APIs, managed catalog and effective document resolution, init and sync dispatch, mode conversion, retention, proof loading, gate checks, snapshots, and migration support. Reuse the existing local guard and proof graph rather than cloning a gate for each registry. |
-| [`ssot-cli`](../pkgs/ssot-cli) | Own global parsing, operation capability checks, inventory and document mode commands, init, sync, release and boundary flag plumbing, structured errors, report destinations and help. Regenerate the parser manifest and CLI reference from the resulting parser. |
-| [`ssot-views`](../pkgs/ssot-views) | Own aggregate bundle and graph serialization, including imported document edges and managed revision summaries. Keep current single-registry rendering. |
-| [`ssot-codegen`](../pkgs/ssot-codegen) | Extend existing generation where it publishes contract metadata used by the CLI or other consumers. Test generated contract consistency. |
-| [`ssot-mcp`](../pkgs/ssot-mcp) | Verify the generated CLI mirror exposes the flags and command paths. Test that workspace paths stay within the provided MCP repository boundary. Existing direct registry tools remain single-owner in the first release. |
-| [`ssot-conformance`](../pkgs/ssot-conformance), [`tests`](../tests) | Add portable workspace conformance fixtures and integration cases for selectors, init defaults, sync modes, deduplication, reversible conversions, frozen proof retention, aggregate and release contracts. |
-| [`ssot-registry`](../pkgs/ssot-registry) | Update the umbrella release's dependency floors and smoke-test the existing executable aliases. |
-| [`ssot-tui`](../pkgs/ssot-tui), [`ssot-lineage-graph`](../packages/ssot-lineage-graph) | Verify single-registry behavior stays compatible. A workspace picker and an interactive aggregate graph are follow-up UI work. |
+| [`ssot-contracts`](../pkgs/000-contracts/ssot-contracts) | Own versioned JSON schemas and fixtures for the workspace inventory, managed document modes and imports, frozen document closures, boundary members, release inputs, proofs, receipts and aggregate outputs. Keep registry schema additions optional for existing registries. If a schema bump is required, publish the supported compatibility and migration window before use. |
+| [`ssot-core`](../pkgs/030-core/ssot-core) | Own discovery and resolved registry context, inventory APIs, managed catalog and effective document resolution, init and sync dispatch, mode conversion, retention, proof loading, gate checks, snapshots, and migration support. Reuse the existing local guard and proof graph rather than cloning a gate for each registry. |
+| [`ssot-cli`](../pkgs/050-cli/ssot-cli) | Own global parsing, operation capability checks, inventory and document mode commands, init, sync, release and boundary flag plumbing, structured errors, report destinations and help. Regenerate the parser manifest and CLI reference from the resulting parser. |
+| [`ssot-views`](../pkgs/010-views/ssot-views) | Own aggregate bundle and graph serialization, including imported document edges and managed revision summaries. Keep current single-registry rendering. |
+| [`ssot-codegen`](../pkgs/020-codegen/ssot-codegen) | Extend existing generation where it publishes contract metadata used by the CLI or other consumers. Test generated contract consistency. |
+| [`ssot-mcp`](../pkgs/060-integrations/ssot-mcp) | Verify the generated CLI mirror exposes the flags and command paths. Test that workspace paths stay within the provided MCP repository boundary. Existing direct registry tools remain single-owner in the first release. |
+| [`ssot-conformance`](../pkgs/040-conformance/ssot-conformance), [`tests`](../tests) | Add portable workspace conformance fixtures and integration cases for selectors, init defaults, sync modes, deduplication, reversible conversions, frozen proof retention, aggregate and release contracts. |
+| [`ssot-registry`](../pkgs/070-facade/ssot-registry) | Update the umbrella release's dependency floors and smoke-test the existing executable aliases. |
+| [`ssot-tui`](../pkgs/060-integrations/ssot-tui), [`ssot-lineage-graph`](../pkgs/010-views/ssot-lineage-graph) | Verify single-registry behavior stays compatible. A workspace picker and an interactive aggregate graph are follow-up UI work. |
 | `ssot-pack-contracts` and `ssot-registry-pack-template` | Workspace membership and release proof require no pack distribution changes. Portability of reusable governance-pack distribution is a separate proposal. |
 
 1. **Resolve and inventory.** Unify target resolution and default paths. Ship inventory operations, compatibility coverage, and the proposed selectors. Add shared-by-default child init, local opt-in, pinned catalog resolution, and mode-aware sync. Verify sibling and nested paths, moves, path escape rejection, and legacy standalone workflows.

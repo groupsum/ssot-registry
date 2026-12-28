@@ -6,6 +6,7 @@ from pathlib import Path
 from ssot_registry.api.upgrade import migrate_v8_to_v9
 from ssot_registry.model.registry import build_minimal_registry, default_paths
 from ssot_registry.util.document_io import load_document_yaml
+
 from tests.helpers import workspace_tempdir
 
 

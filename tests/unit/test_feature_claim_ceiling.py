@@ -9,6 +9,7 @@ from ssot_registry.api.profile_eval import evaluate_feature_passing
 from ssot_registry.api.validate import validate_registry_document
 from ssot_registry.util.jsonio import stable_json_dumps
 from ssot_registry.validators.identity import build_index
+
 from tests.helpers import temp_repo_from_fixture
 
 

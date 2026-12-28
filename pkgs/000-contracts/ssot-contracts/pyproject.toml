@@ -1,0 +1,97 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ssot-contracts"
+version = "0.3.1"
+description = "Canonical schemas, templates, manifests, and generated Python contract artifacts for SSOT."
+readme = "README.md"
+requires-python = ">=3.11,<3.16"
+license = "Apache-2.0"
+authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
+dependencies = []
+keywords = ["ssot", "contracts", "schema", "json-schema", "templates", "manifests", "registry"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Intended Audience :: Information Technology",
+  "Intended Audience :: Science/Research",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Programming Language :: Python :: 3.15",
+  "Topic :: File Formats :: JSON",
+  "Topic :: File Formats :: JSON :: JSON Schema",
+  "Topic :: Software Development :: Documentation",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/000-contracts/ssot-contracts"
+Repository = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/000-contracts/ssot-contracts"
+Issues = "https://github.com/groupsum/ssot-registry/issues"
+Discord = "https://discord.gg/mAjzxwSwRp"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"ssot_contracts.schema" = ["*.json"]
+"ssot_contracts.templates" = ["*.json"]
+"ssot_contracts.templates.adr" = ["*.json", "*.yaml"]
+"ssot_contracts.templates.specs" = ["*.json", "*.yaml"]
+
+[tool.readme_standards]
+policy = "package-guide-v1"
+brand = "project"
+brand_catalog = "../../../docs/brands.toml"
+repository = "https://github.com/groupsum/ssot-registry"
+ref = "master"
+package_path = "pkgs/000-contracts/ssot-contracts"
+license_file = "LICENSE"
+layer = "000-contracts"
+lifecycle = "active"
+
+[tool.readme_standards.distributions.pypi]
+name = "ssot-contracts"
+published = true
+
+[tool.readme_standards.examples.quick_start]
+source = "examples/quick_start.py"
+expected_exit_code = 0
+test = "tests/test_ssot_contracts.py"
+
+[tool.readme_standards.examples.usage]
+source = "examples/usage.py"
+expected_exit_code = 0
+test = "tests/test_ssot_contracts.py"
+
+[tool.readme_standards.statuses.readme]
+label = "Package guide"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/000-contracts/ssot-contracts/README.md"
+
+[tool.readme_standards.statuses.tests]
+label = "Tests"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/000-contracts/ssot-contracts/tests/test_ssot_contracts.py"
+
+[tool.readme_standards.statuses.certification]
+label = "not certified"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/000-contracts/ssot-contracts/README.md"
+
+[tool.readme_standards.statuses.governance]
+label = "Repository policy"
+url = "https://github.com/groupsum/ssot-registry/blob/master/.github/monorepo.toml"
+
+[tool.readme_standards.statuses.evidence]
+label = "Verification runs"
+url = "https://github.com/groupsum/ssot-registry/blob/master/.github/workflows/ci.yml"

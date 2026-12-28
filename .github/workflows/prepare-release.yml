@@ -1,117 +1,85 @@
-name: Prepare Release
+name: Lineage viewer npm release
 
 on:
   workflow_dispatch:
     inputs:
-      release_train:
-        description: "Release train to bump"
-        required: true
-        default: core
-        type: choice
-        options:
-          - core
-          - all
-          - ssot-contracts
-          - ssot-pack-contracts
-          - ssot-views
-          - ssot-codegen
-          - ssot-core
-          - ssot-conformance
-          - ssot-registry
-          - ssot-cli
-          - ssot-mcp
-          - ssot-tui
-          - ssot-lineage-graph
-          - selected
-      selected_packages:
-        description: "Comma-separated package list when release_train=selected"
-        required: false
-        default: ""
-        type: string
-      bump_type:
-        description: "Version bump type {major,minor,patch,finalize}"
-        required: true
-        default: patch
-        type: choice
-        options:
-          - patch
-          - minor
-          - major
-          - finalize
-      run_release:
-        description: "Run release workflow after a successful bump commit"
-        required: true
-        default: true
-        type: boolean
-      publish_to_pypi:
-        description: "Publish packages to PyPI when the release workflow runs"
-        required: true
-        default: false
-        type: boolean
       publish_to_npm:
-        description: "Publish npm packages when the release workflow runs"
-        required: true
-        default: false
         type: boolean
-
-concurrency:
-  group: prepare-release-${{ github.ref }}
-  cancel-in-progress: false
+        default: false
+        description: Publish the verified viewer tarball with trusted publishing
+      create_github_release:
+        type: boolean
+        default: false
+        description: Attach the published tarball to its GitHub release
 
 permissions:
-  actions: write
-  contents: write
-  id-token: write
+  contents: read
+
+concurrency: lineage-graph-release
 
 jobs:
-  bump-version:
-    name: Bump package versions
-    runs-on: ubuntu-latest
-    outputs:
-      changed_files: ${{ steps.bump_version.outputs.changed_files }}
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-        with:
-          ref: ${{ github.ref_name }}
-          fetch-depth: 0
-
-      - name: Install Python 3.12
-        uses: actions/setup-python@v6
-        with:
-          python-version: "3.12"
-
-      - name: Bump selected release train
-        id: bump_version
-        run: |
-          python scripts/bump_release_train.py --train "${{ inputs.release_train }}" --bump "${{ inputs.bump_type }}" --packages "${{ inputs.selected_packages }}" > changed_files.txt
-          CHANGED=$(python - <<'PY'
-          from pathlib import Path
-          changed = [line.strip() for line in Path("changed_files.txt").read_text(encoding="utf-8").splitlines() if line.strip()]
-          print(" ".join(changed))
-          PY
-          )
-          echo "changed_files=$CHANGED" >> "$GITHUB_OUTPUT"
-
-      - name: Commit bumped versions
-        if: ${{ steps.bump_version.outputs.changed_files != '' }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add ${{ steps.bump_version.outputs.changed_files }}
-          git commit -m "chore(release): bump ${{ inputs.release_train }} versions"
-          git push origin "HEAD:${{ github.ref_name }}"
-
-  release:
-    name: Trigger release workflow
-    needs: bump-version
-    if: ${{ inputs.run_release }}
-    uses: ./.github/workflows/release.yml
+  qualify:
+    if: github.ref == 'refs/heads/master' && github.ref_protected
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-ci.yml@07f9ddca69efaca64deec1be2fda6a8387324f90
     with:
-      release_train: ${{ inputs.release_train }}
-      ref_name: ${{ github.ref_name }}
-      selected_packages: ${{ inputs.selected_packages }}
-      publish_to_pypi: ${{ inputs.publish_to_pypi }}
-      publish_to_npm: ${{ inputs.publish_to_npm }}
-      create_github_release: true
-    secrets: inherit
+      actions-revision: "07f9ddca69efaca64deec1be2fda6a8387324f90"
+
+  publish-ssot-lineage-graph:
+    needs: qualify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Install the locked workspace
+        run: |
+          npm install -g --ignore-scripts "$(node -p 'require("./package.json").packageManager')"
+          pnpm install --frozen-lockfile --ignore-scripts
+      - name: Verify vendored lineage graph assets are current
+        run: pnpm test
+      - name: Pack the indexed npm target
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib, tomllib
+          index = tomllib.loads(pathlib.Path("index.toml").read_text())
+          viewer, = [p for p in index["packages"] if p["ecosystem"] == "npm"]
+          manifest = json.loads((pathlib.Path(viewer["path"]) / "package.json").read_text())
+          assert manifest["name"] == viewer["name"] == "@ssot-registry/lineage-graph"
+          with open(os.environ["GITHUB_ENV"], "a") as env:
+              print("VIEWER=" + viewer["path"], file=env)
+              print("TAG=" + viewer["name"] + "@" + manifest["version"], file=env)
+          PY
+      - run: |
+          mkdir release-npm-dist
+          npm pack "./$VIEWER" --ignore-scripts --pack-destination release-npm-dist
+          npm publish --dry-run --ignore-scripts --access public release-npm-dist/*.tgz
+      - name: Publish verified tarball and compare registry integrity
+        if: inputs.publish_to_npm
+        run: |
+          digest="sha512-$(openssl dgst -sha512 -binary release-npm-dist/*.tgz | openssl base64 -A)"
+          if ! npm view "$TAG" dist.integrity > "$RUNNER_TEMP/integrity" 2> "$RUNNER_TEMP/lookup"; then
+            grep -q E404 "$RUNNER_TEMP/lookup" || exit 1
+            npm publish --access public --provenance --ignore-scripts release-npm-dist/*.tgz
+          fi
+          for attempt in {1..12}; do
+            if [[ "$(npm view "$TAG" dist.integrity)" == "$digest" ]]; then exit 0; fi
+            sleep 5
+          done
+          exit 1
+      - name: Create GitHub Release
+        if: inputs.publish_to_npm && inputs.create_github_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-npm-dist/*.tgz --clobber
+          else
+            gh release create "$TAG" release-npm-dist/*.tgz --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi

@@ -33,8 +33,8 @@
 - In the upstream `ssot-registry` repository, root `.ssot/` is `ssot-core` only.
 
 - `ssot-origin` is packaged downstream/public-operator content.
-- Canonical `ssot-origin` templates live in `pkgs/ssot-contracts/src/ssot_contracts/templates/`.
-- `pkgs/ssot-registry/src/ssot_registry/templates/` mirrors those packaged templates.
+- Canonical `ssot-origin` templates live in `pkgs/000-contracts/ssot-contracts/src/ssot_contracts/templates/`.
+- `pkgs/070-facade/ssot-registry/src/ssot_registry/templates/` mirrors those packaged templates.
 - Template manifest `target_path` values intentionally point at downstream `.ssot/...` locations because operator repositories materialize synced `ssot-origin` docs under their own `.ssot/`.
 - Those downstream target paths do not mean the upstream repo's root `.ssot/` should contain `ssot-origin` docs.
 
@@ -48,6 +48,6 @@
 
 ## Allowed Exceptions
 
-- Editing `pkgs/ssot-registry`, `pkgs/ssot-cli`, tests, schemas, docs, or templates as source code is normal when the task is to implement or repair the packages themselves.
+- Editing `pkgs/070-facade/ssot-registry`, `pkgs/050-cli/ssot-cli`, tests, schemas, docs, or templates as source code is normal when the task is to implement or repair the packages themselves.
 - For upstream repository maintenance, do not hand-edit mirrors or packaged manifests; run `python scripts/sync_packaged_docs.py` after changing canonical `.ssot/` docs or packaged template sources.
 - If a task explicitly requires changing runtime behavior or fixing CLI implementation, edit the code directly and then use the CLI to validate the behavior.

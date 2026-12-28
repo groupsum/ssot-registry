@@ -17,19 +17,7 @@ class UpdateReadmeSchemaBadgesTests(unittest.TestCase):
         with workspace_tempdir() as temp_dir:
             readme_path = Path(temp_dir) / "README.md"
             readme_path.write_text(
-                "\n".join(
-                    [
-                        "<div>",
-                        update_readme_schema_badges.BADGES_START,
-                        "old badges",
-                        update_readme_schema_badges.BADGES_END,
-                        "</div>",
-                        update_readme_schema_badges.VERSION_START,
-                        "old version",
-                        update_readme_schema_badges.VERSION_END,
-                        "",
-                    ]
-                ),
+                f"<div>\n{update_readme_schema_badges.BADGES_START}\nold badges\n{update_readme_schema_badges.BADGES_END}\n</div>\n{update_readme_schema_badges.VERSION_START}\nold version\n{update_readme_schema_badges.VERSION_END}\n",
                 encoding="utf-8",
             )
 
@@ -47,13 +35,7 @@ class UpdateReadmeSchemaBadgesTests(unittest.TestCase):
         with workspace_tempdir() as temp_dir:
             readme_path = Path(temp_dir) / "README.md"
             readme_path.write_text(
-                "\n".join(
-                    [
-                        update_readme_schema_badges.render_badges(),
-                        update_readme_schema_badges.render_version_reference(),
-                        "",
-                    ]
-                ),
+                f"{update_readme_schema_badges.render_badges()}\n{update_readme_schema_badges.render_version_reference()}\n",
                 encoding="utf-8",
             )
 
@@ -63,16 +45,7 @@ class UpdateReadmeSchemaBadgesTests(unittest.TestCase):
         with workspace_tempdir() as temp_dir:
             readme_path = Path(temp_dir) / "README.md"
             readme_path.write_text(
-                "\n".join(
-                    [
-                        "<div>",
-                        update_readme_schema_badges.BADGES_START,
-                        "old badges",
-                        update_readme_schema_badges.BADGES_END,
-                        "</div>",
-                        "",
-                    ]
-                ),
+                f"<div>\n{update_readme_schema_badges.BADGES_START}\nold badges\n{update_readme_schema_badges.BADGES_END}\n</div>\n",
                 encoding="utf-8",
             )
 
@@ -91,14 +64,7 @@ class UpdateReadmeSchemaBadgesTests(unittest.TestCase):
         with workspace_tempdir() as temp_dir:
             readme_path = Path(temp_dir) / "README.md"
             readme_path.write_text(
-                "\n".join(
-                    [
-                        "<div align=\"center\">",
-                        "  <a href=\"https://example.invalid\"><img src=\"badge.svg\" /></a>",
-                        "</div>",
-                        "",
-                    ]
-                ),
+                '<div align="center">\n  <a href="https://example.invalid"><img src="badge.svg" /></a>\n</div>\n',
                 encoding="utf-8",
             )
 

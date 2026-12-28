@@ -1,34 +1,29 @@
 .PHONY: test test-core test-package test-all-supported-pythons lint build-package build-all release-metadata
 
 PACKAGE ?= ssot-registry
-PROJECT_PATH = pkgs/$(PACKAGE)
 
 test: test-core
 
 test-core:
-	python -m unittest discover -s tests -v
+	python -m pytest --import-mode=importlib
 
 test-package:
 	uv sync --python 3.12 --package $(PACKAGE)
-	uv run --python 3.12 --package $(PACKAGE) --no-sync python -m unittest discover -s tests -v
+	uv run --python 3.12 --package $(PACKAGE) --no-sync python -m pytest --import-mode=importlib
 
 test-all-supported-pythons:
 	bash scripts/test_all_supported_pythons.sh
 
 lint:
-	python -m compileall pkgs tests
+	uv run --locked ruff check tests pkgs
+	uv run --locked ty check tests pkgs
 
 build-package:
-	uv build --project $(PROJECT_PATH)
+	uv build --package $(PACKAGE)
 
 build-all:
-	uv build --project pkgs/ssot-contracts
-	uv build --project pkgs/ssot-views
-	uv build --project pkgs/ssot-codegen
-	uv build --project pkgs/ssot-core
-	uv build --project pkgs/ssot-registry
-	uv build --project pkgs/ssot-cli
-	uv build --project pkgs/ssot-tui
+	uv build --all-packages
+	pnpm build
 
 release-metadata:
 	python scripts/release_metadata.py show

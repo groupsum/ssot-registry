@@ -7,6 +7,7 @@ from ssot_registry.api.profile_eval import evaluate_profile
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
 from ssot_registry.api.validate import validate_registry_document
 from ssot_registry.validators.identity import build_index
+
 from tests.helpers import temp_repo_from_fixture
 
 

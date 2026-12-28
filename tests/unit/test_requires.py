@@ -4,9 +4,15 @@ import json
 import unittest
 from pathlib import Path
 
-from ssot_registry.api import certify_release, promote_release, publish_release, validate_registry
+from ssot_registry.api import (
+    certify_release,
+    promote_release,
+    publish_release,
+    validate_registry,
+)
 from ssot_registry.util.errors import GuardError
 from ssot_registry.util.jsonio import stable_json_dumps
+
 from tests.helpers import temp_repo_from_fixture
 
 

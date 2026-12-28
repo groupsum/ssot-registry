@@ -7,19 +7,24 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-codegen" / "src",
-    REPO_ROOT / "pkgs" / "ssot-views" / "src",
-    REPO_ROOT / "pkgs" / "ssot-contracts" / "src",
-    REPO_ROOT / "pkgs" / "ssot-cli" / "src",
-    REPO_ROOT / "pkgs" / "ssot-tui" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
+    REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
+    REPO_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src",
+    REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",
 ):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
 from ssot_codegen import generate_python_artifacts
-from ssot_contracts import list_document_manifest_entries, list_schema_names, load_schema_text
+from ssot_contracts import (
+    list_document_manifest_entries,
+    list_schema_names,
+    load_schema_text,
+)
 from ssot_views.graph import build_graph_json
+
 from tests.helpers import temp_repo_from_fixture
 
 

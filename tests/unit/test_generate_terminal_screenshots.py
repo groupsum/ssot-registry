@@ -7,7 +7,6 @@ from pathlib import Path
 
 from tests.helpers import PROJECT_ROOT, temp_repo_from_fixture, workspace_tempdir
 
-
 COMBINED_SCRIPT_PATH = PROJECT_ROOT / "scripts" / "generate_terminal_screenshots.py"
 CLI_SCRIPT_PATH = PROJECT_ROOT / "scripts" / "generate_cli_screenshots.py"
 TUI_SCRIPT_PATH = PROJECT_ROOT / "scripts" / "generate_tui_screenshots.py"

@@ -1,7 +1,9 @@
 """Integration coverage for inherited packs and disposable proof graphs."""
 
 import json
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
 import pytest
@@ -13,9 +15,11 @@ from ssot_registry.util.errors import ValidationError
 
 from tests.integration.test_cli_pack import _write_shared_id_pack
 
+Provider = tuple[str, Path, dict[str, Any]]
+
 
 @pytest.fixture
-def provider(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+def provider(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Provider]:
     import sys
 
     name = "test_proof_pack"
@@ -51,7 +55,7 @@ def provider(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
         sys.modules.pop(name, None)
 
 
-def test_inherited_proof_graph(provider):
+def test_inherited_proof_graph(provider: Provider) -> None:
     name, _, _ = provider
     pin = load_pack_manifest(name)["metadata"]["version"]
     with compose_pack(name, pin=pin) as folder:
@@ -69,7 +73,7 @@ def test_inherited_proof_graph(provider):
 
 
 @pytest.mark.parametrize("issue", ["duplicate", "dangling", "injected", "empty"])
-def test_reject_invalid_graph(provider, issue):
+def test_reject_invalid_graph(provider: Provider, issue: str) -> None:
     name, path, data = provider
     graph = data["proof_graph"]
     if issue == "duplicate":
@@ -85,7 +89,7 @@ def test_reject_invalid_graph(provider, issue):
         load_pack_manifest(name)
 
 
-def test_wrong_pin_and_incomplete_report(provider, tmp_path):
+def test_wrong_pin_and_incomplete_report(provider: Provider, tmp_path: Path) -> None:
     name, _, _ = provider
     pin = load_pack_manifest(name)["metadata"]["version"]
     with patch("ssot_registry.api.pack_execution.run_resolved_test_rows") as run:
@@ -100,7 +104,7 @@ def test_wrong_pin_and_incomplete_report(provider, tmp_path):
         assert not (tmp_path / ".ssot").exists()
 
 
-def test_failed_case_never_certifies_evidence(provider, tmp_path):
+def test_failed_case_never_certifies_evidence(provider: Provider, tmp_path: Path) -> None:
     name, _, _ = provider
     pin = load_pack_manifest(name)["metadata"]["version"]
     with patch("ssot_registry.api.pack_execution.run_resolved_test_rows") as run:

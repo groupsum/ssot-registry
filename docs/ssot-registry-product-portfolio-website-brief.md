@@ -56,19 +56,19 @@ Key files inspected:
 - `README.md`
 - `pyproject.toml`
 - `.ssot/registry.json`
-- `pkgs/*/pyproject.toml`
-- `pkgs/*/README.md`
-- `pkgs/ssot-core/src/ssot_registry`
-- `pkgs/ssot-cli/src/ssot_cli`
+- `pkgs/*/*/pyproject.toml`
+- `pkgs/*/*/README.md`
+- `pkgs/030-core/ssot-core/src/ssot_registry`
+- `pkgs/050-cli/ssot-cli/src/ssot_cli`
 - `.github/workflows/prepare-release.yml`
 - `.github/workflows/release.yml`
-- `packages/ssot-lineage-graph/package.json`
-- `packages/ssot-lineage-graph/README.md`
+- `pkgs/010-views/ssot-lineage-graph/package.json`
+- `pkgs/010-views/ssot-lineage-graph/README.md`
 - `examples/README.md`
 - `examples/formats-and-exports.md`
 - `assets/`
-- `pkgs/ssot-cli/assets/`
-- `pkgs/ssot-tui/assets/`
+- `pkgs/050-cli/ssot-cli/assets/`
+- `pkgs/060-integrations/ssot-tui/assets/`
 
 ### `ssot-registry-com`
 
@@ -768,7 +768,7 @@ Recommended cornerstone pages:
   - Package chooser.
   - Install options.
   - Python and npm surfaces.
-- `/packages/ssot-mcp/`
+- `/pkgs/060-integrations/ssot-mcp/`
   - MCP use cases and limits.
 - `/packages/lineage-graph/`
   - React viewer and offline HTML artifact.
@@ -1138,12 +1138,12 @@ Actions:
 - Add principle: "Describe MCP as optional control-plane coordination, not the default path."
 - Add asset notes pointing to existing repo assets:
   - `assets/ssot-registry-technical-marketing.png`
-  - `pkgs/ssot-cli/assets/ssot-cli-help.png`
-  - `pkgs/ssot-cli/assets/ssot-cli-boundary-help.png`
-  - `pkgs/ssot-tui/assets/ssot-tui-browser.png`
-  - `pkgs/ssot-tui/assets/ssot-tui-adrs.png`
-  - `pkgs/ssot-tui/assets/ssot-tui-specs.png`
-  - `pkgs/ssot-tui/assets/ssot-tui-validated.png`
+  - `pkgs/050-cli/ssot-cli/assets/ssot-cli-help.png`
+  - `pkgs/050-cli/ssot-cli/assets/ssot-cli-boundary-help.png`
+  - `pkgs/060-integrations/ssot-tui/assets/ssot-tui-browser.png`
+  - `pkgs/060-integrations/ssot-tui/assets/ssot-tui-adrs.png`
+  - `pkgs/060-integrations/ssot-tui/assets/ssot-tui-specs.png`
+  - `pkgs/060-integrations/ssot-tui/assets/ssot-tui-validated.png`
 
 ### `packages/site-content-pack/src/content/subjects.ts`
 
@@ -1500,12 +1500,12 @@ ssot graph lineage .
 Use current repo assets:
 
 - Technical marketing graphic: `assets/ssot-registry-technical-marketing.png`
-- CLI help screenshot: `pkgs/ssot-cli/assets/ssot-cli-help.png`
-- Boundary help screenshot: `pkgs/ssot-cli/assets/ssot-cli-boundary-help.png`
-- TUI browser screenshot: `pkgs/ssot-tui/assets/ssot-tui-browser.png`
-- TUI ADR screenshot: `pkgs/ssot-tui/assets/ssot-tui-adrs.png`
-- TUI spec screenshot: `pkgs/ssot-tui/assets/ssot-tui-specs.png`
-- TUI validation screenshot: `pkgs/ssot-tui/assets/ssot-tui-validated.png`
+- CLI help screenshot: `pkgs/050-cli/ssot-cli/assets/ssot-cli-help.png`
+- Boundary help screenshot: `pkgs/050-cli/ssot-cli/assets/ssot-cli-boundary-help.png`
+- TUI browser screenshot: `pkgs/060-integrations/ssot-tui/assets/ssot-tui-browser.png`
+- TUI ADR screenshot: `pkgs/060-integrations/ssot-tui/assets/ssot-tui-adrs.png`
+- TUI spec screenshot: `pkgs/060-integrations/ssot-tui/assets/ssot-tui-specs.png`
+- TUI validation screenshot: `pkgs/060-integrations/ssot-tui/assets/ssot-tui-validated.png`
 - Existing website social card: `public/ssot-registry-social-card.png` in `ssot-registry-com`
 
 Asset production gap:

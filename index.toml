@@ -1,0 +1,129 @@
+schema_version = "1.1.0"
+
+[[layers]]
+id = "000-contracts"
+order = 0
+
+[[layers]]
+id = "010-views"
+order = 10
+
+[[layers]]
+id = "020-codegen"
+order = 20
+
+[[layers]]
+id = "030-core"
+order = 30
+
+[[layers]]
+id = "040-conformance"
+order = 40
+
+[[layers]]
+id = "050-cli"
+order = 50
+
+[[layers]]
+id = "060-integrations"
+order = 60
+
+[[layers]]
+id = "070-facade"
+order = 70
+
+[[packages]]
+id = "pypi-ssot-contracts"
+layer = "000-contracts"
+path = "pkgs/000-contracts/ssot-contracts"
+ecosystem = "pypi"
+name = "ssot-contracts"
+order = 0
+
+[[packages]]
+id = "pypi-ssot-pack-contracts"
+layer = "000-contracts"
+path = "pkgs/000-contracts/ssot-pack-contracts"
+ecosystem = "pypi"
+name = "ssot-pack-contracts"
+order = 1
+
+[[packages]]
+id = "pypi-ssot-views"
+layer = "010-views"
+path = "pkgs/010-views/ssot-views"
+ecosystem = "pypi"
+name = "ssot-views"
+order = 2
+dependencies = ["pypi-ssot-contracts"]
+
+[[packages]]
+id = "pypi-ssot-codegen"
+layer = "020-codegen"
+path = "pkgs/020-codegen/ssot-codegen"
+ecosystem = "pypi"
+name = "ssot-codegen"
+order = 3
+dependencies = ["pypi-ssot-contracts", "pypi-ssot-views"]
+
+[[packages]]
+id = "pypi-ssot-core"
+layer = "030-core"
+path = "pkgs/030-core/ssot-core"
+ecosystem = "pypi"
+name = "ssot-core"
+order = 4
+dependencies = ["pypi-ssot-contracts", "pypi-ssot-pack-contracts", "pypi-ssot-views"]
+
+[[packages]]
+id = "pypi-ssot-conformance"
+layer = "040-conformance"
+path = "pkgs/040-conformance/ssot-conformance"
+ecosystem = "pypi"
+name = "ssot-conformance"
+order = 5
+dependencies = ["pypi-ssot-contracts", "pypi-ssot-core"]
+
+[[packages]]
+id = "pypi-ssot-cli"
+layer = "050-cli"
+path = "pkgs/050-cli/ssot-cli"
+ecosystem = "pypi"
+name = "ssot-cli"
+order = 6
+dependencies = ["pypi-ssot-conformance", "pypi-ssot-contracts", "pypi-ssot-core", "pypi-ssot-pack-contracts"]
+
+[[packages]]
+id = "pypi-ssot-mcp"
+layer = "060-integrations"
+path = "pkgs/060-integrations/ssot-mcp"
+ecosystem = "pypi"
+name = "ssot-mcp"
+order = 7
+dependencies = ["pypi-ssot-core"]
+
+[[packages]]
+id = "pypi-ssot-tui"
+layer = "060-integrations"
+path = "pkgs/060-integrations/ssot-tui"
+ecosystem = "pypi"
+name = "ssot-tui"
+order = 8
+dependencies = ["pypi-ssot-contracts", "pypi-ssot-core"]
+
+[[packages]]
+id = "pypi-ssot-registry"
+layer = "070-facade"
+path = "pkgs/070-facade/ssot-registry"
+ecosystem = "pypi"
+name = "ssot-registry"
+order = 9
+dependencies = ["pypi-ssot-cli", "pypi-ssot-contracts", "pypi-ssot-core", "pypi-ssot-mcp", "pypi-ssot-pack-contracts", "pypi-ssot-tui"]
+
+[[packages]]
+id = "npm-ssot-registry-lineage-graph"
+layer = "010-views"
+path = "pkgs/010-views/ssot-lineage-graph"
+ecosystem = "npm"
+name = "@ssot-registry/lineage-graph"
+order = 10

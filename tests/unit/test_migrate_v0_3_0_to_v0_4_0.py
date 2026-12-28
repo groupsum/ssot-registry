@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from ssot_registry.api.upgrade import migrate_v0_3_0_to_v0_4_0
+
 from tests.helpers import temp_repo_from_fixture
 
 

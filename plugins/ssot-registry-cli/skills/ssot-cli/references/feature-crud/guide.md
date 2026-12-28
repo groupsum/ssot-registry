@@ -46,5 +46,5 @@ ssot feature link . --id feat:demo.login --claim-ids clm:demo.login.t1 --test-id
 ## Source of truth
 
 - `README.md` feature section
-- `pkgs/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0603-feature-lifecycle.yaml`
-- `pkgs/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0611-planning-horizons.yaml`
+- `pkgs/000-contracts/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0603-feature-lifecycle.yaml`
+- `pkgs/000-contracts/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0611-planning-horizons.yaml`

@@ -49,5 +49,5 @@ ssot claim evaluate . --claim-id clm:demo.login.t1
 ## Source of truth
 
 - `README.md` claim and evidence sections
-- `pkgs/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0604-claim-statuses.yaml`
-- `pkgs/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0605-claim-tiers.yaml`
+- `pkgs/000-contracts/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0604-claim-statuses.yaml`
+- `pkgs/000-contracts/ssot-contracts/src/ssot_contracts/templates/specs/SPEC-0605-claim-tiers.yaml`

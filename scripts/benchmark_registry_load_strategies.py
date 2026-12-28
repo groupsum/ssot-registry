@@ -55,31 +55,31 @@ class Footprint:
     cumulative_bytes: int
 
 
-def _stable_json(data: Any) -> str:
+def _stable_json(data: Any) -> str:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     return json.dumps(data, sort_keys=True, separators=(",", ":"))
 
 
-def _write_json(path: Path, data: Any) -> None:
+def _write_json(path: Path, data: Any) -> None:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(_stable_json(data), encoding="utf-8")
 
 
-def _read_json(path: Path) -> Any:
+def _read_json(path: Path) -> Any:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _stable_orjson_bytes(data: Any) -> bytes:
+def _stable_orjson_bytes(data: Any) -> bytes:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     if orjson is None:
         raise RuntimeError("orjson is not installed")
     return orjson.dumps(data, option=orjson.OPT_SORT_KEYS | orjson.OPT_APPEND_NEWLINE)
 
 
-def _write_orjson(path: Path, data: Any) -> None:
+def _write_orjson(path: Path, data: Any) -> None:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(_stable_orjson_bytes(data))
 
 
-def _read_orjson(path: Path) -> Any:
+def _read_orjson(path: Path) -> Any:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     if orjson is None:
         raise RuntimeError("orjson is not installed")
     return orjson.loads(path.read_bytes())
@@ -553,13 +553,13 @@ class CachedShardedIndexStrategy(ShardedIndexStrategy):
         self._save_index(index)
 
 
-def _time_phase(strategy: Any, phase: str, operations: int, func: Any) -> PhaseResult:
+def _time_phase(strategy: Any, phase: str, operations: int, func: Any) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     start = time.perf_counter()
     func()
     return PhaseResult(strategy=strategy.name, phase=phase, seconds=time.perf_counter() - start, operations=operations)
 
 
-def run_strategy(strategy: Any, *, entity_count: int, sample_count: int) -> tuple[list[PhaseResult], Footprint]:
+def run_strategy(strategy: Any, *, entity_count: int, sample_count: int) -> tuple[list[PhaseResult], Footprint]:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
     feature_ids = [f"feat:bench.feature-{index:06d}" for index in range(sample_count)]
     test_ids = [f"tst:bench.test-{index:06d}" for index in range(sample_count)]
     delete_id = f"feat:bench.feature-{entity_count + 1_000_000:06d}"

@@ -6,7 +6,6 @@ from pathlib import Path
 
 from ssot_registry.api.status_sync import sync_automated_statuses
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
 

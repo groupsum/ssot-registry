@@ -5,6 +5,7 @@ from pathlib import Path
 
 from ssot_registry.api.upgrade import migrate_v7_to_v8
 from ssot_registry.model.registry import build_minimal_registry, default_paths
+
 from tests.helpers import workspace_tempdir
 
 

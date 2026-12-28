@@ -1,15 +1,15 @@
 [tool.uv.workspace]
 members = [
-  "pkgs/ssot-contracts",
-  "pkgs/ssot-pack-contracts",
-  "pkgs/ssot-views",
-  "pkgs/ssot-codegen",
-  "pkgs/ssot-core",
-  "pkgs/ssot-conformance",
-  "pkgs/ssot-registry",
-  "pkgs/ssot-mcp",
-  "pkgs/ssot-cli",
-  "pkgs/ssot-tui",
+  "pkgs/000-contracts/ssot-contracts",
+  "pkgs/000-contracts/ssot-pack-contracts",
+  "pkgs/010-views/ssot-views",
+  "pkgs/020-codegen/ssot-codegen",
+  "pkgs/030-core/ssot-core",
+  "pkgs/040-conformance/ssot-conformance",
+  "pkgs/070-facade/ssot-registry",
+  "pkgs/060-integrations/ssot-mcp",
+  "pkgs/050-cli/ssot-cli",
+  "pkgs/060-integrations/ssot-tui",
 ]
 
 [tool.uv.sources]
@@ -28,12 +28,49 @@ ssot-tui = { workspace = true }
 supported-python = ">=3.11,<3.16"
 
 [dependency-groups]
+governance = ["index.toml==0.3.5", "readme-standards==0.2.0", "ssot-registry"]
+test = [
+    "license-gate>=0.1.3",
+    "pytest>=8.3",
+]
+lint = ["ruff", "ty"]
 dev = [
-  "pytest>=8.3",
+  {include-group = "governance"},
+  {include-group = "test"},
+  {include-group = "lint"},
   "swarmauri_vectorstore_git",
   "textual>=8.2.3",
 ]
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "pkgs/ssot-cli/tests", "pkgs/ssot-mcp/tests", "pkgs/ssot-tui/tests", "pkgs/ssot-core/tests", "pkgs/ssot-registry/tests", "pkgs/ssot-contracts/tests", "pkgs/ssot-pack-contracts/tests", "pkgs/ssot-views/tests", "pkgs/ssot-codegen/tests", "pkgs/ssot-conformance/src"]
+# The shared isolated jobs run license-gate once per installed wheel and sdist.
+# The virtual workspace itself has no distribution to audit.
+addopts = "-p no:license_gate"
+testpaths = ["tests", "pkgs/050-cli/ssot-cli/tests", "pkgs/060-integrations/ssot-mcp/tests", "pkgs/060-integrations/ssot-tui/tests", "pkgs/030-core/ssot-core/tests", "pkgs/070-facade/ssot-registry/tests", "pkgs/000-contracts/ssot-contracts/tests", "pkgs/000-contracts/ssot-pack-contracts/tests", "pkgs/010-views/ssot-views/tests", "pkgs/020-codegen/ssot-codegen/tests", "pkgs/040-conformance/ssot-conformance/src", "pkgs/040-conformance/ssot-conformance/tests"]
 norecursedirs = ["tests/fixtures"]
+
+[tool.uv]
+package = false
+
+[tool.readme_standards]
+# Private maturin microbenchmark outside the release workspace.
+exclude = ["scripts/registry_bench_rs"]
+policy = "workspace-guide-v1"
+brand = "project"
+brand_catalog = "docs/brands.toml"
+repository = "https://github.com/groupsum/ssot-registry"
+ref = "master"
+package_path = "."
+license_file = "LICENSE"
+title = "SSOT Registry"
+description = "Manage traceable software requirements, tests, evidence and releases."
+license = "Apache-2.0"
+
+[tool.ty]
+baseline = "tests/governance/ty-baseline.json"
+
+[tool.ty.environment]
+extra-paths = ["scripts"]
+
+[tool.ruff.lint]
+extend-select = ["ANN"]

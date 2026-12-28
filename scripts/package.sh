@@ -1,17 +1,20 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-TARGET="${1:-ssot-registry}"
+cd "$(dirname "$0")/.."
+target="${1:-ssot-registry}"
+package=$(uv run --locked python - "$target" <<'PY'
+import sys
+import tomllib
+from pathlib import Path
 
-if [[ -d "$TARGET" ]]; then
-  PROJECT_PATH="$TARGET"
-else
-  PROJECT_PATH="pkgs/$TARGET"
-fi
-
-if [[ ! -f "$PROJECT_PATH/pyproject.toml" ]]; then
-  echo "Unknown package target: $TARGET" >&2
-  exit 1
-fi
-
-uv build --project "$PROJECT_PATH"
+index = tomllib.loads(Path("index.toml").read_text())
+target = sys.argv[1]
+matches = [p["name"] for p in index["packages"] if p["ecosystem"] == "pypi" and
+           (target in (p["id"], p["name"]) or Path(target).resolve() == Path(p["path"]).resolve())]
+if len(matches) != 1:
+    raise SystemExit(f"Unknown or ambiguous Python package: {target}")
+print(matches[0])
+PY
+)
+uv build --package "$package"

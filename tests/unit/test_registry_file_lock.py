@@ -9,7 +9,12 @@ from unittest.mock import patch
 from ssot_registry.api.save import save_registry, save_registry_unchecked
 from ssot_registry.util.errors import RegistryLockError, ValidationError
 from ssot_registry.util.jsonio import load_json, stable_json_dumps
-from ssot_registry.util.registry_lock import RegistryFileLock, registry_lock_path, save_registry_json_locked
+from ssot_registry.util.registry_lock import (
+    RegistryFileLock,
+    registry_lock_path,
+    save_registry_json_locked,
+)
+
 from tests.helpers import PROJECT_ROOT, temp_repo_from_fixture, workspace_tempdir
 
 
@@ -28,9 +33,8 @@ class RegistryFileLockTests(unittest.TestCase):
             ):
                 lock.write_bytes(data)
                 with self.subTest(data=data):
-                    with self.assertRaisesRegex(RegistryLockError, "Registry is locked"):
-                        with RegistryFileLock(registry):
-                            self.fail("a recent malformed lock must use the file modification time")
+                    with self.assertRaisesRegex(RegistryLockError, "Registry is locked"), RegistryFileLock(registry):
+                        self.fail("a recent malformed lock must use the file modification time")
                     self.assertEqual(lock.read_bytes(), data)
 
     def test_registry_file_lock_creates_and_removes_sidecar(self) -> None:
@@ -50,9 +54,8 @@ class RegistryFileLockTests(unittest.TestCase):
         registry_path = repo / ".ssot" / "registry.json"
         registry = load_json(registry_path)
 
-        with RegistryFileLock(registry_path, reason="active owner"):
-            with self.assertRaisesRegex(RegistryLockError, "Registry is locked"):
-                save_registry(registry_path, registry)
+        with RegistryFileLock(registry_path, reason="active owner"), self.assertRaisesRegex(RegistryLockError, "Registry is locked"):
+            save_registry(registry_path, registry)
 
     def test_save_registry_takes_over_stale_lock(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
@@ -123,9 +126,8 @@ class RegistryFileLockTests(unittest.TestCase):
             original = {"schema_version": "0.3.0", "repo": {"id": "repo:old"}}
             registry_path.write_text(stable_json_dumps(original), encoding="utf-8")
 
-            with patch("ssot_registry.util.registry_lock.os.replace", side_effect=OSError("replace failed")):
-                with self.assertRaisesRegex(RegistryLockError, "Atomic registry replace failed"):
-                    save_registry_json_locked(registry_path, {"schema_version": "0.3.0", "repo": {"id": "repo:new"}})
+            with patch("ssot_registry.util.registry_lock.os.replace", side_effect=OSError("replace failed")), self.assertRaisesRegex(RegistryLockError, "Atomic registry replace failed"):
+                save_registry_json_locked(registry_path, {"schema_version": "0.3.0", "repo": {"id": "repo:new"}})
 
             self.assertEqual(load_json(registry_path), original)
             self.assertFalse(registry_lock_path(registry_path).exists())
@@ -143,8 +145,7 @@ class RegistryFileLockTests(unittest.TestCase):
             def flaky_replace(source: str, target: Path) -> None:
                 attempts["count"] += 1
                 if attempts["count"] == 1:
-                    error = PermissionError("access denied")
-                    error.winerror = 5  # type: ignore[attr-defined]
+                    error = WindowsAccessDenied("access denied")
                     raise error
                 original_replace(source, target)
 
@@ -155,7 +156,7 @@ class RegistryFileLockTests(unittest.TestCase):
             self.assertEqual(load_json(registry_path)["repo"]["id"], "repo:new")
 
     def test_production_registry_writes_route_through_save_registry(self) -> None:
-        production_root = PROJECT_ROOT / "pkgs" / "ssot-core" / "src" / "ssot_registry" / "api"
+        production_root = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src" / "ssot_registry" / "api"
         offenders: list[str] = []
         for path in production_root.rglob("*.py"):
             for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -165,7 +166,7 @@ class RegistryFileLockTests(unittest.TestCase):
         self.assertEqual(offenders, [])
 
     def test_unchecked_registry_writes_are_limited_to_documented_callers(self) -> None:
-        production_root = PROJECT_ROOT / "pkgs" / "ssot-core" / "src" / "ssot_registry"
+        production_root = PROJECT_ROOT / "pkgs" / "030-core" / "ssot-core" / "src" / "ssot_registry"
         allowed = {
             "api/__init__.py",
             "api/init.py",
@@ -184,3 +185,7 @@ class RegistryFileLockTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class WindowsAccessDenied(PermissionError):
+    winerror = 5

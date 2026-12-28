@@ -6,7 +6,7 @@ from pathlib import Path
 from tests.helpers import run_cli, temp_repo_from_fixture
 
 
-def test_graph_lineage_html_open_flag_rejects_directory_output():
+def test_graph_lineage_html_open_flag_rejects_directory_output() -> None:
     temp_dir = temp_repo_from_fixture("repo_valid")
     repo = Path(temp_dir.name) / "repo"
     try:

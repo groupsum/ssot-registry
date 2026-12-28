@@ -6,9 +6,14 @@ from pathlib import Path
 
 from ssot_registry.api import create_document, initialize_repo, sync_documents
 from ssot_registry.model.document import extension_pack_reservation_owner
-from ssot_registry.model.registry import build_minimal_registry, default_paths, legacy_repo_kinds_allowed
+from ssot_registry.model.registry import (
+    build_minimal_registry,
+    default_paths,
+    legacy_repo_kinds_allowed,
+)
 from ssot_registry.util.errors import ValidationError
 from ssot_registry.util.jsonio import save_json
+
 from tests.helpers import workspace_tempdir
 
 

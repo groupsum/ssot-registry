@@ -6,6 +6,7 @@ from pathlib import Path
 from ssot_registry.api.load import load_registry
 from ssot_registry.api.upgrade import migrate_v5_to_v6
 from ssot_registry.version import __version__
+
 from tests.helpers import temp_repo_from_fixture
 
 

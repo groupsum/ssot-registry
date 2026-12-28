@@ -8,14 +8,14 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-contracts" / "src",
-    REPO_ROOT / "pkgs" / "ssot-conformance" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
+    REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src",
 ):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from ssot_conformance.origin import (  # noqa: E402
+from ssot_conformance.origin import (
     GENERATED_MARKER,
     apply_origin_conformance,
     discover_origin_obligations,
@@ -23,7 +23,8 @@ from ssot_conformance.origin import (  # noqa: E402
     plan_origin_conformance,
     render_origin_test,
 )
-from tests.helpers import temp_repo_from_fixture  # noqa: E402
+
+from tests.helpers import temp_repo_from_fixture
 
 
 def _repo(request: pytest.FixtureRequest) -> Path:

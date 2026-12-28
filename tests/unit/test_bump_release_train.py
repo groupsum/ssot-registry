@@ -35,7 +35,7 @@ def _write_pyproject(path: Path, name: str, version: str, dependencies: list[str
 
 
 def _write_npm_fixture(root: Path, version: str) -> dict[str, NpmPackageInfo]:
-    package_path = root / "packages" / "ssot-lineage-graph"
+    package_path = root / "pkgs" / "010-views" / "ssot-lineage-graph"
     package_path.mkdir(parents=True, exist_ok=True)
     (package_path / "package.json").write_text(
         json.dumps(
@@ -48,20 +48,7 @@ def _write_npm_fixture(root: Path, version: str) -> dict[str, NpmPackageInfo]:
         + "\n",
         encoding="utf-8",
     )
-    (package_path / "package-lock.json").write_text(
-        json.dumps(
-            {
-                "name": "@ssot-registry/lineage-graph",
-                "version": version,
-                "lockfileVersion": 3,
-                "packages": {"": {"name": "@ssot-registry/lineage-graph", "version": version}},
-            },
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    manifest_path = root / "pkgs" / "ssot-core" / "src" / "ssot_registry" / "assets" / "lineage_graph"
+    manifest_path = root / "pkgs" / "030-core" / "ssot-core" / "src" / "ssot_registry" / "assets" / "lineage_graph"
     manifest_path.mkdir(parents=True, exist_ok=True)
     (manifest_path / "manifest.json").write_text(
         json.dumps(
@@ -204,7 +191,7 @@ class BumpReleaseTrainTests(unittest.TestCase):
                 os.chdir(original_cwd)
 
             changed_paths = {path.as_posix() for path in changed}
-            self.assertEqual(len(changed_paths), 12)
+            self.assertEqual(len(changed_paths), 11)
 
             pack_contracts_text = (root / "ssot-pack-contracts" / "pyproject.toml").read_text(encoding="utf-8")
             views_text = (root / "ssot-views" / "pyproject.toml").read_text(encoding="utf-8")
@@ -247,13 +234,14 @@ class BumpReleaseTrainTests(unittest.TestCase):
             self.assertIn('ssot-core>=0.2.4.dev1,<0.3.0', tui_text)
             self.assertIn(
                 '"version": "0.2.4-dev.1"',
-                (root / "packages" / "ssot-lineage-graph" / "package.json").read_text(encoding="utf-8"),
+                (root / "pkgs" / "010-views" / "ssot-lineage-graph" / "package.json").read_text(encoding="utf-8"),
             )
             self.assertIn(
                 '"version": "0.2.4-dev.1"',
                 (
                     root
                     / "pkgs"
+                    / "030-core"
                     / "ssot-core"
                     / "src"
                     / "ssot_registry"
@@ -290,9 +278,8 @@ class BumpReleaseTrainTests(unittest.TestCase):
                     pypi_url=f"https://example.test/{package_name}",
                 )
 
-            with patch.object(bump_release_train, "PACKAGE_INFOS", package_infos):
-                with self.assertRaisesRegex(ValueError, "ssot-pack-contracts must trail ssot-registry"):
-                    bump_release_train.bump_train("ssot-pack-contracts", "patch", None)
+            with patch.object(bump_release_train, "PACKAGE_INFOS", package_infos), self.assertRaisesRegex(ValueError, "ssot-pack-contracts must trail ssot-registry"):
+                bump_release_train.bump_train("ssot-pack-contracts", "patch", None)
 
 
 if __name__ == "__main__":

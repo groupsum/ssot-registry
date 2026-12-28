@@ -15,20 +15,19 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 TEMP_ROOT = REPO_ROOT / ".tmp_test_runs"
 REPORT_ROOT = REPO_ROOT / "reports" / "benchmarks"
 FIXTURE_REPO = REPO_ROOT / "tests" / "fixtures" / "repo_valid"
 
 SSOT_PYTHONPATH_PARTS = [
-    REPO_ROOT / "pkgs" / "ssot-core" / "src",
-    REPO_ROOT / "pkgs" / "ssot-codegen" / "src",
-    REPO_ROOT / "pkgs" / "ssot-views" / "src",
-    REPO_ROOT / "pkgs" / "ssot-contracts" / "src",
-    REPO_ROOT / "pkgs" / "ssot-cli" / "src",
-    REPO_ROOT / "pkgs" / "ssot-tui" / "src",
-    REPO_ROOT / "pkgs" / "ssot-conformance" / "src",
+    REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
+    REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
+    REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+    REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
+    REPO_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "src",
+    REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",
+    REPO_ROOT / "pkgs" / "040-conformance" / "ssot-conformance" / "src",
 ]
 TIGRSTORE_PYTHONPATH_PARTS = [
     Path(r"E:\swarmauri_github\tigrstore\tigrstore\pkgs\tigrstore\src"),
@@ -261,7 +260,7 @@ class SsotCliRunner:
                 self._update(repo, feature_ids),
                 self._list(repo),
             ]
-            claim_ids, test_ids = self._prepare_graph(repo, workload, feature_ids)
+            _claim_ids, test_ids = self._prepare_graph(repo, workload, feature_ids)
             results.extend(
                 [
                     self._traverse_children(repo, feature_ids),
@@ -325,7 +324,7 @@ class SsotCliRunner:
             raise RuntimeError(f"feature list failed: {result.stderr}")
         payload = json.loads(result.stdout)
         if not isinstance(payload, list):
-            raise RuntimeError("feature list did not return a list")
+            raise RuntimeError("feature list did not return a list")  # noqa: TRY004 - Preserve the validation error contract.
         return PhaseResult("list", time.perf_counter() - start, 1)
 
     def _prepare_graph(self, repo: Path, workload: WorkloadPlan, feature_ids: list[str]) -> tuple[list[str], list[str]]:
@@ -575,7 +574,7 @@ class CompiledTigrstoreRunner:
                 shutil.rmtree(self._runtime_root.parent, ignore_errors=True)
                 self._runtime_root = None
 
-    def _build_engine(self) -> Any:
+    def _build_engine(self) -> Any:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         sys.path[:0] = [str(path) for path in TIGRSTORE_PYTHONPATH_PARTS if str(path) not in sys.path]
         from tigrbl_engine_tigrstore import build_tigrstore_engine
 
@@ -604,7 +603,7 @@ class CompiledTigrstoreRunner:
             raise RuntimeError("compiled_store was not attached to engine")
         return engine
 
-    def _create(self, engine: Any, ids: list[str], payloads: dict[str, bytes]) -> PhaseResult:
+    def _create(self, engine: Any, ids: list[str], payloads: dict[str, bytes]) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
         for entity_id in ids:
             self._put_compiled_entity(
@@ -615,13 +614,13 @@ class CompiledTigrstoreRunner:
             )
         return PhaseResult("create", time.perf_counter() - start, len(ids))
 
-    def _read(self, engine: Any, ids: list[str]) -> PhaseResult:
+    def _read(self, engine: Any, ids: list[str]) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
         for entity_id in ids:
             self._get_compiled_entity(engine, "features", entity_id)
         return PhaseResult("read", time.perf_counter() - start, len(ids))
 
-    def _update(self, engine: Any, ids: list[str], payloads: dict[str, bytes]) -> PhaseResult:
+    def _update(self, engine: Any, ids: list[str], payloads: dict[str, bytes]) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
         for entity_id in ids:
             doc = json.loads(payloads[entity_id].decode("utf-8"))
@@ -629,12 +628,12 @@ class CompiledTigrstoreRunner:
             self._put_compiled_entity(engine, "features", entity_id, doc)
         return PhaseResult("update", time.perf_counter() - start, len(ids))
 
-    def _list(self, engine: Any) -> PhaseResult:
+    def _list(self, engine: Any) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
-        rows = tuple(self._load_store(engine).get("Feature", {}).values())
+        tuple(self._load_store(engine).get("Feature", {}).values())
         return PhaseResult("list", time.perf_counter() - start, 1)
 
-    def _prepare_graph(self, engine: Any, workload: WorkloadPlan, feature_ids: list[str]) -> list[str]:
+    def _prepare_graph(self, engine: Any, workload: WorkloadPlan, feature_ids: list[str]) -> list[str]:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         claim_ids: list[str] = []
         evidence_ids: list[str] = []
         test_ids: list[str] = []
@@ -716,7 +715,7 @@ class CompiledTigrstoreRunner:
             self._put_compiled_entity(engine, "features", feature_id, feature)
         return test_ids
 
-    def _traverse_children(self, engine: Any, feature_ids: list[str]) -> PhaseResult:
+    def _traverse_children(self, engine: Any, feature_ids: list[str]) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
         for feature_id in feature_ids:
             feature = self._get_compiled_entity(engine, "features", feature_id)
@@ -728,7 +727,7 @@ class CompiledTigrstoreRunner:
                     self._get_compiled_entity(engine, "evidences", evidence_id)
         return PhaseResult("traverse_children", time.perf_counter() - start, len(feature_ids))
 
-    def _traverse_parents(self, engine: Any, test_ids: list[str]) -> PhaseResult:
+    def _traverse_parents(self, engine: Any, test_ids: list[str]) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
         for test_id in test_ids:
             test = self._get_compiled_entity(engine, "tests", test_id)
@@ -743,7 +742,7 @@ class CompiledTigrstoreRunner:
     def _entity_key(self, family: str, entity_id: str) -> str:
         return f"entity/{family}/{entity_id}"
 
-    def _put_compiled_entity(self, engine: Any, family: str, entity_id: str, doc: dict[str, Any]) -> None:
+    def _put_compiled_entity(self, engine: Any, family: str, entity_id: str, doc: dict[str, Any]) -> None:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         from tigrstore.versioning import SequenceLatest
 
         compiled = engine.compiled_store
@@ -770,7 +769,7 @@ class CompiledTigrstoreRunner:
                 compiled.secondary_index.add("implementation_status", status, entity_id)
         self._search_add(compiled, key, entity_id, doc)
 
-    def _get_compiled_entity(self, engine: Any, family: str, entity_id: str) -> dict[str, Any]:
+    def _get_compiled_entity(self, engine: Any, family: str, entity_id: str) -> dict[str, Any]:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         compiled = engine.compiled_store
         key = self._entity_key(family, entity_id)
         payload = None
@@ -788,14 +787,14 @@ class CompiledTigrstoreRunner:
             return deepcopy(value)
         return json.loads(payload.decode("utf-8"))
 
-    def _load_store(self, engine: Any) -> dict[str, dict[str, object]]:
+    def _load_store(self, engine: Any) -> dict[str, dict[str, object]]:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         return engine.load_namespace_store("bench")
 
     @staticmethod
     def _family_model_name(family: str) -> str:
         return {"features": "Feature", "claims": "Claim", "tests": "Test", "evidences": "Evidence"}[family]
 
-    def _search_add(self, compiled: Any, key: str, entity_id: str, doc: dict[str, Any]) -> None:
+    def _search_add(self, compiled: Any, key: str, entity_id: str, doc: dict[str, Any]) -> None:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         if self.search_slug == "prefix-search" and hasattr(compiled.search, "add"):
             compiled.search.add(key)
             return
@@ -808,7 +807,7 @@ class CompiledTigrstoreRunner:
                 if status:
                     field_values.setdefault("implementation_status", {}).setdefault(status, set()).add(entity_id)
 
-    def _search(self, engine: Any) -> PhaseResult:
+    def _search(self, engine: Any) -> PhaseResult:  # noqa: ANN401 - Benchmark adapters accept multiple backend types.
         start = time.perf_counter()
         compiled = engine.compiled_store
         if self.search_slug == "prefix-search":

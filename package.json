@@ -3,8 +3,11 @@
   "author": "Jacob Stewart <jacob@swarmauri.com>",
   "private": true,
   "scripts": {
-    "build:lineage-graph": "npm --prefix packages/ssot-lineage-graph run build",
-    "test:lineage-graph": "npm --prefix packages/ssot-lineage-graph test",
-    "verify:lineage-graph-vendor": "npm --prefix packages/ssot-lineage-graph run verify:vendor"
-  }
+    "build:lineage-graph": "pnpm --dir pkgs/010-views/ssot-lineage-graph run build",
+    "test:lineage-graph": "pnpm --dir pkgs/010-views/ssot-lineage-graph test",
+    "verify:lineage-graph-vendor": "pnpm --dir pkgs/010-views/ssot-lineage-graph run verify:vendor",
+    "test": "pnpm run test:lineage-graph && pnpm run verify:lineage-graph-vendor",
+    "build": "pnpm run build:lineage-graph"
+  },
+  "packageManager": "pnpm@10.28.0"
 }

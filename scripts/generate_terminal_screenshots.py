@@ -1,13 +1,17 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
-from _screenshot_common import CLI_ASSET_ROOT, DEFAULT_REPO, PROJECT_ROOT, TUI_ASSET_ROOT, bootstrap_paths
+from _screenshot_common import (
+    CLI_ASSET_ROOT,
+    DEFAULT_REPO,
+    PROJECT_ROOT,
+    TUI_ASSET_ROOT,
+    bootstrap_paths,
+)
 from generate_cli_screenshots import capture_cli_screenshots
 from generate_tui_screenshots import capture_tui_screenshots
-
 
 bootstrap_paths()
 

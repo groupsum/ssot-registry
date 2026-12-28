@@ -7,9 +7,8 @@ from pathlib import Path
 from scripts.generate_cli_surface_manifest import generate_manifest
 from tests.helpers import PROJECT_ROOT, run_cli, temp_repo_from_fixture
 
-
 MANIFEST_PATH = PROJECT_ROOT / "tests" / "fixtures" / "cli_surface_manifest.json"
-README_PATH = PROJECT_ROOT / "pkgs" / "ssot-cli" / "README.md"
+README_PATH = PROJECT_ROOT / "pkgs" / "050-cli" / "ssot-cli" / "GUIDE.md"
 
 
 class CliSurfaceContractTests(unittest.TestCase):

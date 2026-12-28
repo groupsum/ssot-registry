@@ -6,6 +6,7 @@ from pathlib import Path
 from ssot_registry.api import export_graph, export_registry
 from ssot_registry.util.jcs import assert_jcs_canonical_text, dump_jcs_json
 from ssot_registry.util.jsonio import save_json
+
 from tests.helpers import run_cli, temp_repo_from_fixture, workspace_tempdir
 
 
@@ -15,7 +16,7 @@ def _assert_canonical_json(path: Path) -> None:
     assert text == dump_jcs_json(json.loads(text))
 
 
-def test_inserted_json_is_canonicalized_before_persistence():
+def test_inserted_json_is_canonicalized_before_persistence() -> None:
     with workspace_tempdir() as temp_dir:
         target = Path(temp_dir) / ".ssot" / "reports" / "inserted.json"
         payload = {
@@ -31,7 +32,7 @@ def test_inserted_json_is_canonicalized_before_persistence():
         )
 
 
-def test_generated_json_artifacts_use_canonical_source_form():
+def test_generated_json_artifacts_use_canonical_source_form() -> None:
     temp_dir = temp_repo_from_fixture("repo_valid")
     try:
         repo = Path(temp_dir.name) / "repo"
