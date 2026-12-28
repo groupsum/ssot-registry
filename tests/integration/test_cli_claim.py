@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from ssot_registry.util.jsonio import save_json
+
 from tests.helpers import run_cli, temp_repo_from_fixture
 
 
@@ -149,6 +151,94 @@ class CliClaimSurfaceTests(unittest.TestCase):
         delete = run_cli("claim", "delete", str(repo), "--id", "clm:cli.generated.t1")
         self.assertEqual(delete.returncode, 0, delete.stderr)
         self.assertTrue(json.loads(delete.stdout)["passed"])
+
+
+    def test_tier_gate_default_policy_accepts_null(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+
+        baseline = run_cli("claim", "evaluate", str(repo), "--include-tier-gate")
+        self.assertEqual(baseline.returncode, 0, baseline.stderr or baseline.stdout)
+        expected = json.loads(baseline.stdout)
+        self.assertTrue(expected["passed"])
+        self.assertTrue(expected["claims"])
+        self.assertTrue(expected["claims"][0]["tier_gate"]["checks"]["t3_gate"])
+
+        without_gate = run_cli("claim", "evaluate", str(repo))
+        self.assertEqual(without_gate.returncode, 0, without_gate.stderr)
+
+        for policy in (None, {}):
+            with self.subTest(policy=policy):
+                registry["guard_policies"]["claim_tier_gates"] = policy
+                save_json(path, registry)
+                validate = run_cli("validate", str(repo))
+                self.assertEqual(validate.returncode, 0, validate.stderr or validate.stdout)
+                self.assertTrue(json.loads(validate.stdout)["passed"])
+                result = run_cli("claim", "evaluate", str(repo), "--include-tier-gate")
+                self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
+                self.assertEqual(json.loads(result.stdout), expected)
+                plain = run_cli("claim", "evaluate", str(repo))
+                self.assertEqual(plain.returncode, 0, plain.stderr)
+                self.assertEqual(json.loads(plain.stdout), json.loads(without_gate.stdout))
+
+    def test_tier_gate_rejects_malformed_policy(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+
+        field = "guard_policies.claim_tier_gates"
+        for policy, location in (
+            ([], field),
+            (False, field),
+            ("invalid", field),
+            ({"t4": None}, f"{field}.t4"),
+            ({"t4": []}, f"{field}.t4"),
+            ({"t4": {"require_t3": None}}, f"{field}.t4.require_t3"),
+            ({"t4": {"require_t3": 0}}, f"{field}.t4.require_t3"),
+            ({"t4": {"require_t3": "false"}}, f"{field}.t4.require_t3"),
+        ):
+            with self.subTest(policy=policy):
+                registry["guard_policies"]["claim_tier_gates"] = policy
+                save_json(path, registry)
+                result = run_cli("claim", "evaluate", str(repo), "--include-tier-gate")
+                self.assertEqual(result.returncode, 1, result.stderr or result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+                payload = json.loads(result.stdout)
+                self.assertFalse(payload["passed"])
+                self.assertIn(location, payload["error"])
+                validate = run_cli("validate", str(repo))
+                self.assertEqual(validate.returncode, 1, validate.stderr or validate.stdout)
+                self.assertIn(payload["error"], json.loads(validate.stdout)["failures"])
+                plain = run_cli("claim", "evaluate", str(repo))
+                self.assertEqual(plain.returncode, 0, plain.stderr or plain.stdout)
+                self.assertTrue(json.loads(plain.stdout)["passed"])
+
+    def test_tier_gate_respects_configured_t4_policy(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        # A T4 claim with T3 evidence exercises whether the T3 checks run.
+        registry["claims"][0]["tier"] = "T4"
+
+        for require_t3 in (True, False):
+            with self.subTest(require_t3=require_t3):
+                registry["guard_policies"]["claim_tier_gates"] = {"t4": {"require_t3": require_t3}}
+                save_json(path, registry)
+                result = run_cli("claim", "evaluate", str(repo), "--include-tier-gate")
+                self.assertEqual(result.returncode, 1, result.stderr or result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+                report = json.loads(result.stdout)["claims"][0]["tier_gate"]
+                self.assertFalse(report["passed"])
+                self.assertEqual(report["requested_tier"], "T4")
+                self.assertEqual("t3_passed_release_evidence" in report["checks"], require_t3)
+                self.assertIn("t4_gate", report["checks"])
 
 
 if __name__ == "__main__":

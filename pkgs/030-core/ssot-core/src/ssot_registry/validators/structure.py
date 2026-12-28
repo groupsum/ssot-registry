@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ssot_registry.model.claim_policy import t4_requires_t3
 from ssot_registry.model.enums import (
     ASSURANCE_ORIGINS,
     BOUNDARY_STATUSES,
@@ -30,6 +31,7 @@ from ssot_registry.model.registry import (
     REPO_KINDS,
     legacy_repo_kinds_allowed,
 )
+from ssot_registry.util.errors import ValidationError
 
 EXTERNAL_VALIDATION_MODES = {
     "external-authored-internal-run",
@@ -408,6 +410,11 @@ def validate_structure(registry: dict[str, Any], index: dict[str, dict[str, dict
     guard_policies = registry.get("guard_policies")
     if not isinstance(guard_policies, dict):
         failures.append("guard_policies must be an object")
+    else:
+        try:
+            t4_requires_t3(guard_policies.get("claim_tier_gates"))
+        except ValidationError as exc:
+            failures.append(str(exc))
 
     validators = {
         "features": _validate_feature,
