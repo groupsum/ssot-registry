@@ -1,0 +1,1 @@
+{"claim_ids":["clm:cert.091.t1","clm:document.inline-body-normalization.t0"],"corpus":".ssot/evidence/regression-2026-12/corpus.json","corpus_sha256":"10f0294f4e5a050a9fb41b405a34eb960135bbbef64152a997b0fdd1ec892492","evidence_id":"evd:cert.091.report","passed":true,"test_ids":["tst:cert.091"],"tier":"T1"}
