@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import re
 from typing import Any
 
 from ssot_registry.util.jcs import dump_jcs_json
@@ -125,6 +126,8 @@ def _render_toml(payload: object) -> str:
     scalars: list[str] = []
     nested: list[tuple[str, Any]] = []
     for key, value in payload.items():
+        if not re.fullmatch(r"[A-Za-z0-9_-]+", key):
+            key = json.dumps(key, ensure_ascii=False).replace("\x7f", r"\u007f")
         if isinstance(value, dict) or isinstance(value, list) and value and all(isinstance(item, dict) for item in value):
             nested.append((key, value))
         else:
