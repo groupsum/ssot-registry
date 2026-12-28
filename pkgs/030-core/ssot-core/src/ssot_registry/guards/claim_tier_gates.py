@@ -6,6 +6,7 @@ from typing import Any
 
 from ssot_contracts.values import strings
 
+from ssot_registry.model.claim_policy import t4_requires_t3
 from ssot_registry.model.enums import CLAIM_TIER_RANK
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
 
@@ -254,6 +255,7 @@ def evaluate_claim_tier_gate(
     repo_root: str | Path | None = None,
     policy: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    require_t3_for_t4 = t4_requires_t3(policy)
     requested = requested_tier or str(claim.get("tier", "T0"))
     root = Path(repo_root) if repo_root is not None else None
     checks: dict[str, bool] = {}
@@ -296,8 +298,6 @@ def evaluate_claim_tier_gate(
         if not checks["t2_gate"]:
             failures.extend(t2_failures)
 
-    t4_policy = (policy or {}).get("t4", {}) if isinstance(policy, dict) else {}
-    require_t3_for_t4 = bool(t4_policy.get("require_t3", True))
     should_evaluate_t3 = CLAIM_TIER_RANK[requested] >= CLAIM_TIER_RANK["T3"] and not (
         requested == "T4" and not require_t3_for_t4
     )

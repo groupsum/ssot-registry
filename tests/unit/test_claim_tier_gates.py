@@ -2,8 +2,10 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
 from ssot_contracts.values import record, records, string
 from ssot_registry.guards.claim_tier_gates import evaluate_claim_tier_gate
+from ssot_registry.util.errors import ValidationError
 
 
 def _base_registry(tmp_path: Path, *, claim_tier: str = "T1", evidence_tier: str = "T1") -> dict[str, object]:
@@ -98,6 +100,16 @@ def _index(registry: dict[str, object]) -> dict[str, dict[str, dict[str, object]
         section: {string(row["id"]): row for row in records(registry[section])}
         for section in sections
     }
+
+
+@pytest.mark.parametrize("value", [None, 0, 1, "", "false", [], {}])
+def test_malformed_t4_policy_cannot_waive_t3(tmp_path: Path, value: object) -> None:
+    registry = _base_registry(tmp_path, claim_tier="T4")
+    with pytest.raises(ValidationError, match=r"guard_policies\.claim_tier_gates\.t4\.require_t3 must be a boolean"):
+        evaluate_claim_tier_gate(
+            registry, records(registry["claims"])[0], _index(registry),
+            repo_root=tmp_path, policy={"t4": {"require_t3": value}},
+        )
 
 
 def test_t1_gate_accepts_passing_project_evidence(tmp_path: Path) -> None:

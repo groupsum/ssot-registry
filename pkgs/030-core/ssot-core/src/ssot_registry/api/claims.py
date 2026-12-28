@@ -6,7 +6,7 @@ from ssot_contracts.values import record, strings
 
 from ssot_registry.guards.claim_closure import evaluate_claim_guard
 from ssot_registry.guards.claim_tier_gates import evaluate_claim_tier_gate
-from ssot_registry.util.errors import ValidationError
+from ssot_registry.model.claim_policy import claim_tier_policy
 from ssot_registry.validators.identity import build_index
 
 from .load import load_registry
@@ -31,14 +31,7 @@ def evaluate_claims(path: str | Path, claim_id: str | None = None, *, include_ti
         else [index["claims"][entity_id] for entity_id in sorted(index["claims"])]
     )
     policies = record(registry.get("guard_policies", {}))
-    tier_policy = None
-    if include_tier_gate:
-        raw_policy = policies.get("claim_tier_gates")
-        if raw_policy is not None:
-            try:
-                tier_policy = record(raw_policy)
-            except TypeError as exc:
-                raise ValidationError("guard_policies.claim_tier_gates must be a JSON object or null") from exc
+    tier_policy = claim_tier_policy(policies.get("claim_tier_gates")) if include_tier_gate else None
     reports = []
     for claim in selected:
         report = evaluate_claim_guard(claim, index, policies)

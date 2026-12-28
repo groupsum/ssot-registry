@@ -184,14 +184,24 @@ class CliClaimSurfaceTests(unittest.TestCase):
                 self.assertEqual(plain.returncode, 0, plain.stderr)
                 self.assertEqual(json.loads(plain.stdout), json.loads(without_gate.stdout))
 
-    def test_tier_gate_rejects_non_object_policy(self) -> None:
+    def test_tier_gate_rejects_malformed_policy(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)
         repo = Path(temp_dir.name) / "repo"
         path = repo / ".ssot" / "registry.json"
         registry = json.loads(path.read_text(encoding="utf-8"))
 
-        for policy in ([], False, "invalid"):
+        field = "guard_policies.claim_tier_gates"
+        for policy, location in (
+            ([], field),
+            (False, field),
+            ("invalid", field),
+            ({"t4": None}, f"{field}.t4"),
+            ({"t4": []}, f"{field}.t4"),
+            ({"t4": {"require_t3": None}}, f"{field}.t4.require_t3"),
+            ({"t4": {"require_t3": 0}}, f"{field}.t4.require_t3"),
+            ({"t4": {"require_t3": "false"}}, f"{field}.t4.require_t3"),
+        ):
             with self.subTest(policy=policy):
                 registry["guard_policies"]["claim_tier_gates"] = policy
                 save_json(path, registry)
@@ -200,7 +210,10 @@ class CliClaimSurfaceTests(unittest.TestCase):
                 self.assertNotIn("Traceback", result.stderr)
                 payload = json.loads(result.stdout)
                 self.assertFalse(payload["passed"])
-                self.assertIn("guard_policies.claim_tier_gates", payload["error"])
+                self.assertIn(location, payload["error"])
+                validate = run_cli("validate", str(repo))
+                self.assertEqual(validate.returncode, 1, validate.stderr or validate.stdout)
+                self.assertIn(payload["error"], json.loads(validate.stdout)["failures"])
                 plain = run_cli("claim", "evaluate", str(repo))
                 self.assertEqual(plain.returncode, 0, plain.stderr or plain.stdout)
                 self.assertTrue(json.loads(plain.stdout)["passed"])
