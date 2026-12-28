@@ -4,6 +4,7 @@ import json
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import string
 from ssot_registry.api import export_graph, export_lineage_graph
 from ssot_registry.api.graph import _lineage_payload
 from ssot_registry.graph.export_dot import build_graph_dot
@@ -19,7 +20,7 @@ class GraphExportTests(unittest.TestCase):
         repo = Path(temp_dir.name) / "repo"
         result = export_graph(repo, output_format="json")
         self.assertTrue(result["passed"])
-        payload = json.loads(Path(result["output_path"]).read_text(encoding="utf-8"))
+        payload = json.loads(Path(string(result["output_path"])).read_text(encoding="utf-8"))
         node_ids = {node["id"] for node in payload["nodes"]}
         self.assertIn("feat:rfc.9000.connection-migration", node_ids)
         feature_node = next(node for node in payload["nodes"] if node["id"] == "feat:rfc.9000.connection-migration")
@@ -32,7 +33,7 @@ class GraphExportTests(unittest.TestCase):
         repo = Path(temp_dir.name) / "repo"
         result = export_graph(repo, output_format="dot")
         self.assertTrue(result["passed"])
-        dot_text = Path(result["output_path"]).read_text(encoding="utf-8")
+        dot_text = Path(string(result["output_path"])).read_text(encoding="utf-8")
         self.assertIn("digraph ssot_registry", dot_text)
         self.assertIn("feat:rfc.9000.connection-migration", dot_text)
 
@@ -43,7 +44,7 @@ class GraphExportTests(unittest.TestCase):
         result = export_lineage_graph(repo)
         self.assertTrue(result["passed"])
         self.assertEqual(result["format"], "html")
-        html = Path(result["output_path"]).read_text(encoding="utf-8")
+        html = Path(string(result["output_path"])).read_text(encoding="utf-8")
         self.assertIn("<title>SSOT Lineage Graph</title>", html)
         self.assertIn("SSOT Lineage", html)
         self.assertIn("Interactive Viewer", html)

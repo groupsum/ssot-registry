@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import array
 from ssot_registry.api import (
     get_document,
     list_entities,
@@ -121,7 +122,7 @@ class WorkspaceProvider:
         )
 
     def validate(self, path: str | Path) -> ValidationSummary:
-        return self.build_validation_summary(validate_registry(path))
+        return self.build_validation_summary(dict(validate_registry(path)))
 
 
 class BridgeActionProvider:
@@ -194,7 +195,7 @@ class BridgeActionProvider:
             payload = list_entities(repo_path, section)
             return _preview_json(payload)
         _, _, registry = load_registry(repo_path)
-        for row in registry.get(section, []):
+        for row in array(registry.get(section, [])):
             if isinstance(row, dict) and row.get("id") == entity_id:
                 return _preview_json(row)
         return f"{entity_id} not found in {section}"

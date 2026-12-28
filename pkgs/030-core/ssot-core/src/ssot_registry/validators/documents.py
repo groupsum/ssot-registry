@@ -105,7 +105,8 @@ def validate_document_rows(
             reservation_rows = []
 
         for entity_id, row in rows.items():
-            expected_id = normalize_document_id(kind, row.get("number")) if isinstance(row.get("number"), int) else None
+            number = row.get("number")
+            expected_id = normalize_document_id(kind, number) if isinstance(number, int) else None
             prefix = f"{section}.{entity_id}"
             for field_name in (
                 "number",

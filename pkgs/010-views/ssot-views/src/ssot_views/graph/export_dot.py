@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from .export_json import build_graph_json
 
 
@@ -7,7 +9,7 @@ def _dot_escape(value: str) -> str:
     return value.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "")
 
 
-def build_graph_dot(registry: dict[str, object]) -> str:
+def build_graph_dot(registry: Mapping[str, object]) -> str:
     graph = build_graph_json(registry)
     lines = ["digraph ssot_registry {"]
     for node in graph["nodes"]:

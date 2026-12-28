@@ -5,6 +5,8 @@ import hashlib
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import record, records
+
 from ssot_registry.util.fs import sha256_path
 from ssot_registry.util.jcs import dump_jcs_json
 from ssot_registry.util.jsonio import save_json
@@ -80,7 +82,7 @@ def build_source_snapshot(
     output: str | Path | None = None,
 ) -> dict[str, Any]:
     registry_path, repo_root, registry = load_registry(path)
-    selected_release_id = release_id or registry.get("program", {}).get("active_release_id")
+    selected_release_id = release_id or record(registry.get("program", {})).get("active_release_id")
     file_paths = resolve_snapshot_paths(repo_root, registry, path_policy=path_policy, extra_paths=extra_paths)
     file_hashes = {relative_path: sha256_path(repo_root / relative_path) for relative_path in file_paths}
     snapshot = {
@@ -105,7 +107,7 @@ def build_artifact_manifest(
     output: str | Path | None = None,
 ) -> dict[str, Any]:
     _registry_path, repo_root, registry = load_registry(path)
-    selected_release_id = release_id or registry.get("program", {}).get("active_release_id")
+    selected_release_id = release_id or record(registry.get("program", {})).get("active_release_id")
     seen_ids: set[str] = set()
     failures: list[str] = []
     rows: list[dict[str, Any]] = []
@@ -153,7 +155,7 @@ def build_local_evidence_bundle(
     output: str | Path | None = None,
 ) -> dict[str, Any]:
     _registry_path, repo_root, registry = load_registry(path)
-    selected_release_id = str(release_id or registry.get("program", {}).get("active_release_id"))
+    selected_release_id = str(release_id or record(registry.get("program", {})).get("active_release_id"))
     releases = _lookup(registry, "releases")
     claims = _lookup(registry, "claims")
     tests = _lookup(registry, "tests")
@@ -190,7 +192,7 @@ def verify_local_release(
     blocking: bool = False,
 ) -> dict[str, Any]:
     registry_path, repo_root, registry = load_registry(path)
-    selected_release_id = str(release_id or registry.get("program", {}).get("active_release_id"))
+    selected_release_id = str(release_id or record(registry.get("program", {})).get("active_release_id"))
     failures: list[str] = []
     validation = validate_registry(registry_path)
     if not validation["passed"]:
@@ -203,7 +205,7 @@ def verify_local_release(
     from .workspace_proof import verify_components, verify_owned_certification
 
     frozen_documents = {}
-    release = next((row for row in registry["releases"] if row["id"] == selected_release_id), None)
+    release = next((row for row in records(registry["releases"]) if row["id"] == selected_release_id), None)
     if release is not None:
         try:
             frozen_documents = verify_release_documents(repo_root, registry, release_boundary_ids(release))

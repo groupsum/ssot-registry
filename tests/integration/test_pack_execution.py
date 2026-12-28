@@ -7,6 +7,7 @@ from typing import Any
 from unittest.mock import patch
 
 import pytest
+from ssot_contracts.values import record, records, strings
 from ssot_pack_contracts import InvalidPackManifestError, load_pack_manifest
 from ssot_registry.api.load import load_registry
 from ssot_registry.api.pack_execution import compose_pack, run_pack
@@ -61,14 +62,14 @@ def test_inherited_proof_graph(provider: Provider) -> None:
     with compose_pack(name, pin=pin) as folder:
         assert validate_registry(folder)["passed"]
         registry = load_registry(folder)[2]
-        (feature,) = registry["features"]
-        (spec,) = [row for row in registry["specs"] if row["id"] in feature["spec_ids"]]
+        (feature,) = records(registry["features"])
+        (spec,) = [row for row in records(registry["specs"]) if row["id"] in strings(feature["spec_ids"])]
         assert spec["source_document_id"] == "spc:0001"
         assert spec["adr_ids"] != ["adr:0001"]
         assert feature["claim_ids"] == ["clm:proof"]
-        assert registry["tests"][0]["execution"]["argv"] == ["python", "-I", "-m", name]
-        assert registry["evidence"][0]["status"] == "planned"
-        assert registry["claims"][0]["test_ids"] == ["tst:proof"]
+        assert record(records(registry["tests"])[0]["execution"])["argv"] == ["python", "-I", "-m", name]
+        assert records(registry["evidence"])[0]["status"] == "planned"
+        assert records(registry["claims"])[0]["test_ids"] == ["tst:proof"]
     assert not folder.exists()
 
 

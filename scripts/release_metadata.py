@@ -5,21 +5,13 @@ import argparse
 import json
 import re
 import sys
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import NotRequired, TypedDict
 
-try:
-    from packaging.specifiers import SpecifierSet
-    from packaging.version import Version
-except ModuleNotFoundError:  # pragma: no cover
-    try:
-        from setuptools._vendor.packaging.specifiers import SpecifierSet
-        from setuptools._vendor.packaging.version import Version
-    except ModuleNotFoundError:  # pragma: no cover
-        from pip._vendor.packaging.specifiers import SpecifierSet
-        from pip._vendor.packaging.version import Version
-
-import tomllib
+from packaging.specifiers import SpecifierSet
+from packaging.version import Version
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CORE_PACKAGES = ("ssot-contracts", "ssot-views", "ssot-codegen", "ssot-core")
@@ -169,8 +161,31 @@ def expected_dependency_specs(
     }
 
 
-def collect_metadata() -> dict[str, object]:
-    packages: dict[str, dict[str, object]] = {}
+class PackageMetadata(TypedDict):
+    name: str
+    project_path: str
+    workflow: str
+    pypi_url: str
+    version: str
+    tag: str
+    dependencies: dict[str, str]
+    group: str
+    requires_python: str
+
+
+class ReleaseMetadata(TypedDict):
+    release_order: list[str]
+    npm_release_order: list[str]
+    core_packages: list[str]
+    supported_python: str
+    packages: dict[str, PackageMetadata]
+    npm_packages: dict[str, dict[str, object]]
+    selected_targets: NotRequired[list[str]]
+    selected_npm_targets: NotRequired[list[str]]
+
+
+def collect_metadata() -> ReleaseMetadata:
+    packages: dict[str, PackageMetadata] = {}
     for package_name, info in PACKAGE_INFOS.items():
         pyproject = _load_pyproject(package_name)
         version = pyproject["project"]["version"]
@@ -261,7 +276,7 @@ def resolve_npm_targets(train: str, selected_packages: str | None) -> list[str]:
 
 def validate_train(train: str, selected_packages: str | None) -> dict[str, object]:
     metadata = collect_metadata()
-    packages = metadata["packages"]  # type: ignore[assignment]
+    packages = metadata["packages"]
     assert isinstance(packages, dict)
     targets = resolve_targets(train, selected_packages)
     npm_targets = resolve_npm_targets(train, selected_packages)
@@ -271,13 +286,13 @@ def validate_train(train: str, selected_packages: str | None) -> dict[str, objec
     if ordered_targets != targets:
         raise ValueError("Selected packages must follow canonical release order.")
 
-    core_versions = {packages[name]["version"] for name in LOCKSTEP_PACKAGES}  # type: ignore[index]
+    core_versions = {packages[name]["version"] for name in LOCKSTEP_PACKAGES}
     if len(core_versions) != 1:
         raise ValueError("Lockstep packages are not in version alignment.")
     core_version = next(iter(core_versions))
 
-    pack_contracts_version = packages["ssot-pack-contracts"]["version"]  # type: ignore[index]
-    registry_version = packages["ssot-registry"]["version"]  # type: ignore[index]
+    pack_contracts_version = packages["ssot-pack-contracts"]["version"]
+    registry_version = packages["ssot-registry"]["version"]
     assert isinstance(pack_contracts_version, str)
     assert isinstance(registry_version, str)
     if Version(pack_contracts_version).release > Version(registry_version).release:
@@ -289,7 +304,7 @@ def validate_train(train: str, selected_packages: str | None) -> dict[str, objec
     dependency_specs = expected_dependency_specs(core_version)
     for package_name in CORE_PACKAGES[1:]:
         expectations = dependency_specs[package_name]
-        actual_dependencies = packages[package_name]["dependencies"]  # type: ignore[index]
+        actual_dependencies = packages[package_name]["dependencies"]
         assert isinstance(actual_dependencies, dict)
         for dependency_name, expected_value in expectations.items():
             actual_value = actual_dependencies.get(dependency_name)
@@ -298,7 +313,7 @@ def validate_train(train: str, selected_packages: str | None) -> dict[str, objec
                     f"{package_name} dependency mismatch for {dependency_name}: expected {expected_value!r}, got {actual_value!r}"
                 )
     for package_name in ("ssot-cli", "ssot-mcp", "ssot-tui"):
-        actual_dependencies = packages[package_name]["dependencies"]  # type: ignore[index]
+        actual_dependencies = packages[package_name]["dependencies"]
         assert isinstance(actual_dependencies, dict)
         dependency_names = tuple(dependency_specs[package_name])
         for dependency_name in dependency_names:
@@ -333,7 +348,7 @@ def validate_train(train: str, selected_packages: str | None) -> dict[str, objec
                 )
 
     for package_name in targets:
-        dependencies = packages[package_name]["dependencies"]  # type: ignore[index]
+        dependencies = packages[package_name]["dependencies"]
         assert isinstance(dependencies, dict)
         for dependency_name in dependencies:
             if dependency_name in targets and order_positions[dependency_name] > order_positions[package_name]:
@@ -390,12 +405,12 @@ def main() -> int:
 
     if args.command == "version":
         payload = collect_metadata()
-        print(payload["packages"][args.package]["version"])  # type: ignore[index]
+        print(payload["packages"][args.package]["version"])
         return 0
 
     if args.command == "tag":
         payload = collect_metadata()
-        print(payload["packages"][args.package]["tag"])  # type: ignore[index]
+        print(payload["packages"][args.package]["tag"])
         return 0
 
     if args.command == "targets":

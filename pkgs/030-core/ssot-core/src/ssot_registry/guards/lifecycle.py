@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ssot_contracts.values import record, strings
+
 
 def evaluate_feature_lifecycle_transition_guard(
     registry: dict[str, object],
@@ -21,7 +23,8 @@ def evaluate_feature_lifecycle_transition_guard(
             "warnings": [],
         }
 
-    lifecycle_policy = registry.get("guard_policies", {}).get("lifecycle", {})
+    policies = record(registry.get("guard_policies", {}))
+    lifecycle_policy = record(policies.get("lifecycle", {}))
     replacement_feature_ids = replacement_feature_ids or []
 
     if (target_stage in {"deprecated", "obsolete"} and lifecycle_policy.get("require_replacement_or_note_for_deprecation", True)) and (not replacement_feature_ids and not note):
@@ -29,9 +32,9 @@ def evaluate_feature_lifecycle_transition_guard(
             f"Feature {feature_id} transition to {target_stage} requires replacement_feature_ids or a note"
         )
 
-    active_boundary_id = registry.get("program", {}).get("active_boundary_id")
+    active_boundary_id = record(registry.get("program", {})).get("active_boundary_id")
     active_boundary = index["boundaries"].get(active_boundary_id)
-    active_feature_ids = set(active_boundary.get("feature_ids", [])) if active_boundary else set()
+    active_feature_ids = set(strings(active_boundary.get("feature_ids", []))) if active_boundary else set()
 
     if (lifecycle_policy.get("forbid_obsolete_or_removed_in_active_boundary", True)) and (target_stage in {"obsolete", "removed"} and feature_id in active_feature_ids):
         failures.append(

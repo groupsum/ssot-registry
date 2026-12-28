@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import record, strings
+
 from ssot_registry.guards.claim_closure import evaluate_claim_guard
 from ssot_registry.guards.claim_tier_gates import evaluate_claim_tier_gate
 from ssot_registry.validators.identity import build_index
@@ -27,9 +29,10 @@ def evaluate_claims(path: str | Path, claim_id: str | None = None, *, include_ti
         if claim_id is not None
         else [index["claims"][entity_id] for entity_id in sorted(index["claims"])]
     )
+    policies = record(registry.get("guard_policies", {}))
     reports = []
     for claim in selected:
-        report = evaluate_claim_guard(claim, index, registry.get("guard_policies", {}))
+        report = evaluate_claim_guard(claim, index, policies)
         if include_tier_gate:
             report["tier_gate"] = evaluate_claim_tier_gate(
                 registry,
@@ -37,15 +40,15 @@ def evaluate_claims(path: str | Path, claim_id: str | None = None, *, include_ti
                 index,
                 str(claim.get("tier", "T0")),
                 repo_root=repo_root,
-                policy=registry.get("guard_policies", {}).get("claim_tier_gates", {}),
+                policy=record(policies.get("claim_tier_gates", {})),
             )
         reports.append(report)
-    all_failures = failures + [failure for report in reports for failure in report["failures"]]
+    all_failures = failures + [failure for report in reports for failure in strings(report["failures"])]
     if include_tier_gate:
         all_failures.extend(
             failure
             for report in reports
-            for failure in report.get("tier_gate", {}).get("failures", [])
+            for failure in strings(record(report.get("tier_gate", {})).get("failures", []))
         )
     return {
         "passed": not all_failures,

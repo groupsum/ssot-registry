@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import records, string
+
 from ssot_registry.model.enums import ASSURANCE_ENTITY_SECTIONS
 from ssot_registry.util.errors import ValidationError
 
@@ -60,7 +62,7 @@ def sync_origin_assurance_rows(
         unchanged[section] = []
         blocked[section] = []
         source_rows = _origin_rows(source_registry, section)
-        target_rows = registry.setdefault(section, [])
+        target_rows = records(registry.setdefault(section, []))
         target_by_id = {
             row["id"]: row for row in target_rows if isinstance(row, dict) and isinstance(row.get("id"), str)
         }
@@ -82,7 +84,7 @@ def sync_origin_assurance_rows(
                 target_row.clear()
                 target_row.update(deepcopy(source_row))
         if not dry_run:
-            registry[section] = sorted(target_rows, key=lambda row: row.get("id", ""))
+            registry[section] = sorted(target_rows, key=lambda row: string(row.get("id", "")))
 
     failures = [f"{section}.{entity_id} conflicts with a non-ssot-origin row" for section, ids in blocked.items() for entity_id in ids]
     if failures:

@@ -4,6 +4,7 @@ import unittest
 from copy import deepcopy
 from pathlib import Path
 
+from ssot_contracts.values import records
 from ssot_registry.api.origin import sync_origin_assurance_rows
 from ssot_registry.api.upgrade import migrate_v0_4_0_to_v0_5_0
 from ssot_registry.api.validate import validate_registry_document
@@ -79,7 +80,7 @@ class AssuranceOriginModelTests(unittest.TestCase):
         self.addCleanup(temp_dir.cleanup)
         repo_root = Path(temp_dir.name)
         registry = _repo_with_assurance()
-        registry["features"][0]["origin"] = "ssot-core"
+        records(registry["features"])[0]["origin"] = "ssot-core"
 
         report = validate_registry_document(registry, repo_root / ".ssot" / "registry.json", repo_root)
 
@@ -90,7 +91,7 @@ class AssuranceOriginModelTests(unittest.TestCase):
         registry = _repo_with_assurance(repo_kind="ssot-core")
         registry["schema_version"] = "0.4.0"
         for section in ("features", "tests", "claims", "evidence"):
-            for row in registry[section]:
+            for row in records(registry[section]):
                 row.pop("origin", None)
 
         migrated = migrate_v0_4_0_to_v0_5_0(registry, Path("."), previous_version="0.2.10", target_version="0.5.0")
@@ -116,10 +117,10 @@ class AssuranceOriginModelTests(unittest.TestCase):
         save_registry_unchecked(target_path, target)
 
         source = deepcopy(target)
-        source["features"][0]["id"] = "feat:origin.shared"
-        source["features"][0]["origin"] = "ssot-origin"
-        source["features"][0]["claim_ids"] = []
-        source["features"][0]["test_ids"] = []
+        records(source["features"])[0]["id"] = "feat:origin.shared"
+        records(source["features"])[0]["origin"] = "ssot-origin"
+        records(source["features"])[0]["claim_ids"] = []
+        records(source["features"])[0]["test_ids"] = []
         source["tests"] = []
         source["claims"] = []
         source["evidence"] = []

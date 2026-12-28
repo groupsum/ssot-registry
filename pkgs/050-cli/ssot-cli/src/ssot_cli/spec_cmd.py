@@ -152,7 +152,7 @@ def run_get(args: argparse.Namespace) -> dict[str, object]:
     return get_document(args.path, "spec", args.id)
 
 
-def run_list(args: argparse.Namespace) -> dict[str, object]:
+def run_list(args: argparse.Namespace) -> list[dict[str, object]]:
     return list_documents(args.path, "spec", ids=args.ids)
 
 

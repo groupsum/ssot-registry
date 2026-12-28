@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import string
+
 from ssot_registry.model.enums import CLAIM_TIER_RANK
 from ssot_registry.util.errors import GuardError, ValidationError
 from ssot_registry.util.jsonio import save_json
@@ -196,11 +198,11 @@ def _ensure_t1_evidence_row(
     row["test_ids"] = _dedupe_preserve([*linked_test_ids, *_ensure_list(row, "test_ids")])
     for claim in source_claims:
         claim["evidence_ids"] = _dedupe_preserve(
-            [row["id"], *_ensure_list(claim, "evidence_ids")]
+            [string(row["id"]), *_ensure_list(claim, "evidence_ids")]
         )
     for test_id in linked_test_ids:
         test = _row_lookup(registry, "tests")[test_id]
-        test["evidence_ids"] = _dedupe_preserve([row["id"], *_ensure_list(test, "evidence_ids")])
+        test["evidence_ids"] = _dedupe_preserve([string(row["id"]), *_ensure_list(test, "evidence_ids")])
     return row
 
 
@@ -256,11 +258,11 @@ def _ensure_t3_evidence_row(
     }
     for claim in robustness_claims:
         claim["evidence_ids"] = _dedupe_preserve(
-            [row["id"], *_ensure_list(claim, "evidence_ids")]
+            [string(row["id"]), *_ensure_list(claim, "evidence_ids")]
         )
     for test_id in linked_test_ids:
         test = _row_lookup(registry, "tests")[test_id]
-        test["evidence_ids"] = _dedupe_preserve([row["id"], *_ensure_list(test, "evidence_ids")])
+        test["evidence_ids"] = _dedupe_preserve([string(row["id"]), *_ensure_list(test, "evidence_ids")])
     return row
 
 
@@ -395,7 +397,9 @@ def certify_feature_proof_graphs(
 
     for feature in selected_features:
         feature["implementation_status"] = "implemented"
-        plan = feature.get("plan") if isinstance(feature.get("plan"), dict) else {}
+        plan = feature.get("plan")
+        if not isinstance(plan, dict):
+            plan = {}
         if plan.get("horizon") not in {"current", "explicit"}:
             plan["horizon"] = "current"
         linked_test_ids = [test_id for test_id in feature.get("test_ids", []) if test_id in test_lookup]

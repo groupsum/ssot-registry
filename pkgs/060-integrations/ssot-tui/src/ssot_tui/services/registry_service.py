@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from ssot_contracts.generated.python.tui_metadata import ENTITY_SECTIONS
+from ssot_contracts.values import record
 from ssot_registry.api import (
     create_entity,
     delete_entity,
@@ -70,10 +71,10 @@ class RegistryWorkspaceService:
         return RegistryWorkspace(
             root_path=repo_root.as_posix(),
             registry_path=registry_path.as_posix(),
-            registry_version=str(registry.get("tooling", {}).get("ssot_registry_version", "unknown")),
+            registry_version=str(record(registry.get("tooling", {})).get("ssot_registry_version", "unknown")),
             registry_schema_version=str(registry.get("schema_version", "unknown")),
-            repo=registry.get("repo", {}),
-            validation=validate_registry(repo_root),
+            repo=record(registry.get("repo", {})),
+            validation=dict(validate_registry(repo_root)),
             collections=collections,
         )
 

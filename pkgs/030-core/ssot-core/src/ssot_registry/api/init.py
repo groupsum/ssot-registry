@@ -40,7 +40,7 @@ def initialize_repo(
     repo_root = Path(path).resolve()
     workspace_path = find_workspace(repo_root)
     workspace = load_workspace(workspace_path) if workspace_path is not None and workspace_path != repo_root else None
-    mode = (docs_mode or "shared") if workspace is not None else None
+    mode = (docs_mode or "shared") if workspace is not None else "local"
     if docs_mode == "shared" and workspace is None:
         raise RegistryError("Shared document mode requires a child of an initialized workspace")
 
@@ -82,7 +82,7 @@ def initialize_repo(
         "registry_path": registry_path.as_posix(),
         "repo_root": repo_root.as_posix(),
         "config_path": config_result["config_path"],
-        "docs_mode": mode or "local",
+        "docs_mode": mode,
         **({"catalog_digest": f"sha256:{digest}", "documents_bound": sum(len(rows) for rows in manifest["documents"].values()),
             "objects_copied": len(blobs) if mode == "local" else 0} if workspace is not None else {}),
     }

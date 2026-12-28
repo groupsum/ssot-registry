@@ -1,6 +1,37 @@
 from __future__ import annotations
 
-CONTRACT_DATA = {
+from typing import TypedDict
+
+
+class Reservation(TypedDict):
+    owner: str
+    start: int
+    end: int
+    immutable: bool
+    deletable: bool
+    assignable_by_repo: bool
+
+
+class DocumentContract(TypedDict):
+    kinds: list[str]
+    sections: dict[str, str]
+    filename_prefixes: dict[str, str]
+    path_keys: dict[str, str]
+    reservation_keys: dict[str, str]
+    default_reservations: dict[str, list[Reservation]]
+
+
+class ContractData(TypedDict):
+    schema_version: str
+    output_formats: list[str]
+    entity_sections: list[dict[str, str]]
+    entity_prefixes: dict[str, str]
+    graph_node_kind: dict[str, str]
+    choice_sets: dict[str, list[str]]
+    document_contract: DocumentContract
+
+
+CONTRACT_DATA: ContractData = {
     "schema_version": "0.8.0",
     "output_formats": ["json", "csv", "df", "yaml", "toml"],
     "entity_sections": [

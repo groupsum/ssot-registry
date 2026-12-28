@@ -6,11 +6,11 @@ import re
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, NotRequired, TypedDict
 
 from ssot_registry.api.load import load_registry
 from ssot_registry.api.save import save_registry
-from ssot_registry.api.validate import validate_registry_document
+from ssot_registry.api.validate import ValidationReport, validate_registry_document
 from ssot_registry.util.jsonio import stable_json_dumps
 
 TEMPLATE_VERSION = "1.0"
@@ -63,11 +63,57 @@ def _entity_slug(row: dict[str, Any]) -> str:
     return _slug(str(value))
 
 
-def discover_origin_obligations(path: str | Path, *, kinds: list[str] | None = None) -> list[dict[str, object]]:
+class Obligation(TypedDict):
+    kind: str
+    source_id: str
+    number: int
+    slug: str
+    title: str
+    path: str | None
+    template_id: str
+    rows: NotRequired[dict[str, dict[str, object]]]
+
+
+class GeneratedFile(TypedDict):
+    path: str
+    template_id: str
+    source_id: str
+    exists: bool
+    changed: bool
+    sha256: str
+
+
+class OriginPlan(TypedDict):
+    passed: bool
+    templates: list[dict[str, object]]
+    obligations: list[Obligation]
+    generated_files: list[GeneratedFile]
+    missing: dict[str, list[str]]
+    include_claims: bool
+    include_evidence: bool
+
+
+class OriginResult(TypedDict):
+    passed: bool
+    dry_run: bool
+    templates: list[dict[str, object]]
+    obligations: list[Obligation]
+    generated_files: list[GeneratedFile]
+    created: NotRequired[dict[str, list[str]]]
+    updated: NotRequired[dict[str, list[str]]]
+    unchanged: NotRequired[dict[str, list[str]]]
+    report_path: NotRequired[str]
+    validation: NotRequired[ValidationReport]
+    missing: NotRequired[dict[str, list[str]]]
+    include_claims: NotRequired[bool]
+    include_evidence: NotRequired[bool]
+
+
+def discover_origin_obligations(path: str | Path, *, kinds: list[str] | None = None) -> list[Obligation]:
     registry_path = _registry_path(path)
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     selected = set(kinds or ["adr", "spec"])
-    obligations: list[dict[str, object]] = []
+    obligations: list[Obligation] = []
     if "adr" in selected:
         obligations.extend(_obligation_from_row("adr", row) for row in registry.get("adrs", []) if row.get("origin") == "ssot-origin")
     if "spec" in selected:
@@ -75,7 +121,7 @@ def discover_origin_obligations(path: str | Path, *, kinds: list[str] | None = N
     return sorted(obligations, key=lambda row: (str(row["kind"]), int(row["number"])))
 
 
-def _obligation_from_row(kind: str, row: dict[str, Any]) -> dict[str, object]:
+def _obligation_from_row(kind: str, row: dict[str, Any]) -> Obligation:
     number = int(row["number"])
     slug = _entity_slug(row)
     return {
@@ -89,7 +135,7 @@ def _obligation_from_row(kind: str, row: dict[str, Any]) -> dict[str, object]:
     }
 
 
-def _target_ids(obligation: dict[str, object]) -> dict[str, str]:
+def _target_ids(obligation: Obligation) -> dict[str, str]:
     kind = str(obligation["kind"])
     number = int(obligation["number"])
     stem = f"origin.{kind}.{number:04d}.compliance"
@@ -101,7 +147,7 @@ def _target_ids(obligation: dict[str, object]) -> dict[str, str]:
     }
 
 
-def _test_path(obligation: dict[str, object]) -> str:
+def _test_path(obligation: Obligation) -> str:
     kind = str(obligation["kind"])
     number = int(obligation["number"])
     slug = _slug(str(obligation["slug"]))
@@ -119,7 +165,7 @@ def _execution(path: str) -> dict[str, object]:
     }
 
 
-def _metadata(obligation: dict[str, object]) -> dict[str, object]:
+def _metadata(obligation: Obligation) -> dict[str, object]:
     ids = _target_ids(obligation)
     return {
         "template_id": obligation["template_id"],
@@ -133,7 +179,7 @@ def _metadata(obligation: dict[str, object]) -> dict[str, object]:
     }
 
 
-def render_origin_test(obligation: dict[str, object]) -> str:
+def render_origin_test(obligation: Obligation) -> str:
     metadata = _metadata(obligation)
     source_id = str(obligation["source_id"])
     kind = str(obligation["kind"])
@@ -154,7 +200,7 @@ def render_origin_test(obligation: dict[str, object]) -> str:
     )
 
 
-def _row_bundle(obligation: dict[str, object], *, include_claims: bool, include_evidence: bool) -> dict[str, dict[str, object]]:
+def _row_bundle(obligation: Obligation, *, include_claims: bool, include_evidence: bool) -> dict[str, dict[str, object]]:
     ids = _target_ids(obligation)
     test_path = _test_path(obligation)
     kind = str(obligation["kind"])
@@ -226,13 +272,13 @@ def plan_origin_conformance(
     kinds: list[str] | None = None,
     include_claims: bool = False,
     include_evidence: bool = False,
-) -> dict[str, object]:
+) -> OriginPlan:
     registry_path = _registry_path(path)
     repo_root = registry_path.parent.parent
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     obligations = discover_origin_obligations(path, kinds=kinds)
     existing = {section: _index(registry, section) for section in ("features", "claims", "tests", "evidence")}
-    generated_files = []
+    generated_files: list[GeneratedFile] = []
     missing = {"features": [], "claims": [], "tests": [], "evidence": []}
     for obligation in obligations:
         ids = _target_ids(obligation)
@@ -283,7 +329,7 @@ def _upsert_row(registry: dict[str, Any], section: str, row: dict[str, object]) 
     return "created"
 
 
-def _write_report(repo_root: Path, plan: dict[str, object], result: dict[str, object], output_path: str | Path | None) -> str:
+def _write_report(repo_root: Path, plan: OriginPlan, result: dict[str, object], output_path: str | Path | None) -> str:
     target = repo_root / MANIFEST_PATH if output_path is None else Path(output_path)
     if not target.is_absolute():
         target = repo_root / target
@@ -310,7 +356,7 @@ def apply_origin_conformance(
     dry_run: bool = False,
     overwrite: bool = False,
     report_output: str | Path | None = None,
-) -> dict[str, object]:
+) -> OriginResult:
     plan = plan_origin_conformance(path, kinds=kinds, include_claims=include_claims, include_evidence=include_evidence)
     if dry_run:
         return {**plan, "dry_run": True}
@@ -362,7 +408,7 @@ def apply_origin_conformance(
         failures = "; ".join(report["failures"])
         raise ValueError(f"Registry validation failed after origin conformance generation: {failures}")
     save_registry(registry_path, registry)
-    result: dict[str, object] = {
+    result: OriginResult = {
         "passed": True,
         "dry_run": False,
         "templates": plan["templates"],

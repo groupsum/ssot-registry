@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ssot_contracts.values import record, string, strings
+
 from ssot_registry.guards.claim_closure import evaluate_claim_guard
 from ssot_registry.guards.feature_claims import (
     active_required_feature_claims,
@@ -55,7 +57,7 @@ def evaluate_feature_passing(
         if not guard.get("passed"):
             failed_claim_ids.append(claim_id)
             continue
-        if claim.get("tier") != "T0" and (required_tier is None or CLAIM_TIER_RANK[claim["tier"]] >= CLAIM_TIER_RANK[required_tier]):
+        if claim.get("tier") != "T0" and (required_tier is None or CLAIM_TIER_RANK[string(claim["tier"])] >= CLAIM_TIER_RANK[required_tier]):
             satisfying_claim_ids.append(claim_id)
 
     checks["claim_target_met"] = bool(satisfying_claim_ids) and not failed_claim_ids
@@ -103,23 +105,23 @@ def resolve_profile_features(
         if current is None:
             failures.append(f"Missing profile {profile_id}")
             return
-        for feature_id in current.get("feature_ids", []):
+        for feature_id in strings(current.get("feature_ids", [])):
             if feature_id not in index["features"]:
                 failures.append(f"Profile {profile_id} references missing feature {feature_id}")
                 continue
             add_feature(feature_id)
-        for nested_profile_id in current.get("profile_ids", []):
+        for nested_profile_id in strings(current.get("profile_ids", [])):
             if nested_profile_id not in index["profiles"]:
                 failures.append(f"Profile {profile_id} requires missing profile {nested_profile_id}")
                 continue
             visit_profile(nested_profile_id, stack + [profile_id])
 
-    for feature_id in profile.get("feature_ids", []):
+    for feature_id in strings(profile.get("feature_ids", [])):
         if feature_id not in index["features"]:
             failures.append(f"Profile {profile['id']} references missing feature {feature_id}")
             continue
         add_feature(feature_id)
-    for nested_profile_id in profile.get("profile_ids", []):
+    for nested_profile_id in strings(profile.get("profile_ids", [])):
         visit_profile(nested_profile_id, [str(profile["id"])])
 
     return resolved, sorted(set(failures))
@@ -132,6 +134,7 @@ def evaluate_profile(
 ) -> dict[str, object]:
     resolved_feature_ids, resolution_failures = resolve_profile_features(profile, index)
     feature_results: list[dict[str, object]] = []
+    minimum_tier = profile.get("claim_tier")
     for feature_id in resolved_feature_ids:
         feature = index["features"][feature_id]
         feature_results.append(
@@ -139,11 +142,11 @@ def evaluate_profile(
                 feature,
                 index,
                 guard_policies,
-                minimum_tier=profile.get("claim_tier"),
+                minimum_tier=string(minimum_tier) if minimum_tier is not None else None,
             )
         )
     failures = list(resolution_failures)
-    failures.extend(failure for row in feature_results for failure in row.get("failures", []))
+    failures.extend(failure for row in feature_results for failure in strings(row.get("failures", [])))
     checks = {
         "has_features": bool(resolved_feature_ids),
         "all_features_passing": all(row.get("passed", False) for row in feature_results) if feature_results else False,
@@ -176,7 +179,7 @@ def evaluate_profile_by_id(path: str, profile_id: str) -> dict[str, object]:
     profile = index["profiles"].get(profile_id)
     if profile is None:
         raise ValueError(f"Unknown profile id: {profile_id}")
-    result = evaluate_profile(profile, index, registry.get("guard_policies", {}))
+    result = evaluate_profile(profile, index, record(registry.get("guard_policies", {})))
     return {
         "passed": bool(result["passed"]),
         "registry_path": registry_path.as_posix(),

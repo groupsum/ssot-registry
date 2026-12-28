@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import strings
+
 from ssot_registry.model.enums import CLAIM_TIER_RANK
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
 
@@ -190,7 +192,7 @@ def _t3_checks(
     ]
     for report in certification_reports:
         if not report["passed"]:
-            failures.extend(str(failure) for failure in report.get("failures", []))
+            failures.extend(str(failure) for failure in strings(report.get("failures", [])))
     return checks, failures
 
 

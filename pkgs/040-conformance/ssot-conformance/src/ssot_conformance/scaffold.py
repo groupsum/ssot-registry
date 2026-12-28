@@ -2,8 +2,11 @@ from __future__ import annotations
 
 from copy import deepcopy
 from pathlib import Path
+from typing import TypedDict
 
+from ssot_contracts.values import strings
 from ssot_registry.api import create_entity, validate_registry
+from ssot_registry.api.validate import ValidationReport
 
 from .catalog import build_catalog_slice, resolve_selected_families
 
@@ -12,13 +15,40 @@ def _ids(rows: list[dict[str, object]]) -> set[str]:
     return {str(row["id"]) for row in rows}
 
 
+class BlockedTest(TypedDict):
+    id: str
+    reasons: list[str]
+
+
+class ScaffoldPlan(TypedDict):
+    passed: bool
+    repo_root: str
+    profiles: list[str]
+    families: list[str]
+    missing: dict[str, list[str]]
+    creatable_test_ids: list[str]
+    blocked_tests: list[BlockedTest]
+    include_claims: bool
+    include_evidence: bool
+
+
+class ScaffoldResult(TypedDict):
+    passed: bool
+    profiles: list[str]
+    families: list[str]
+    created: dict[str, list[str]]
+    unchanged: dict[str, list[str]]
+    blocked_tests: list[BlockedTest]
+    validation: ValidationReport
+
+
 def plan_scaffold(
     path: str | Path,
     *,
     profiles: list[str] | None = None,
     include_claims: bool = False,
     include_evidence: bool = False,
-) -> dict[str, object]:
+) -> ScaffoldPlan:
     registry_report = validate_registry(path)
     if not registry_report["passed"]:
         raise ValueError("Target registry must validate before conformance scaffold planning")
@@ -32,30 +62,30 @@ def plan_scaffold(
     existing = {section: _ids(registry.get(section, [])) for section in ("features", "claims", "tests", "evidence")}
 
     missing = {
-        "features": [row["id"] for row in catalog["features"] if row["id"] not in existing["features"]],
-        "claims": [row["id"] for row in catalog["claims"] if row["id"] not in existing["claims"]],
-        "tests": [row["id"] for row in catalog["tests"] if row["id"] not in existing["tests"]],
-        "evidence": [row["id"] for row in catalog["evidence"] if row["id"] not in existing["evidence"]],
+        "features": [str(row["id"]) for row in catalog["features"] if row["id"] not in existing["features"]],
+        "claims": [str(row["id"]) for row in catalog["claims"] if row["id"] not in existing["claims"]],
+        "tests": [str(row["id"]) for row in catalog["tests"] if row["id"] not in existing["tests"]],
+        "evidence": [str(row["id"]) for row in catalog["evidence"] if row["id"] not in existing["evidence"]],
     }
 
     planned_feature_ids = set(existing["features"]) | set(missing["features"])
     planned_claim_ids = set(existing["claims"]) | (set(missing["claims"]) if include_claims else set())
     planned_evidence_ids = set(existing["evidence"]) | (set(missing["evidence"]) if include_evidence else set())
 
-    blocked_tests: list[dict[str, object]] = []
+    blocked_tests: list[BlockedTest] = []
     creatable_tests: list[str] = []
     for row in catalog["tests"]:
         test_id = str(row["id"])
         if test_id in existing["tests"]:
             continue
         reasons: list[str] = []
-        for feature_id in row["feature_ids"]:
+        for feature_id in strings(row["feature_ids"]):
             if feature_id not in planned_feature_ids:
                 reasons.append(f"missing feature {feature_id}")
-        for claim_id in row["claim_ids"]:
+        for claim_id in strings(row["claim_ids"]):
             if claim_id not in planned_claim_ids:
                 reasons.append(f"missing claim {claim_id}")
-        for evidence_id in row["evidence_ids"]:
+        for evidence_id in strings(row["evidence_ids"]):
             if evidence_id not in planned_evidence_ids:
                 reasons.append(f"missing evidence {evidence_id}")
         if reasons:
@@ -82,7 +112,7 @@ def apply_scaffold(
     profiles: list[str] | None = None,
     include_claims: bool = False,
     include_evidence: bool = False,
-) -> dict[str, object]:
+) -> ScaffoldResult:
     plan = plan_scaffold(path, profiles=profiles, include_claims=include_claims, include_evidence=include_evidence)
     catalog = build_catalog_slice(profiles)
     repo_root = Path(plan["repo_root"])

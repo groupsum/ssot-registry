@@ -1,4 +1,8 @@
-from typing import Any
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .scaffold import ScaffoldPlan, ScaffoldResult
 
 from .catalog import (
     CATALOG_VERSION,
@@ -16,16 +20,32 @@ from .origin import (
 )
 
 
-def plan_scaffold(*args: Any, **kwargs: Any) -> dict[str, object]:  # noqa: ANN401 - Forward the wrapped callable signature.
+def plan_scaffold(
+    path: str | Path,
+    *,
+    profiles: list[str] | None = None,
+    include_claims: bool = False,
+    include_evidence: bool = False,
+) -> "ScaffoldPlan":
     from .scaffold import plan_scaffold as _plan_scaffold
 
-    return _plan_scaffold(*args, **kwargs)
+    return _plan_scaffold(
+        path, profiles=profiles, include_claims=include_claims, include_evidence=include_evidence,
+    )
 
 
-def apply_scaffold(*args: Any, **kwargs: Any) -> dict[str, object]:  # noqa: ANN401 - Forward the wrapped callable signature.
+def apply_scaffold(
+    path: str | Path,
+    *,
+    profiles: list[str] | None = None,
+    include_claims: bool = False,
+    include_evidence: bool = False,
+) -> "ScaffoldResult":
     from .scaffold import apply_scaffold as _apply_scaffold
 
-    return _apply_scaffold(*args, **kwargs)
+    return _apply_scaffold(
+        path, profiles=profiles, include_claims=include_claims, include_evidence=include_evidence,
+    )
 
 __all__ = [
     "CATALOG_VERSION",

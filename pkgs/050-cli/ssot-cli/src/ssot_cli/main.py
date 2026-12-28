@@ -98,7 +98,10 @@ def _normalize_distribution_name(name: str) -> str:
 def _installed_ssot_package_versions() -> list[tuple[str, str]]:
     packages: dict[str, str] = {}
     for distribution in package_distributions():
-        name = distribution.metadata.get("Name")
+        try:
+            name = distribution.metadata["Name"]
+        except KeyError:
+            continue
         if not name:
             continue
         normalized_name = _normalize_distribution_name(name)
@@ -151,7 +154,7 @@ class _VersionReportAction(argparse.Action):
         self,
         parser: argparse.ArgumentParser,
         namespace: argparse.Namespace,
-        values: str | None,
+        values: object,
         option_string: str | None = None,
     ) -> None:
         parser._print_message(_version_report(parser.prog) + "\n", sys.stdout)

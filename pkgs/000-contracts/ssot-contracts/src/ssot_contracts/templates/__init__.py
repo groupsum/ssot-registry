@@ -5,7 +5,7 @@ from importlib import resources
 
 
 def load_template_text(name: str) -> str:
-    return resources.files(__package__).joinpath(name).read_text(encoding="utf-8")
+    return resources.files(__name__).joinpath(name).read_text(encoding="utf-8")
 
 
 def load_document_manifest(kind: str) -> list[dict[str, object]]:

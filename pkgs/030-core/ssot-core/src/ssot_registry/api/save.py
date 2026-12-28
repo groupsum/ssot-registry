@@ -2,6 +2,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import record
+from ssot_views.reports.validation_report import ValidationReport
+
 from ssot_registry.util.errors import ValidationError
 from ssot_registry.util.registry_lock import (
     RegistryFileLock,
@@ -30,7 +33,7 @@ def save_registry(
     repo_root: str | Path | None = None,
     action: str = "saving registry",
     workspace_lifecycle: bool = False,
-) -> dict[str, object]:
+) -> ValidationReport:
     from ssot_registry.util.jsonio import load_json
 
     from .validate import validate_registry_document
@@ -45,7 +48,7 @@ def save_registry(
     with RegistryFileLock(target, reason=action):
         if target.is_file():
             current = load_json(target)
-            if current.get("repo", {}).get("managed_docs") != registry.get("repo", {}).get("managed_docs"):
+            if record(current.get("repo", {})).get("managed_docs") != record(registry.get("repo", {})).get("managed_docs"):
                 raise ValidationError("Managed document storage or locks changed; reload the registry before writing")
             protect_workspace_rows(resolved_repo_root, current, registry, lifecycle=workspace_lifecycle)
         write_json_atomic(target, registry)

@@ -3,6 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import record, records, string, strings
+
 from ssot_registry.guards.certification import (
     evaluate_release_certification_guard,
     release_boundary_ids,
@@ -32,11 +34,11 @@ from .workspace_proof import (
 
 
 def _selected_release_id(registry: dict[str, object], release_id: str | None) -> str:
-    return release_id or registry["program"]["active_release_id"]
+    return release_id or string(record(registry["program"])["active_release_id"])
 
 
 def _entity_lookup(registry: dict[str, object], section: str) -> dict[str, dict[str, object]]:
-    return {row["id"]: row for row in registry[section]}
+    return {string(row["id"]): row for row in records(registry[section])}
 
 
 def _release_boundaries(release: dict[str, object], boundary_lookup: dict[str, dict[str, object]]) -> list[dict[str, object]]:
@@ -54,12 +56,12 @@ def _propagate_release_certification_feedback(
     release = release_lookup[release_id]
     boundary_ids = release_boundary_ids(release)
     boundary_id = boundary_ids[0] if boundary_ids else None
-    release_evidence_ids = set(release.get("evidence_ids", []))
-    for claim_id in release.get("claim_ids", []):
+    release_evidence_ids = set(strings(release.get("evidence_ids", [])))
+    for claim_id in strings(release.get("claim_ids", [])):
         claim = claim_lookup.get(claim_id)
         if claim is None:
             continue
-        release_evidence_ids.update(claim.get("evidence_ids", []))
+        release_evidence_ids.update(strings(claim.get("evidence_ids", [])))
 
     for evidence_id in sorted(release_evidence_ids):
         evidence = evidence_lookup.get(evidence_id)
@@ -103,7 +105,7 @@ def certify_release(
         save_json(repo_root / ".ssot" / "reports" / "certification.report.json", report)
 
     if not certification["passed"]:
-        raise GuardError("; ".join(certification["failures"]))
+        raise GuardError("; ".join(strings(certification["failures"])))
 
     release = _entity_lookup(registry, "releases")[selected_release_id]
     proof = prepare_certification(repo_root, registry, release, certification, proof_context)
@@ -112,8 +114,8 @@ def certify_release(
         release["workspace_certification_digest"] = digest
     release["status"] = "certified"
     claims = _entity_lookup(registry, "claims")
-    for claim_id in release.get("claim_ids", []):
-        if claim_id in claims and CLAIM_STATUS_RANK[claims[claim_id]["status"]] < CLAIM_STATUS_RANK["certified"]:
+    for claim_id in strings(release.get("claim_ids", [])):
+        if claim_id in claims and CLAIM_STATUS_RANK[string(claims[claim_id]["status"])] < CLAIM_STATUS_RANK["certified"]:
             claims[claim_id]["status"] = "certified"
     _propagate_release_certification_feedback(registry, release_id=selected_release_id)
 
@@ -144,7 +146,7 @@ def promote_release(path: str | Path, release_id: str | None = None, *, receipts
     selected_release_id = _selected_release_id(registry, release_id)
     promotion = evaluate_release_promotion_guard(registry, index, selected_release_id)
     if not promotion["passed"]:
-        raise GuardError("; ".join(promotion["failures"]))
+        raise GuardError("; ".join(strings(promotion["failures"])))
 
     release_lookup = _entity_lookup(registry, "releases")
     claim_lookup = _entity_lookup(registry, "claims")
@@ -158,8 +160,8 @@ def promote_release(path: str | Path, release_id: str | None = None, *, receipts
     delivery = verify_delivery(repo_root, registry, release, "promote", receipts)
     boundaries = _release_boundaries(release, boundary_lookup)
     release["status"] = "promoted"
-    for claim_id in release.get("claim_ids", []):
-        if claim_id in claim_lookup and CLAIM_STATUS_RANK[claim_lookup[claim_id]["status"]] < CLAIM_STATUS_RANK["promoted"]:
+    for claim_id in strings(release.get("claim_ids", [])):
+        if claim_id in claim_lookup and CLAIM_STATUS_RANK[string(claim_lookup[claim_id]["status"])] < CLAIM_STATUS_RANK["promoted"]:
             claim_lookup[claim_id]["status"] = "promoted"
 
     postflight = validate_registry_document(registry, registry_path, repo_root)
@@ -168,19 +170,19 @@ def promote_release(path: str | Path, release_id: str | None = None, *, receipts
 
     save_registry(registry_path, registry, workspace_lifecycle=True)
 
-    release_claims = [claim_lookup[claim_id] for claim_id in release.get("claim_ids", []) if claim_id in claim_lookup]
+    release_claims = [claim_lookup[claim_id] for claim_id in strings(release.get("claim_ids", [])) if claim_id in claim_lookup]
     boundary_feature_ids = sorted({feature_id for boundary in boundaries for feature_id in resolve_boundary_feature_ids(boundary, index)})
     boundary_features = [feature_lookup[feature_id] for feature_id in boundary_feature_ids if feature_id in feature_lookup]
     boundary_profiles = [
         index["profiles"][profile_id]
         for boundary in boundaries
-        for profile_id in boundary.get("profile_ids", [])
+        for profile_id in strings(boundary.get("profile_ids", []))
         if profile_id in index["profiles"]
     ]
-    profile_evaluations = [evaluate_profile(profile, index, registry.get("guard_policies", {})) for profile in boundary_profiles]
-    release_test_ids = sorted({test_id for claim in release_claims for test_id in claim.get("test_ids", []) if test_id in test_lookup})
+    profile_evaluations = [evaluate_profile(profile, index, record(registry.get("guard_policies", {}))) for profile in boundary_profiles]
+    release_test_ids = sorted({test_id for claim in release_claims for test_id in strings(claim.get("test_ids", [])) if test_id in test_lookup})
     release_evidence_ids = sorted(
-        set(release.get("evidence_ids", [])) | {evidence_id for claim in release_claims for evidence_id in claim.get("evidence_ids", [])}
+        set(strings(release.get("evidence_ids", []))) | {evidence_id for claim in release_claims for evidence_id in strings(claim.get("evidence_ids", []))}
     )
     release_tests = [test_lookup[test_id] for test_id in release_test_ids]
     release_evidence = [evidence_lookup[evidence_id] for evidence_id in release_evidence_ids if evidence_id in evidence_lookup]
@@ -228,7 +230,7 @@ def publish_release(path: str | Path, release_id: str | None = None, *, receipts
     selected_release_id = _selected_release_id(registry, release_id)
     publication = evaluate_release_publication_guard(registry, index, selected_release_id)
     if not publication["passed"]:
-        raise GuardError("; ".join(publication["failures"]))
+        raise GuardError("; ".join(strings(publication["failures"])))
 
     release_lookup = _entity_lookup(registry, "releases")
     claim_lookup = _entity_lookup(registry, "claims")
@@ -240,8 +242,8 @@ def publish_release(path: str | Path, release_id: str | None = None, *, receipts
     delivery = verify_delivery(repo_root, registry, release, "publish", receipts)
     boundaries = _release_boundaries(release, boundary_lookup)
     release["status"] = "published"
-    for claim_id in release.get("claim_ids", []):
-        if claim_id in claim_lookup and CLAIM_STATUS_RANK[claim_lookup[claim_id]["status"]] < CLAIM_STATUS_RANK["published"]:
+    for claim_id in strings(release.get("claim_ids", [])):
+        if claim_id in claim_lookup and CLAIM_STATUS_RANK[string(claim_lookup[claim_id]["status"])] < CLAIM_STATUS_RANK["published"]:
             claim_lookup[claim_id]["status"] = "published"
 
     postflight = validate_registry_document(registry, registry_path, repo_root)
@@ -250,8 +252,8 @@ def publish_release(path: str | Path, release_id: str | None = None, *, receipts
 
     save_registry(registry_path, registry, workspace_lifecycle=True)
 
-    claims = [claim_lookup[claim_id] for claim_id in release.get("claim_ids", []) if claim_id in claim_lookup]
-    evidence_ids = sorted(set(release.get("evidence_ids", [])) | {evidence_id for claim in claims for evidence_id in claim.get("evidence_ids", [])})
+    claims = [claim_lookup[claim_id] for claim_id in strings(release.get("claim_ids", [])) if claim_id in claim_lookup]
+    evidence_ids = sorted(set(strings(release.get("evidence_ids", []))) | {evidence_id for claim in claims for evidence_id in strings(claim.get("evidence_ids", []))})
     evidence = [evidence_lookup[evidence_id] for evidence_id in evidence_ids if evidence_id in evidence_lookup]
     snapshot, output_path = build_published_snapshot(
         repo_root,

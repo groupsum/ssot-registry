@@ -79,6 +79,9 @@ class DocumentInventoryTests(unittest.TestCase):
                 filename = row["filename"]
                 target_path = row["target_path"]
 
+                assert isinstance(document_id, str)
+                assert isinstance(number, int)
+                assert isinstance(target_path, str)
                 self.assertNotIn(document_id, seen_ids)
                 self.assertNotIn(number, seen_numbers)
                 seen_ids.add(document_id)

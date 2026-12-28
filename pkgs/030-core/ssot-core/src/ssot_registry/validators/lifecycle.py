@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ssot_contracts.values import record, strings
+
 
 def validate_lifecycle_semantics(
     registry: dict[str, object],
@@ -7,15 +9,15 @@ def validate_lifecycle_semantics(
     failures: list[str],
     warnings: list[str],
 ) -> None:
-    active_boundary_id = registry.get("program", {}).get("active_boundary_id")
+    active_boundary_id = record(registry.get("program", {})).get("active_boundary_id")
     active_boundary = index["boundaries"].get(active_boundary_id) if isinstance(active_boundary_id, str) else None
-    active_boundary_features = set(active_boundary.get("feature_ids", [])) if active_boundary else set()
+    active_boundary_features = set(strings(active_boundary.get("feature_ids", []))) if active_boundary else set()
 
     for feature_id, feature in index["features"].items():
-        stage = feature.get("lifecycle", {}).get("stage")
+        stage = record(feature.get("lifecycle", {})).get("stage")
         implementation_status = feature.get("implementation_status")
-        replacement_ids = feature.get("lifecycle", {}).get("replacement_feature_ids", [])
-        note = feature.get("lifecycle", {}).get("note")
+        replacement_ids = record(feature.get("lifecycle", {})).get("replacement_feature_ids", [])
+        note = record(feature.get("lifecycle", {})).get("note")
 
         if stage == "removed" and implementation_status != "absent":
             failures.append(f"features.{feature_id} is removed but implementation_status is not absent")

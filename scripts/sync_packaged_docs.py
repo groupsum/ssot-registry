@@ -65,12 +65,26 @@ def _load_existing_manifest(manifest_path: Path) -> dict[str, dict[str, object]]
     return existing
 
 
+def _document_number(row: dict[str, object]) -> int:
+    number = row.get("number", 0)
+    if not isinstance(number, (str, int)):
+        raise TypeError("Expected an integer document number")
+    return int(number)
+
+
+def _manifest_list(row: dict[str, object], field: str) -> list[object]:
+    value = row.get(field, [])
+    if not isinstance(value, list):
+        raise TypeError(f"Expected a list for {field}")
+    return value.copy()
+
+
 def _origin_rows(registry: dict[str, object], kind: str) -> list[dict[str, object]]:
     rows = registry.get(_section_for_kind(kind), [])
     if not isinstance(rows, list):
         raise ValueError(f"{_section_for_kind(kind)} must be a list in {UPSTREAM_REGISTRY_PATH}")  # noqa: TRY004 - Preserve the validation error contract.
     origin_rows = [row for row in rows if isinstance(row, dict) and row.get("origin") == "ssot-origin"]
-    return sorted(origin_rows, key=lambda row: (int(row.get("number", 0)), str(row.get("id", ""))))
+    return sorted(origin_rows, key=lambda row: (_document_number(row), str(row.get("id", ""))))
 
 
 def _source_path(row: dict[str, object]) -> Path:
@@ -170,13 +184,13 @@ def _build_manifest_entry(
         ),
         "introduced_in": str(existing.get("introduced_in", fallback_version)),
         "status": row.get("status", "draft"),
-        "supersedes": list(row.get("supersedes", [])),
-        "superseded_by": list(row.get("superseded_by", [])),
-        "status_notes": list(row.get("status_notes", [])),
+        "supersedes": _manifest_list(row, "supersedes"),
+        "superseded_by": _manifest_list(row, "superseded_by"),
+        "status_notes": _manifest_list(row, "status_notes"),
     }
     if kind == "specs":
         entry["kind"] = row.get("kind", "normative")
-        adr_ids = list(row.get("adr_ids", []))
+        adr_ids = _manifest_list(row, "adr_ids")
         if adr_ids:
             entry["adr_ids"] = adr_ids
     return entry

@@ -19,6 +19,7 @@ bootstrap_paths()
 
 async def capture_tui_screenshots(repo_path: Path, asset_root: Path) -> list[Path]:
     from ssot_tui.app import SsotTuiApp
+    from ssot_tui.screens.browser import BrowserScreen
     from ssot_tui.widgets import EntityTable
     from textual.widgets import Input
 
@@ -30,10 +31,10 @@ async def capture_tui_screenshots(repo_path: Path, asset_root: Path) -> list[Pat
     validated_output = asset_root / "ssot-tui-validated.png"
     browser_output.parent.mkdir(parents=True, exist_ok=True)
 
-    async def capture_section(section: str, output_path: Path) -> None:
-        app.screen._select_section(section)
+    async def capture_section(screen: BrowserScreen, section: str, output_path: Path) -> None:
+        screen._select_section(section)
         await pilot.pause()
-        table = app.screen.query_one(EntityTable)
+        table = screen.query_one(EntityTable)
         if table.row_count == 0:
             raise RuntimeError(f"No rows visible in the {section} table for screenshot generation.")
         save_textual_screenshot_png(app, output_path)
@@ -42,14 +43,17 @@ async def capture_tui_screenshots(repo_path: Path, asset_root: Path) -> list[Pat
     os.chdir(repo_path)
     try:
         async with app.run_test(size=(140, 40)) as pilot:
-            input_widget = app.screen.query_one("#repo_path", Input)
+            screen = app.screen
+            if not isinstance(screen, BrowserScreen):
+                raise TypeError("Expected the registry browser screen")
+            input_widget = screen.query_one("#repo_path", Input)
             input_widget.value = "."
-            app.screen.action_reload_workspace()
+            screen.action_reload_workspace()
             await pilot.pause()
             save_textual_screenshot_png(app, browser_output)
-            await capture_section("adrs", adr_output)
-            await capture_section("specs", spec_output)
-            app.screen.action_validate_workspace()
+            await capture_section(screen, "adrs", adr_output)
+            await capture_section(screen, "specs", spec_output)
+            screen.action_validate_workspace()
             await pilot.pause()
             save_textual_screenshot_png(app, validated_output)
     finally:

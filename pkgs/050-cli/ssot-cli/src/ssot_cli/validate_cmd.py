@@ -24,7 +24,7 @@ def run(args: argparse.Namespace) -> dict[str, object]:
         from ssot_registry.api.workspace_views import validate_workspace
 
         return validate_workspace(args.workspace, write_report=args.write_report)
-    report = validate_registry(args.path)
+    report = dict(validate_registry(args.path))
     if args.write_report:
         repo_root = resolve_registry_path(Path(args.path).resolve()).parent.parent
         output_path = repo_root / ".ssot" / "reports" / "validation.report.json"

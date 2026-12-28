@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from ssot_contracts.values import records, string
+
 from tests.helpers import run_cli, workspace_tempdir
 
 
@@ -365,9 +367,9 @@ class CliUsageExamplesTests(unittest.TestCase):
         return payload
 
     def _release_status(self, registry: dict[str, object], release_id: str) -> str:
-        for row in registry["releases"]:
+        for row in records(registry["releases"]):
             if row["id"] == release_id:
-                return row["status"]
+                return string(row["status"])
         raise AssertionError(f"missing release id: {release_id}")
 
 

@@ -1,17 +1,19 @@
 from __future__ import annotations
 
+from ssot_contracts.values import record, strings
+
 NON_ABSENT_IMPLEMENTATION_STATUSES = {"partial", "implemented"}
 OPEN_ISSUE_STATUSES = {"open", "in_progress", "blocked"}
 
 
 def _has_lifecycle_note(feature: dict[str, object]) -> bool:
-    note = feature.get("lifecycle", {}).get("note") if isinstance(feature.get("lifecycle"), dict) else None
+    note = record(feature.get("lifecycle", {})).get("note") if isinstance(feature.get("lifecycle"), dict) else None
     return isinstance(note, str) and bool(note.strip())
 
 
 def _has_release_blocking_open_issue(feature_id: str, index: dict[str, dict[str, dict[str, object]]]) -> bool:
     for issue in index["issues"].values():
-        if feature_id not in issue.get("feature_ids", []):
+        if feature_id not in strings(issue.get("feature_ids", [])):
             continue
         if issue.get("release_blocking") and issue.get("status") in OPEN_ISSUE_STATUSES:
             return True
@@ -20,7 +22,7 @@ def _has_release_blocking_open_issue(feature_id: str, index: dict[str, dict[str,
 
 def _has_release_blocking_active_risk(feature_id: str, index: dict[str, dict[str, dict[str, object]]]) -> bool:
     for risk in index["risks"].values():
-        if feature_id not in risk.get("feature_ids", []):
+        if feature_id not in strings(risk.get("feature_ids", [])):
             continue
         if risk.get("release_blocking") and risk.get("status") == "active":
             return True
@@ -36,7 +38,7 @@ def _active_boundary_feature_ids(
     active_boundary = index["boundaries"].get(active_boundary_id) if isinstance(active_boundary_id, str) else None
     if not active_boundary:
         return set()
-    return set(active_boundary.get("feature_ids", []))
+    return set(strings(active_boundary.get("feature_ids", [])))
 
 
 def validate_out_of_bounds_disposition(

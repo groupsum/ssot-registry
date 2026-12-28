@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from ssot_contracts.schema import list_schema_names
+from ssot_contracts.values import records, string
 from ssot_registry.api import (
     create_document,
     initialize_repo,
@@ -69,8 +70,8 @@ class DocumentYamlCanonicalTests(unittest.TestCase):
             self.assertTrue(create_result["passed"])
 
             _registry_path, repo_root, registry = load_registry(repo)
-            row = next(row for row in registry["adrs"] if row["id"] == "adr:1000")
-            yaml_path = repo_root / row["path"]
+            row = next(row for row in records(registry["adrs"]) if row["id"] == "adr:1000")
+            yaml_path = repo_root / string(row["path"])
             load_document_yaml(yaml_path)
             self.assertTrue(yaml_path.exists())
             self.assertIn("schema_version:", yaml_path.read_text(encoding="utf-8"))
@@ -118,13 +119,13 @@ class DocumentYamlCanonicalTests(unittest.TestCase):
             self.assertTrue(create_result["passed"])
 
             _registry_path, repo_root, registry = load_registry(repo)
-            row = next(row for row in registry["adrs"] if row["id"] == "adr:1000")
-            payload = load_document_yaml(repo_root / row["path"])
+            row = next(row for row in records(registry["adrs"]) if row["id"] == "adr:1000")
+            payload = load_document_yaml(repo_root / string(row["path"]))
             self.assertEqual("Inline ADR body.", payload["body"])
 
             update_result = update_document(repo, "adr", "adr:1000", body="Updated inline ADR body.")
             self.assertTrue(update_result["passed"])
-            updated_payload = load_document_yaml(repo_root / row["path"])
+            updated_payload = load_document_yaml(repo_root / string(row["path"]))
             self.assertEqual("Updated inline ADR body.", updated_payload["body"])
 
     def test_create_document_requires_exactly_one_body_source(self) -> None:
@@ -175,8 +176,8 @@ class DocumentYamlCanonicalTests(unittest.TestCase):
             self.assertTrue(update_result["passed"])
 
             _registry_path, repo_root, registry = load_registry(repo)
-            row = next(row for row in registry["specs"] if row["id"] == "spc:1000")
-            payload = load_document_yaml(repo_root / row["path"])
+            row = next(row for row in records(registry["specs"]) if row["id"] == "spc:1000")
+            payload = load_document_yaml(repo_root / string(row["path"]))
             self.assertEqual("Inline spec updated", payload["title"])
             self.assertEqual("Initial spec body.", payload["body"])
 
@@ -196,8 +197,8 @@ class DocumentYamlCanonicalTests(unittest.TestCase):
             self.assertTrue(create_result["passed"])
 
             _registry_path, repo_root, registry = load_registry(repo)
-            row = next(row for row in registry["adrs"] if row["id"] == "adr:1000")
-            target = repo_root / row["path"]
+            row = next(row for row in records(registry["adrs"]) if row["id"] == "adr:1000")
+            target = repo_root / string(row["path"])
             original = target.read_text(encoding="utf-8")
             target.write_text("\ufeff" + original, encoding="utf-8")
 

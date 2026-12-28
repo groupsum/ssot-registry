@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import record, records, string
 from ssot_registry.guards.claim_tier_gates import evaluate_claim_tier_gate
 
 
@@ -92,22 +93,16 @@ def _base_registry(tmp_path: Path, *, claim_tier: str = "T1", evidence_tier: str
 
 
 def _index(registry: dict[str, object]) -> dict[str, dict[str, dict[str, object]]]:
+    sections = ("features", "profiles", "tests", "claims", "evidence", "issues", "risks", "boundaries", "releases")
     return {
-        "features": {row["id"]: row for row in registry["features"]},
-        "profiles": {row["id"]: row for row in registry["profiles"]},
-        "tests": {row["id"]: row for row in registry["tests"]},
-        "claims": {row["id"]: row for row in registry["claims"]},
-        "evidence": {row["id"]: row for row in registry["evidence"]},
-        "issues": {row["id"]: row for row in registry["issues"]},
-        "risks": {row["id"]: row for row in registry["risks"]},
-        "boundaries": {row["id"]: row for row in registry["boundaries"]},
-        "releases": {row["id"]: row for row in registry["releases"]},
+        section: {string(row["id"]): row for row in records(registry[section])}
+        for section in sections
     }
 
 
 def test_t1_gate_accepts_passing_project_evidence(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T1", evidence_tier="T1")
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is True
     assert result["approved_tier"] == "T1"
@@ -116,11 +111,11 @@ def test_t1_gate_accepts_passing_project_evidence(tmp_path: Path) -> None:
 
 def test_t1_gate_uses_evidence_owned_claim_and_test_links(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T1", evidence_tier="T1")
-    registry["claims"][0]["test_ids"] = []
-    registry["claims"][0]["evidence_ids"] = []
-    registry["tests"][0]["claim_ids"] = []
+    records(registry["claims"])[0]["test_ids"] = []
+    records(registry["claims"])[0]["evidence_ids"] = []
+    records(registry["tests"])[0]["claim_ids"] = []
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is True
     assert result["approved_tier"] == "T1"
@@ -128,7 +123,7 @@ def test_t1_gate_uses_evidence_owned_claim_and_test_links(tmp_path: Path) -> Non
 
 def test_t2_gate_rejects_label_only_tier_inflation(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T2", evidence_tier="T2")
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is False
     assert result["approved_tier"] == "T1"
@@ -137,21 +132,21 @@ def test_t2_gate_rejects_label_only_tier_inflation(tmp_path: Path) -> None:
 
 def test_t2_gate_accepts_distinct_robustness_evidence(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T2", evidence_tier="T2")
-    evidence = registry["evidence"][0]
+    evidence = records(registry["evidence"])[0]
     evidence["robustness_dimensions"] = ["negative_cases", "edge_cases"]
     evidence["source_evidence_ids"] = ["evd:gate.t1"]
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is True
     assert result["approved_tier"] == "T2"
 
 
 def _add_t3_release_scope(registry: dict[str, object], *, include_evidence: bool = True) -> None:
-    registry["evidence"][0]["tier"] = "T3"
-    registry["evidence"][0]["robustness_dimensions"] = ["negative_cases", "cross_surface"]
-    registry["evidence"][0]["source_evidence_ids"] = ["evd:gate.t1"]
-    registry["evidence"][0]["release_context"] = {
+    records(registry["evidence"])[0]["tier"] = "T3"
+    records(registry["evidence"])[0]["robustness_dimensions"] = ["negative_cases", "cross_surface"]
+    records(registry["evidence"])[0]["source_evidence_ids"] = ["evd:gate.t1"]
+    records(registry["evidence"])[0]["release_context"] = {
         "release_id": "rel:test",
         "boundary_id": "bnd:test",
         "boundary_ids": ["bnd:test"],
@@ -183,7 +178,7 @@ def test_t3_gate_accepts_certified_release_scope(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T3", evidence_tier="T3")
     _add_t3_release_scope(registry)
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is True
     assert result["approved_tier"] == "T3"
@@ -195,9 +190,9 @@ def test_t3_gate_accepts_certified_release_scope(tmp_path: Path) -> None:
 def test_t3_gate_rejects_missing_release_context(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T3", evidence_tier="T3")
     _add_t3_release_scope(registry)
-    registry["evidence"][0]["release_context"].pop("release_id")
+    record(records(registry["evidence"])[0]["release_context"]).pop("release_id")
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is False
     assert any("requires release context" in failure for failure in result["failures"])
@@ -206,10 +201,10 @@ def test_t3_gate_rejects_missing_release_context(tmp_path: Path) -> None:
 def test_t3_gate_rejects_missing_boundary_context(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T3", evidence_tier="T3")
     _add_t3_release_scope(registry)
-    registry["evidence"][0]["release_context"].pop("boundary_id")
-    registry["evidence"][0]["release_context"]["boundary_ids"] = []
+    record(records(registry["evidence"])[0]["release_context"]).pop("boundary_id")
+    record(records(registry["evidence"])[0]["release_context"])["boundary_ids"] = []
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is False
     assert any("requires boundary context" in failure for failure in result["failures"])
@@ -219,7 +214,7 @@ def test_t3_gate_rejects_release_without_explicit_evidence_coverage(tmp_path: Pa
     registry = _base_registry(tmp_path, claim_tier="T3", evidence_tier="T3")
     _add_t3_release_scope(registry, include_evidence=False)
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is False
     assert any("has no evidence coverage for claim clm:gate" in failure for failure in result["failures"])
@@ -260,7 +255,7 @@ def test_t3_gate_rejects_release_blocking_issue_and_risk(tmp_path: Path) -> None
         }
     ]
 
-    result = evaluate_claim_tier_gate(registry, registry["claims"][0], _index(registry), repo_root=tmp_path)
+    result = evaluate_claim_tier_gate(registry, records(registry["claims"])[0], _index(registry), repo_root=tmp_path)
 
     assert result["passed"] is False
     assert any("Release-blocking issue remains open" in failure for failure in result["failures"])
@@ -269,7 +264,7 @@ def test_t3_gate_rejects_release_blocking_issue_and_risk(tmp_path: Path) -> None
 
 def test_t4_evidence_contract_rejects_internal_self_attestation(tmp_path: Path) -> None:
     registry = _base_registry(tmp_path, claim_tier="T4", evidence_tier="T4")
-    evidence = registry["evidence"][0]
+    evidence = records(registry["evidence"])[0]
     evidence.update(
         {
             "external_source": {
@@ -285,7 +280,7 @@ def test_t4_evidence_contract_rejects_internal_self_attestation(tmp_path: Path) 
 
     result = evaluate_claim_tier_gate(
         registry,
-        registry["claims"][0],
+        records(registry["claims"])[0],
         _index(registry),
         repo_root=tmp_path,
         policy={"t4": {"require_t3": False}},

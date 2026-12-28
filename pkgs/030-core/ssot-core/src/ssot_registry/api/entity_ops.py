@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import array, records, strings
+
 from ssot_registry.model.enums import (
     ASSURANCE_ENTITY_SECTIONS,
     ASSURANCE_ORIGINS,
@@ -234,7 +236,9 @@ def create_feature_with_scaffolded_proof_graph(path: str | Path, row: dict[str, 
             candidate[field_name] = _dedupe_preserve(candidate[field_name])
     _validate_assurance_origin_mutation(registry, "features", candidate)
 
-    plan = candidate.get("plan") if isinstance(candidate.get("plan"), dict) else {}
+    plan = candidate.get("plan")
+    if not isinstance(plan, dict):
+        plan = {}
     target_tier = str(plan.get("target_claim_tier") or "T1")
     tiers = _tier_sequence(target_tier)
     slug = _safe_slug(entity_id)
@@ -305,10 +309,10 @@ def create_feature_with_scaffolded_proof_graph(path: str | Path, row: dict[str, 
 
     candidate["claim_ids"] = _dedupe_preserve([*claim_ids, *_ensure_list_field(candidate, "claim_ids")])
     candidate["test_ids"] = _dedupe_preserve([*test_ids, *_ensure_list_field(candidate, "test_ids")])
-    registry["features"].append(candidate)
-    registry.setdefault("claims", []).extend(claims)
-    registry.setdefault("tests", []).extend(test_rows)
-    registry.setdefault("evidence", []).append(evidence_row)
+    records(registry["features"]).append(candidate)
+    records(registry.setdefault("claims", [])).extend(claims)
+    records(registry.setdefault("tests", [])).extend(test_rows)
+    records(registry.setdefault("evidence", [])).append(evidence_row)
 
     for created in claims:
         _sync_reciprocals_for_row(registry, "claims", created)
@@ -404,7 +408,7 @@ def create_entity(path: str | Path, section: str, row: dict[str, Any]) -> dict[s
     for field_name in LINKABLE_FIELDS[section]:
         if field_name in candidate and isinstance(candidate[field_name], list):
             candidate[field_name] = _dedupe_preserve(candidate[field_name])
-    registry[section].append(candidate)
+    records(registry[section]).append(candidate)
     _sync_reciprocals_for_row(registry, section, candidate)
     mutation = _validate_and_save(registry_path, repo_root, registry, f"creating {SECTION_LABELS[section]} {entity_id}")
     return {
@@ -428,7 +432,7 @@ def list_entities(path: str | Path, section: str, ids: list[str] | None = None, 
     if origin is not None and origin not in ASSURANCE_ORIGINS:
         raise ValueError(f"origin must be one of {', '.join(sorted(ASSURANCE_ORIGINS))}")
     if ids is None:
-        rows = [deepcopy(row) for row in registry.get(section, [])]
+        rows = [deepcopy(row) for row in records(registry.get(section, []))]
         if origin is not None:
             rows = [row for row in rows if row.get("origin") == origin]
         return sorted(rows, key=lambda row: row["id"])
@@ -516,7 +520,7 @@ def delete_entity(path: str | Path, section: str, entity_id: str) -> dict[str, A
         values = _ensure_list_field(source_row, field_name)
         source_row[field_name] = [value for value in values if value != entity_id]
 
-    rows = registry.get(section, [])
+    rows = records(registry.get(section, []))
     registry[section] = [row for row in rows if row.get("id") != entity_id]
     mutation = _validate_and_save(registry_path, repo_root, registry, f"deleting {SECTION_LABELS[section]} {entity_id}")
     return {
@@ -643,8 +647,8 @@ def list_feature_children(path: str | Path, parent_id: str) -> list[dict[str, An
         raise ValueError(f"Unknown feature id: {parent_id}")
     rows = [
         deepcopy(row)
-        for row in registry.get("features", [])
-        if isinstance(row, dict) and parent_id in row.get("parent_feature_ids", [])
+        for row in array(registry.get("features", []))
+        if isinstance(row, dict) and parent_id in strings(row.get("parent_feature_ids", []))
     ]
     return sorted(rows, key=lambda row: row["id"])
 

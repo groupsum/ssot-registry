@@ -5,6 +5,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import string
+
 from ssot_registry.guards.claim_closure import evaluate_claim_guard
 from ssot_registry.guards.claim_tier_gates import evaluate_claim_tier_gate
 from ssot_registry.guards.feature_claims import (
@@ -99,7 +101,7 @@ def _sync_evidence(registry: dict[str, Any], repo_root: Path) -> list[dict[str, 
             tier_failures = [
                 claim_id
                 for claim_id in evidence.get("claim_ids", [])
-                if CLAIM_TIER_RANK[evidence["tier"]] < CLAIM_TIER_RANK[index["claims"][claim_id]["tier"]]
+                if CLAIM_TIER_RANK[string(evidence["tier"])] < CLAIM_TIER_RANK[string(index["claims"][claim_id]["tier"])]
             ]
             if tier_failures:
                 status = "collected"
@@ -225,7 +227,7 @@ def _claim_support_status(
     )
     if linked_tests and all(test.get("status") == "passing" for test in linked_tests) and linked_evidence:
         tier_met = any(
-            evidence.get("status") == "passed" and CLAIM_TIER_RANK[evidence["tier"]] >= CLAIM_TIER_RANK[claim["tier"]]
+            evidence.get("status") == "passed" and CLAIM_TIER_RANK[string(evidence["tier"])] >= CLAIM_TIER_RANK[string(claim["tier"])]
             for evidence in linked_evidence
         )
         if tier_met:

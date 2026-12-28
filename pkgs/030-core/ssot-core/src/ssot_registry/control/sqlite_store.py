@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
@@ -58,7 +58,7 @@ class ControlStore:
         self.db_path = Path(db_path) if db_path is not None else control_db_path(self.repo_root)
 
     @contextmanager
-    def connect(self) -> Iterator[sqlite3.Connection]:
+    def connect(self) -> Generator[sqlite3.Connection, None, None]:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         conn = sqlite3.connect(self.db_path)
         conn.row_factory = sqlite3.Row
@@ -424,7 +424,9 @@ class ControlStore:
                 """,
                 (kind, campaign_id, worker_id, lease_id, severity, recommended_action, _json_dumps(payload or {}), now),
             )
-            event_id = int(cursor.lastrowid)
+            event_id = cursor.lastrowid
+            if event_id is None:
+                raise RuntimeError("Event insert did not return a row ID")
             return self.get_event(event_id, conn=conn) or {}
 
     def get_event(self, event_id: int, *, conn: sqlite3.Connection | None = None) -> dict[str, Any] | None:

@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+from ssot_contracts.values import string, strings
+
 from ssot_registry.model.ids import filesystem_safe_id
 from ssot_registry.util.fs import sha256_path
 from ssot_registry.util.time import utc_now_iso
@@ -24,10 +26,10 @@ def build_boundary_snapshot(
         "summary": {
             "boundary_id": boundary["id"],
             "feature_count": len(features),
-            "profile_count": len(boundary.get("profile_ids", [])),
+            "profile_count": len(strings(boundary.get("profile_ids", []))),
             "frozen": boundary["frozen"],
             "status": boundary["status"],
         },
     }
-    output_path = repo_root / ".ssot" / "releases" / "boundaries" / f"{filesystem_safe_id(boundary['id'])}.snapshot.json"
+    output_path = repo_root / ".ssot" / "releases" / "boundaries" / f"{filesystem_safe_id(string(boundary['id']))}.snapshot.json"
     return snapshot, output_path

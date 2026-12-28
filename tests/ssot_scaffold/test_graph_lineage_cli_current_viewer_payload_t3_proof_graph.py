@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from ssot_contracts.values import string
 from ssot_registry.api import export_lineage_graph
 
 from tests.helpers import temp_repo_from_fixture
@@ -11,7 +12,7 @@ def test_lineage_export_embeds_payload_that_matches_current_viewer_contract() ->
     try:
         repo = Path(temp_dir.name) / "repo"
         result = export_lineage_graph(repo)
-        html = Path(result["output_path"]).read_text(encoding="utf-8")
+        html = Path(string(result["output_path"])).read_text(encoding="utf-8")
 
         marker = "window.__SSOT_LINEAGE_PAYLOAD__="
         start = html.index(marker) + len(marker)

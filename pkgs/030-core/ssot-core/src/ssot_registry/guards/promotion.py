@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+from ssot_contracts.values import record, strings
+
 from ssot_registry.guards.certification import evaluate_release_certification_guard
 
 
@@ -11,11 +13,11 @@ def evaluate_release_promotion_guard(
     release_id: str,
 ) -> dict[str, object]:
     certification_registry = deepcopy(registry)
-    certification_registry.setdefault("guard_policies", {}).setdefault("certification", {})[
-        "require_release_status_draft_or_candidate"
-    ] = False
+    policies = record(certification_registry.setdefault("guard_policies", {}))
+    certification_policy = record(policies.setdefault("certification", {}))
+    certification_policy["require_release_status_draft_or_candidate"] = False
     certification = evaluate_release_certification_guard(certification_registry, index, release_id)
-    failures = list(certification["failures"])
+    failures = list(strings(certification["failures"]))
 
     release = index["releases"].get(release_id)
     if release is None:
@@ -26,7 +28,7 @@ def evaluate_release_promotion_guard(
             "warnings": [],
         }
 
-    promotion_policy = registry.get("guard_policies", {}).get("promotion", {})
+    promotion_policy = record(policies.get("promotion", {}))
     if (promotion_policy.get("require_release_status_certified", True)) and (release.get("status") != "certified"):
         failures.append(
             f"Release {release_id} must be certified before promotion; current status is {release.get('status')}"

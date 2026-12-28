@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Mapping
 
 from ssot_registry.api import run_resolved_test_rows
 
@@ -72,7 +73,7 @@ def run_discover(args: argparse.Namespace) -> dict[str, object]:
     return discover_cases(args.profiles)
 
 
-def run_scaffold(args: argparse.Namespace) -> dict[str, object]:
+def run_scaffold(args: argparse.Namespace) -> Mapping[str, object]:
     from ssot_conformance import apply_scaffold, plan_scaffold
 
     if args.apply:
@@ -103,7 +104,7 @@ def run_run(args: argparse.Namespace) -> dict[str, object]:
     )
 
 
-def run_origin(args: argparse.Namespace) -> dict[str, object]:
+def run_origin(args: argparse.Namespace) -> Mapping[str, object]:
     from ssot_conformance import apply_origin_conformance, plan_origin_conformance
 
     if args.apply:

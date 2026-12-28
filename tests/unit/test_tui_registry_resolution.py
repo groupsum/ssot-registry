@@ -5,7 +5,7 @@ import json
 import unittest
 import uuid
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ssot_registry.util.fs import resolve_registry_path
 from ssot_tui.persistence import SessionStore
@@ -13,10 +13,11 @@ from ssot_tui.services import RegistryWorkspaceService
 
 from tests.helpers import temp_repo_from_fixture
 
-if importlib.util.find_spec("textual") is not None:
+if TYPE_CHECKING or importlib.util.find_spec("textual") is not None:
     from ssot_tui.screens.browser import BrowserScreen
     from ssot_tui.widgets import EntityDetailPane, EntityTable
     from textual.app import App
+    from textual.widgets import Input
 else:
     BrowserScreen = None
 
@@ -110,11 +111,12 @@ class TuiBrowserInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 table = screen.query_one(EntityTable)
                 self.assertIsNotNone(screen.workspace)
                 self.assertGreater(table.row_count, 0)
-                self.assertEqual(screen.query_one("#repo_path").value, repo.as_posix())
+                self.assertEqual(screen.query_one("#repo_path", Input).value, repo.as_posix())
         finally:
             temp_dir.cleanup()
 
@@ -132,6 +134,7 @@ class TuiBrowserInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 screen._select_entity_id("feat:rfc.9000.connection-migration")
                 await pilot.pause()
@@ -162,6 +165,7 @@ class TuiBrowserInteractionTests(unittest.IsolatedAsyncioTestCase):
             async with app.run_test() as pilot:
                 await pilot.pause()
                 screen = app.screen
+                assert isinstance(screen, BrowserScreen)
                 await _wait_for_workspace_load(screen, pilot)
                 screen._select_entity_id("tst:pytest.rfc.9000.connection-migration")
                 await pilot.pause()

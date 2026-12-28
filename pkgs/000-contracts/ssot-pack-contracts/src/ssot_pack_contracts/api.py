@@ -9,6 +9,7 @@ from importlib import resources
 from importlib.metadata import PackageNotFoundError, packages_distributions
 from importlib.metadata import metadata as distribution_metadata
 from importlib.metadata import version as distribution_version
+from pathlib import PurePosixPath
 from types import ModuleType
 from typing import Any
 
@@ -387,7 +388,7 @@ def read_packaged_document_bytes(package: str | ModuleType, kind: str, filename:
     normalized_kind = normalize_document_kind(kind)
     entry = _entry_for_filename(module, normalized_kind, filename)
     manifest_path = _manifest_path(load_pack_metadata(module), normalized_kind)
-    resource = resources.files(module).joinpath(manifest_path).parent.joinpath(filename)
+    resource = resources.files(module).joinpath(str(PurePosixPath(manifest_path).with_name(filename)))
     if not resource.is_file():
         raise InvalidPackManifestError(f"Governance pack {module.__name__} is missing document resource {filename}")
     payload = resource.read_bytes()

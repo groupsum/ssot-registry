@@ -4,6 +4,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import record, records
+
 from ssot_registry.guards.document_lifecycle import (
     append_status_note,
     apply_status_transition,
@@ -344,7 +346,7 @@ def list_documents(path: str | Path, kind: str, ids: list[str] | None = None) ->
     _registry_path, _repo_root, registry = load_registry(path)
     if ids is None:
         section = section_for_document_kind(kind)
-        return sorted((deepcopy(row) for row in registry.get(section, [])), key=lambda row: (row["number"], row["id"]))
+        return sorted((deepcopy(row) for row in records(registry.get(section, []))), key=lambda row: (row["number"], row["id"]))
 
     lookup = _row_lookup(registry, kind)
     requested_ids = list(dict.fromkeys(ids))
@@ -454,7 +456,7 @@ def create_document(
     )
 
     section = section_for_document_kind(kind)
-    registry[section].append(row)
+    records(registry[section]).append(row)
     _sort_document_rows(registry, kind)
     mutation = _validate_and_save(registry_path, repo_root, registry, f"creating {kind} {row['id']}")
     return {
@@ -509,17 +511,17 @@ def update_document(
 
     if body is not None and body_file is not None:
         raise ValidationError(f"{_document_label(kind)} accepts only one of body or body_file")
-    if body is None and body_file is None:
-        authored_payload = normalize_document_payload(kind, load_document_yaml(repo_root / row["path"]))
+    if body_file is not None:
+        authored_payload = _load_authored_payload(kind, body_file)
     elif body is not None:
         authored_payload = _inline_body_payload(kind, title=row["title"], body=body)
     else:
-        authored_payload = _load_authored_payload(kind, body_file)
+        authored_payload = normalize_document_payload(kind, load_document_yaml(repo_root / row["path"]))
     if kind == "spec":
         authored_payload = _apply_spec_adr_ids(authored_payload, row.get("adr_ids", []))
 
     row["content_sha256"] = _write_document(repo_root, row, authored_payload, kind)
-    row["package_version"] = registry.get("tooling", {}).get("ssot_registry_version", __version__)
+    row["package_version"] = record(registry.get("tooling", {})).get("ssot_registry_version", __version__)
     _sort_document_rows(registry, kind)
     mutation = _validate_and_save(registry_path, repo_root, registry, f"updating {kind} {document_id}")
     return {
@@ -547,7 +549,7 @@ def add_spec_adr_links(path: str | Path, spec_id: str, adr_ids: list[str]) -> di
     payload = normalize_document_payload("spec", load_document_yaml(repo_root / row["path"]))
     payload = _apply_spec_adr_ids(payload, current)
     row["content_sha256"] = _write_document(repo_root, row, payload, "spec")
-    row["package_version"] = registry.get("tooling", {}).get("ssot_registry_version", __version__)
+    row["package_version"] = record(registry.get("tooling", {})).get("ssot_registry_version", __version__)
     _sort_document_rows(registry, "spec")
     mutation = _validate_and_save(registry_path, repo_root, registry, f"linking spec {spec_id}")
     return {
@@ -571,7 +573,7 @@ def remove_spec_adr_links(path: str | Path, spec_id: str, adr_ids: list[str]) ->
     payload = normalize_document_payload("spec", load_document_yaml(repo_root / row["path"]))
     payload = _apply_spec_adr_ids(payload, row["adr_ids"])
     row["content_sha256"] = _write_document(repo_root, row, payload, "spec")
-    row["package_version"] = registry.get("tooling", {}).get("ssot_registry_version", __version__)
+    row["package_version"] = record(registry.get("tooling", {})).get("ssot_registry_version", __version__)
     _sort_document_rows(registry, "spec")
     mutation = _validate_and_save(registry_path, repo_root, registry, f"unlinking spec {spec_id}")
     return {
@@ -597,7 +599,7 @@ def delete_document(path: str | Path, kind: str, document_id: str) -> dict[str, 
         raise ValidationError(f"{_document_label(kind)} {document_id} is immutable and cannot be deleted")
 
     candidate = deepcopy(registry)
-    candidate[section] = [entry for entry in candidate.get(section, []) if entry.get("id") != document_id]
+    candidate[section] = [entry for entry in records(candidate.get(section, [])) if entry.get("id") != document_id]
     report = validate_registry_document(candidate, registry_path, repo_root)
     if not report["passed"]:
         detail = "; ".join(report["failures"])
@@ -645,7 +647,7 @@ def supersede_documents(
     apply_supersession(rows, source_id=source_id, target_ids=supersedes, label=_document_label(kind), note=note)
     for document_id in [source_id, *supersedes]:
         rows[document_id]["content_sha256"] = _rewrite_document_from_existing_payload(repo_root, rows[document_id], kind)
-        rows[document_id]["package_version"] = registry.get("tooling", {}).get("ssot_registry_version", __version__)
+        rows[document_id]["package_version"] = record(registry.get("tooling", {})).get("ssot_registry_version", __version__)
     _sort_document_rows(registry, kind)
     mutation = _validate_and_save(registry_path, repo_root, registry, f"superseding {kind} {source_id}")
     return {
@@ -750,7 +752,7 @@ def sync_documents_in_memory(registry: dict[str, Any], repo_root: Path, kind: st
 
 def sync_documents(path: str | Path, kind: str) -> dict[str, Any]:
     registry_path, repo_root, registry = load_registry(path)
-    if registry.get("repo", {}).get("managed_docs") is not None:
+    if record(registry.get("repo", {})).get("managed_docs") is not None:
         raise ValidationError("Run docs sync to update documents for a catalog-backed registry")
     section = section_for_document_kind(kind)
     if _repo_kind(registry) in {"ssot-core", "ssot-origin", "extension-pack"}:
@@ -845,7 +847,7 @@ def sync_all_documents(path: str | Path) -> dict[str, Any]:
 
 def create_document_reservation(path: str | Path, kind: str, *, name: str, start: int, end: int) -> dict[str, Any]:
     registry_path, repo_root, registry = load_registry(path)
-    row = {
+    row: dict[str, object] = {
         "owner": name,
         "start": start,
         "end": end,
@@ -853,7 +855,7 @@ def create_document_reservation(path: str | Path, kind: str, *, name: str, start
         "deletable": True,
         "assignable_by_repo": True,
     }
-    registry["document_id_reservations"][reservation_kind_key(kind)].append(row)
+    records(record(registry["document_id_reservations"])[reservation_kind_key(kind)]).append(row)
     mutation = _validate_and_save(registry_path, repo_root, registry, f"creating {kind} reservation {name}")
     return {
         "passed": True,

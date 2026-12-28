@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ssot_contracts.values import strings
+
 
 def resolve_boundary_feature_ids(
     boundary: dict[str, object],
@@ -21,13 +23,13 @@ def resolve_boundary_feature_ids(
         profile = index["profiles"].get(profile_id)
         if profile is None:
             return
-        for feature_id in profile.get("feature_ids", []):
+        for feature_id in strings(profile.get("feature_ids", [])):
             add_feature(feature_id)
-        for nested_profile_id in profile.get("profile_ids", []):
+        for nested_profile_id in strings(profile.get("profile_ids", [])):
             visit_profile(nested_profile_id, stack + [profile_id])
 
-    for feature_id in boundary.get("feature_ids", []):
+    for feature_id in strings(boundary.get("feature_ids", [])):
         add_feature(feature_id)
-    for profile_id in boundary.get("profile_ids", []):
+    for profile_id in strings(boundary.get("profile_ids", [])):
         visit_profile(profile_id, [])
     return resolved

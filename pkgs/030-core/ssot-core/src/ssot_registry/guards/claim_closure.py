@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from ssot_contracts.values import record, string, strings
+
 from ssot_registry.guards.feature_requirements import evaluate_required_feature_failures
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
@@ -13,7 +15,7 @@ def _dependency_closure_contains(
     seen: set[str] | None = None,
 ) -> bool:
     seen = seen or set()
-    for dependency_id in claim.get("depends_on_claim_ids", []):
+    for dependency_id in strings(claim.get("depends_on_claim_ids", [])):
         if dependency_id == target_claim_id:
             return True
         if dependency_id in seen or dependency_id not in index["claims"]:
@@ -31,11 +33,11 @@ def _has_target_tier_successor(
     index: dict[str, dict[str, dict[str, object]]],
 ) -> bool:
     claim_id = str(claim["id"])
-    for candidate_id in feature.get("claim_ids", []):
+    for candidate_id in strings(feature.get("claim_ids", [])):
         candidate = index["claims"].get(candidate_id)
         if candidate is None or candidate.get("status") == "retired":
             continue
-        if CLAIM_TIER_RANK[candidate["tier"]] < CLAIM_TIER_RANK[feature_target_tier]:
+        if CLAIM_TIER_RANK[string(candidate["tier"])] < CLAIM_TIER_RANK[feature_target_tier]:
             continue
         if CLAIM_STATUS_RANK.get(candidate.get("status"), -999) < CLAIM_STATUS_RANK["evidenced"]:
             continue
@@ -52,11 +54,12 @@ def evaluate_claim_guard(
     failures: list[str] = []
     checks: dict[str, bool] = {}
 
-    linked_features = [index["features"][feature_id] for feature_id in claim.get("feature_ids", []) if feature_id in index["features"]]
+    linked_features = [index["features"][feature_id] for feature_id in strings(claim.get("feature_ids", [])) if feature_id in index["features"]]
     linked_evidence = evidence_for_claim(str(claim["id"]), index)
     linked_tests = producer_tests_for_claim(str(claim["id"]), index)
 
-    require_implemented_features = bool(guard_policies.get("claim_closure", {}).get("require_implemented_features", True))
+    policy = record(guard_policies.get("claim_closure", {}))
+    require_implemented_features = bool(policy.get("require_implemented_features", True))
     if require_implemented_features:
         checks["implemented_features"] = bool(linked_features) and all(
             feature.get("implementation_status") == "implemented" for feature in linked_features
@@ -66,19 +69,19 @@ def evaluate_claim_guard(
                 f"Claim {claim['id']} requires implemented linked features"
             )
 
-    require_linked_tests_passing = bool(guard_policies.get("claim_closure", {}).get("require_linked_tests_passing", True))
+    require_linked_tests_passing = bool(policy.get("require_linked_tests_passing", True))
     if require_linked_tests_passing:
         checks["tests_passing"] = bool(linked_tests) and all(test.get("status") == "passing" for test in linked_tests)
         if not checks["tests_passing"]:
             failures.append(f"Claim {claim['id']} requires all linked tests to be passing")
 
-    require_linked_evidence_passing = bool(guard_policies.get("claim_closure", {}).get("require_linked_evidence_passing", True))
+    require_linked_evidence_passing = bool(policy.get("require_linked_evidence_passing", True))
     if require_linked_evidence_passing:
         checks["evidence_passing"] = bool(linked_evidence) and all(evidence.get("status") == "passed" for evidence in linked_evidence)
         if not checks["evidence_passing"]:
             failures.append(f"Claim {claim['id']} requires all linked evidence rows to be passed")
 
-    forbid_failed_or_stale_evidence = bool(guard_policies.get("claim_closure", {}).get("forbid_failed_or_stale_evidence", True))
+    forbid_failed_or_stale_evidence = bool(policy.get("forbid_failed_or_stale_evidence", True))
     if forbid_failed_or_stale_evidence:
         checks["no_failed_or_stale_evidence"] = all(
             evidence.get("status") not in {"failed", "stale"} for evidence in linked_evidence
@@ -87,11 +90,11 @@ def evaluate_claim_guard(
             failures.append(f"Claim {claim['id']} has linked evidence rows in failed or stale status")
 
     require_claim_evidence_tier_alignment = bool(
-        guard_policies.get("claim_closure", {}).get("require_claim_evidence_tier_alignment", True)
+        policy.get("require_claim_evidence_tier_alignment", True)
     )
     if require_claim_evidence_tier_alignment:
         checks["evidence_tier_alignment"] = bool(linked_evidence) and any(
-            CLAIM_TIER_RANK[evidence["tier"]] >= CLAIM_TIER_RANK[claim["tier"]] and evidence.get("status") == "passed"
+            CLAIM_TIER_RANK[string(evidence["tier"])] >= CLAIM_TIER_RANK[string(claim["tier"])] and evidence.get("status") == "passed"
             for evidence in linked_evidence
         )
         if not checks["evidence_tier_alignment"]:
@@ -102,10 +105,12 @@ def evaluate_claim_guard(
     feature_target_failures: list[str] = []
     requirement_failures: list[str] = []
     for feature in linked_features:
-        feature_target_tier = feature.get("plan", {}).get("target_claim_tier")
+        feature_target_tier = record(feature.get("plan", {})).get("target_claim_tier")
+        if feature_target_tier is not None:
+            feature_target_tier = string(feature_target_tier)
         if (
             feature_target_tier is not None
-            and CLAIM_TIER_RANK[str(claim["tier"])] < CLAIM_TIER_RANK[feature_target_tier]
+            and CLAIM_TIER_RANK[string(claim["tier"])] < CLAIM_TIER_RANK[feature_target_tier]
             and not _has_target_tier_successor(claim, feature, feature_target_tier, index)
         ):
             feature_target_failures.append(
@@ -113,7 +118,7 @@ def evaluate_claim_guard(
             )
         requirement_failures.extend(
             f"Claim {claim['id']} linked feature requirement failure: {failure}"
-            for failure in evaluate_required_feature_failures(feature["id"], index)
+            for failure in evaluate_required_feature_failures(string(feature["id"]), index)
         )
     checks["feature_target_alignment"] = not feature_target_failures
     checks["required_features_passing"] = not requirement_failures

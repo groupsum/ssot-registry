@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from ssot_contracts.values import record
 from ssot_views.graph.workspace import build_workspace_graph, render_workspace_dot
 
 from ssot_registry.util.errors import RegistryError, ValidationError
@@ -79,7 +80,7 @@ def export_workspace(path: str | Path | None, output_format: str, output: str | 
     }
     artifact = {"schema_version": "1", "root_registry_id": workspace.root_id}
     if graph:
-        artifact.update(build_workspace_graph({member: entry["registry"] for member, entry in bundle.items()}))
+        artifact.update(build_workspace_graph({member: record(entry["registry"]) for member, entry in bundle.items()}))
         default = workspace.root / ".ssot" / "graphs" / f"workspace.graph.{output_format}"
     else:
         artifact["registries"] = bundle
