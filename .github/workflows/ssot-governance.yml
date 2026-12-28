@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   governance:
-    uses: cobycloud/actions/.github/workflows/reusable-ssot-governance.yml@08dcbd3285f10875097285f045aff61aefd70fdd
+    uses: cobycloud/actions/.github/workflows/reusable-ssot-governance.yml@70ebca166fffdeb7729a505a0a787ba147a12b86
     with:
-      actions-revision: "08dcbd3285f10875097285f045aff61aefd70fdd"
+      actions-revision: "70ebca166fffdeb7729a505a0a787ba147a12b86"
       boundary-id: ${{ inputs.boundary_id }}

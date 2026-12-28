@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   governance:
-    uses: cobycloud/actions/.github/workflows/reusable-monorepo-ci.yml@08dcbd3285f10875097285f045aff61aefd70fdd
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-ci.yml@70ebca166fffdeb7729a505a0a787ba147a12b86
     with:
       linked-workers: 3
-      actions-revision: "08dcbd3285f10875097285f045aff61aefd70fdd"
+      actions-revision: "70ebca166fffdeb7729a505a0a787ba147a12b86"

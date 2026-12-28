@@ -60,7 +60,7 @@ Add tests in the owning package. Keep integration cases in the root tests direct
 
 ## Governance
 
-The [GroupSum standard](https://github.com/groupsum/.monorepo-governance/blob/abe3a0f3a83f8cf42e11c4901ea283465a9b1b75/proposed-monorepo-standard.md) governs the [workspace profile](.github/monorepo.toml). Run `monorepo-governance check --native-index` after syncing both workspaces.
+The [GroupSum standard](https://github.com/groupsum/.monorepo-governance/blob/01e42eb15a86653d06bfdc945ba2b29ed127fe95/proposed-monorepo-standard.md) governs the [workspace profile](.github/monorepo.toml). Run `monorepo-governance check --native-index` after syncing both workspaces. See [governed releases](docs/governance-release.md) for the release and evidence requirements.
 
 ---
 
