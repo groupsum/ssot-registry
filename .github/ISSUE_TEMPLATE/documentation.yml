@@ -1,0 +1,28 @@
+name: Documentation improvement
+description: Report missing, outdated or confusing guidance.
+body:
+- type: markdown
+  attributes:
+    value: Remove secrets and personal data. Report suspected vulnerabilities privately through the project's security
+      process.
+- type: textarea
+  id: location
+  attributes:
+    label: Page or topic
+    description: Link the page or name the topic that is missing.
+  validations:
+    required: true
+- type: textarea
+  id: problem
+  attributes:
+    label: What needs improvement?
+    description: Describe where you got stuck or what is inaccurate.
+  validations:
+    required: true
+- type: textarea
+  id: suggestion
+  attributes:
+    label: Suggested change
+    description: Share replacement wording, an example or a reference.
+  validations:
+    required: false
