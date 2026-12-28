@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 
 from ssot_contracts.generated.python.enums import ASSURANCE_ORIGINS
 from ssot_registry.api import (
@@ -194,6 +195,7 @@ def run_execute(args: argparse.Namespace) -> dict[str, object]:
     return run_tests(
         args.path,
         test_ids=test_ids,
+        linked_workers=int(os.environ.get("SSOT_LINKED_WORKERS", "0")),
         evidence_output=args.evidence_output,
         dry_run=args.dry_run,
     )
