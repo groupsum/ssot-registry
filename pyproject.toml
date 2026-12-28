@@ -43,6 +43,7 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
+pythonpath = ["."]
 # The shared isolated jobs run license-gate once per installed wheel and sdist.
 # The virtual workspace itself has no distribution to audit.
 addopts = "-p no:license_gate"
