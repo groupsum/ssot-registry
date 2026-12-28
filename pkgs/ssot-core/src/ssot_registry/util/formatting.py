@@ -51,7 +51,14 @@ def _render_csv(payload: Any) -> str:
 
 
 def _render_table(payload: Any) -> str:
-    rows = [_flatten_row(row) for row in _rows_from_payload(payload)]
+    # Escape line endings only for display, before calculating column widths.
+    rows = [
+        {
+            key: value.replace("\r\n", "\n").replace("\r", r"\r").replace("\n", r"\n")
+            for key, value in _flatten_row(row).items()
+        }
+        for row in _rows_from_payload(payload)
+    ]
     columns: list[str] = []
     for row in rows:
         for key in row:
