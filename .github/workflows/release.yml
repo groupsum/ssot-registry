@@ -11,9 +11,6 @@ on:
         description: Publish the qualified PyPI artifacts
         type: boolean
         default: false
-      publisher_environment:
-        description: Protected environment configured for PyPI Trusted Publishing
-        type: string
 
 permissions:
   contents: read
@@ -21,9 +18,9 @@ permissions:
 
 jobs:
   governance:
-    uses: cobycloud/actions/.github/workflows/reusable-monorepo-release.yml@08dcbd3285f10875097285f045aff61aefd70fdd
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-release.yml@70ebca166fffdeb7729a505a0a787ba147a12b86
     with:
-      actions-revision: "08dcbd3285f10875097285f045aff61aefd70fdd"
+      actions-revision: "70ebca166fffdeb7729a505a0a787ba147a12b86"
       release-id: ${{ inputs.release_id }}
       publish-pypi: ${{ inputs.publish_pypi }}
-      publisher-environment: ${{ inputs.publisher_environment }}
+      publisher-environment: pypi

@@ -3,6 +3,9 @@ name: Lineage viewer npm release
 on:
   workflow_dispatch:
     inputs:
+      release_id:
+        description: Promoted SSOT release ID (required for publication)
+        type: string
       publish_to_npm:
         type: boolean
         default: false
@@ -13,74 +16,17 @@ on:
         description: Attach the published tarball to its GitHub release
 
 permissions:
-  contents: read
+  contents: write
+  id-token: write
 
 concurrency: lineage-graph-release
 
 jobs:
-  qualify:
-    if: github.ref == 'refs/heads/master' && github.ref_protected
-    uses: cobycloud/actions/.github/workflows/reusable-monorepo-ci.yml@08dcbd3285f10875097285f045aff61aefd70fdd
+  viewer:
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-npm-release.yml@70ebca166fffdeb7729a505a0a787ba147a12b86
     with:
-      linked-workers: 3
-      actions-revision: "08dcbd3285f10875097285f045aff61aefd70fdd"
-
-  publish-ssot-lineage-graph:
-    needs: qualify
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
-        with:
-          node-version: "24"
-          package-manager-cache: false
-      - name: Install the locked workspace
-        run: |
-          npm install -g --ignore-scripts "$(node -p 'require("./package.json").packageManager')"
-          pnpm install --frozen-lockfile --ignore-scripts
-      - name: Verify vendored lineage graph assets are current
-        run: pnpm test
-      - name: Pack the indexed npm target
-        run: |
-          python3 - <<'PY'
-          import json, os, pathlib, tomllib
-          index = tomllib.loads(pathlib.Path("index.toml").read_text())
-          viewer, = [p for p in index["packages"] if p["ecosystem"] == "npm"]
-          manifest = json.loads((pathlib.Path(viewer["path"]) / "package.json").read_text())
-          assert manifest["name"] == viewer["name"] == "@ssot-registry/lineage-graph"
-          with open(os.environ["GITHUB_ENV"], "a") as env:
-              print("VIEWER=" + viewer["path"], file=env)
-              print("TAG=" + viewer["name"] + "@" + manifest["version"], file=env)
-          PY
-      - run: |
-          mkdir release-npm-dist
-          npm pack "./$VIEWER" --ignore-scripts --pack-destination release-npm-dist
-          npm publish --dry-run --ignore-scripts --access public release-npm-dist/*.tgz
-      - name: Publish verified tarball and compare registry integrity
-        if: inputs.publish_to_npm
-        run: |
-          digest="sha512-$(openssl dgst -sha512 -binary release-npm-dist/*.tgz | openssl base64 -A)"
-          if ! npm view "$TAG" dist.integrity > "$RUNNER_TEMP/integrity" 2> "$RUNNER_TEMP/lookup"; then
-            grep -q E404 "$RUNNER_TEMP/lookup" || exit 1
-            npm publish --access public --provenance --ignore-scripts release-npm-dist/*.tgz
-          fi
-          for attempt in {1..12}; do
-            if [[ "$(npm view "$TAG" dist.integrity)" == "$digest" ]]; then exit 0; fi
-            sleep 5
-          done
-          exit 1
-      - name: Create GitHub Release
-        if: inputs.publish_to_npm && inputs.create_github_release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" release-npm-dist/*.tgz --clobber
-          else
-            gh release create "$TAG" release-npm-dist/*.tgz --target "$GITHUB_SHA" --title "$TAG" --generate-notes
-          fi
+      actions-revision: "70ebca166fffdeb7729a505a0a787ba147a12b86"
+      package-id: npm-ssot-registry-lineage-graph
+      release-id: ${{ inputs.release_id }}
+      publish: ${{ inputs.publish_to_npm }}
+      create-release: ${{ inputs.create_github_release }}

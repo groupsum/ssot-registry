@@ -9,5 +9,5 @@ coverage = false
 merge_queue = false
 ssot_profile = "root"
 pnpm_version = "10.28.0"
-actions_ref = "08dcbd3285f10875097285f045aff61aefd70fdd"
+actions_ref = "70ebca166fffdeb7729a505a0a787ba147a12b86"
 notice = false
