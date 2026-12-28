@@ -4,6 +4,8 @@ import hashlib
 import json
 from pathlib import Path
 
+from ssot_registry.guards.claim_tier_gates import ROBUSTNESS_DIMENSIONS
+
 ROOT = Path(__file__).resolve().parents[2]
 REPORTS = ROOT / ".ssot/evidence/regression-2026-12"
 
@@ -28,6 +30,10 @@ def test_regression_receipts() -> None:
         assert receipt["passed"] is True
         row = evidence[receipt["evidence_id"]]
         assert row["tier"] == receipt["tier"]
+        if row["tier"] == "T2":
+            assert receipt["robustness_dimensions"] == row["robustness_dimensions"]
+            assert set(row["robustness_dimensions"]) <= ROBUSTNESS_DIMENSIONS
+            assert receipt["source_evidence_ids"] == row["source_evidence_ids"]
         assert set(receipt["test_ids"]) <= set(row["test_ids"])
         assert set(receipt["claim_ids"]) <= set(row["claim_ids"])
         assert receipt["test_ids"] and set(receipt["test_ids"]) <= executions.keys()
@@ -37,6 +43,7 @@ def test_regression_receipts() -> None:
                 case.startswith((module + ".", module + "::")) for case in passed
             ), file
         if receipt["tier"] == "T3":
+            assert row["release_context"] == receipt["certified_scope"]
             snapshot = (ROOT / receipt["snapshot"]).read_bytes()
             assert hashlib.sha256(snapshot).hexdigest() == receipt["snapshot_sha256"]
             frozen = json.loads(snapshot)

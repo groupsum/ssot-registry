@@ -1,9 +1,9 @@
 # December 2026 regression evidence
 
-The 42 receipts reference a common [corpus](corpus.json) by SHA-256.
+The 46 receipts reference a common [corpus](corpus.json) by SHA-256.
 The first observation is the [Linux linked run](https://github.com/groupsum/ssot-registry/actions/runs/52300968689)
 on b695424b53d8c66ff58dbeaecc53715b80d44744. The corpus includes its manifest
-and 39 relevant cases from monorepo-ssot-linked/linked-0.json. The interpreter
+and 43 relevant cases from monorepo-ssot-linked/linked-0.json. The interpreter
 path is normalized to python. Shared execution IDs identify reused results.
 The stdout summary contains the last line only.
 
@@ -29,5 +29,7 @@ also exercised the parent-link suites.
 
 T2 receipts identify their T1 sources and regression files. Consumer compatibility
 uses the pinned downstream projects in scripts/check_pack_consumers.py.
-The T3 receipt also identifies the existing published release and frozen snapshot.
+The T3 receipt uses the certified 16-claim worker repair release for its live
+guard. It also identifies the broader published release and frozen snapshot
+for historical verification.
 No release was issued to produce this evidence.
