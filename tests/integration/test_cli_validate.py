@@ -31,5 +31,33 @@ class CliValidateTests(unittest.TestCase):
         self.assertTrue(any("missing claim" in failure for failure in payload["failures"]))
 
 
+    def test_malformed_issue_risk_link_report(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+
+        created = run_cli(
+            "issue", "create", str(repo), "--id", "iss:cli.defaults",
+            "--title", "Example", "--description", "Example", "--no-release-blocking",
+        )
+        self.assertEqual(created.returncode, 0, created.stderr or created.stdout)
+        valid = run_cli("validate", str(repo))
+        self.assertEqual(valid.returncode, 0, valid.stderr or valid.stdout)
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        registry["issues"][0]["risk_ids"] = [123]
+        path.write_text(json.dumps(registry), encoding="utf-8")
+        result = run_cli("validate", str(repo), "--write-report")
+        self.assertEqual(result.returncode, 1, result.stderr or result.stdout)
+        self.assertNotIn("Traceback", result.stderr)
+        payload = json.loads(result.stdout)
+        self.assertFalse(payload["passed"])
+        self.assertIn("issues.iss:cli.defaults.risk_ids must be a list of strings", payload["failures"])
+        self.assertIn("issues.iss:cli.defaults.risk_ids contains a non-normalized id 123", payload["failures"])
+        report_path = repo / ".ssot" / "reports" / "validation.report.json"
+        report = json.loads(report_path.read_text(encoding="utf-8"))
+        self.assertEqual(report["failures"], payload["failures"])
+
+
 if __name__ == "__main__":
     unittest.main()
