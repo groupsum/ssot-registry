@@ -11,9 +11,16 @@ def _has_lifecycle_note(feature: dict[str, object]) -> bool:
     return isinstance(note, str) and bool(note.strip())
 
 
+def _has_feature_link(row: dict[str, object], feature_id: str) -> bool:
+    # Structural/reference validation already reports malformed IDs; only an
+    # actual string link may satisfy the blocker condition.
+    links = row.get("feature_ids", [])
+    return isinstance(links, list) and any(isinstance(link, str) and link == feature_id for link in links)
+
+
 def _has_release_blocking_open_issue(feature_id: str, index: dict[str, dict[str, dict[str, object]]]) -> bool:
     for issue in index["issues"].values():
-        if feature_id not in strings(issue.get("feature_ids", [])):
+        if not _has_feature_link(issue, feature_id):
             continue
         if issue.get("release_blocking") and issue.get("status") in OPEN_ISSUE_STATUSES:
             return True
@@ -22,7 +29,7 @@ def _has_release_blocking_open_issue(feature_id: str, index: dict[str, dict[str,
 
 def _has_release_blocking_active_risk(feature_id: str, index: dict[str, dict[str, dict[str, object]]]) -> bool:
     for risk in index["risks"].values():
-        if feature_id not in strings(risk.get("feature_ids", [])):
+        if not _has_feature_link(risk, feature_id):
             continue
         if risk.get("release_blocking") and risk.get("status") == "active":
             return True

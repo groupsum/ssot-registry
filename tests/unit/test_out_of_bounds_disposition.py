@@ -10,7 +10,7 @@ from ssot_registry.api import plan_features, validate_registry
 from ssot_registry.util.jsonio import save_json
 from ssot_views.reports.validation_report import ValidationReport
 
-from tests.helpers import temp_repo_from_fixture
+from tests.helpers import run_cli, temp_repo_from_fixture
 
 
 def _out_of_bounds_feature(**overrides: object) -> dict[str, object]:
@@ -117,6 +117,50 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
         report = self._write_and_validate(repo, registry)
 
         self.assertTrue(report["passed"], report)
+
+    def test_malformed_blocker_links_preserve_disposition_report(self) -> None:
+        _temp_dir, repo, registry = self._repo_and_registry()
+        feature = _out_of_bounds_feature()
+        plan = record(feature["plan"])
+        plan.update(out_of_bounds_disposition="prohibited", target_lifecycle_stage="removed")
+        feature_id = string(feature["id"])
+        records(registry["features"]).append(feature)
+        issue = _release_blocking_issue(feature_id)
+        risk = {
+            "id": "rsk:partial-removal", "title": "Removal risk", "status": "active",
+            "severity": "high", "description": "Prohibited partial feature remains present.",
+            "feature_ids": [feature_id], "claim_ids": [], "test_ids": [],
+            "evidence_ids": [], "issue_ids": [], "release_blocking": True,
+        }
+        missing = f"features.{feature_id} is prohibited out_of_bounds and partial but has no open release-blocking issue or active release-blocking risk"
+        for section, blocker, prefix in (("issues", issue, "iss"), ("risks", risk, "rsk")):
+            for added in ("none", "valid", "nonblocking", "inactive"):
+                with self.subTest(section=section, added=added):
+                    registry["issues"] = []
+                    registry["risks"] = []
+                    good = {**blocker, "id": f"{prefix}:valid-removal"}
+                    if added == "nonblocking":
+                        good["release_blocking"] = False
+                    elif added == "inactive":
+                        good["status"] = "closed" if section == "issues" else "mitigated"
+                    bad = {**blocker, "feature_ids": [123]}
+                    rows = [bad] if added == "none" else [bad, good]
+                    registry[section] = rows
+                    field = f"{section}.{bad['id']}.feature_ids"
+                    report = self._write_and_validate(repo, registry)
+                    cli = run_cli("validate", str(repo))
+                    self.assertEqual(cli.returncode, 1, cli.stderr or cli.stdout)
+                    self.assertNotIn("Traceback", cli.stderr)
+                    for result in (report, json.loads(cli.stdout)):
+                        self.assertFalse(result["passed"])
+                        self.assertIn(f"{field} must be a list of strings", result["failures"])
+                        self.assertIn(f"{field} contains a non-normalized id 123", result["failures"])
+                        self.assertEqual(missing in result["failures"], added != "valid")
+
+        registry["issues"] = []
+        registry["risks"] = [risk]
+        control = self._write_and_validate(repo, registry)
+        self.assertTrue(control["passed"], control)
 
     def test_out_of_bounds_feature_cannot_remain_in_active_boundary(self) -> None:
         _temp_dir, repo, registry = self._repo_and_registry()
