@@ -184,21 +184,32 @@ ssot conformance run . --profiles registry
 
 ### Top-level commands
 
-- `init`
-- `validate`
-- `upgrade`
-- `adr`
-- `spec`
-- `feature`
-- `test`
-- `issue`
-- `claim`
-- `evidence`
-- `risk`
-- `boundary`
-- `release`
-- `graph`
-- `registry`
+- `init` — Create a new SSOT workspace in a repository.
+- `validate` — Check registry integrity and guard compliance.
+- `upgrade` — Migrate a repository to the installed SSOT schema.
+- `config` — Manage repo-local SSOT policy configuration.
+- `campaign` — Inspect pull-worker maturation campaign state.
+- `leases` — Inspect and maintain worker path and maturation leases.
+- `maturity` — Inspect claim-tier maturity and the next maturation slices.
+- `repo-watch` — Scan the worktree for changes, including forbidden or out-of-lease paths.
+- `worker` — Operate pull-worker control-plane actions.
+- `adr` — Manage architecture decision records.
+- `spec` — Manage specification documents.
+- `feature` — Work with registry features.
+- `profile` — Manage registry profiles.
+- `test` — Manage verification test records.
+- `issue` — Manage tracked issues.
+- `pack` — Inspect, preflight, and sync governance packs.
+- `claim` — Manage and evaluate feature claims.
+- `conformance` — Work with conformance packages, scaffolds, and execution.
+- `evidence` — Manage verification evidence.
+- `risk` — Manage tracked risks.
+- `boundary` — Manage scoped delivery boundaries.
+- `release` — Manage registry release records.
+- `graph` — Export relationship views of the registry.
+- `registry` — Export the full registry in operator-friendly formats.
+- `docs` — Manage pinned workspace ADR and SPEC catalogs.
+- `workspace` — Manage the workspace registry inventory.
 
 ### `init`
 
