@@ -1,7 +1,16 @@
 from __future__ import annotations
 
-from ssot_views.reports import build_validation_report as _build_validation_report
-from ssot_views.reports.validation_report import ValidationReport
+from typing import TypedDict
+
+from .summary import build_summary
+
+
+class ValidationReport(TypedDict):
+    passed: bool
+    registry_path: str
+    failures: list[str]
+    warnings: list[str]
+    summary: dict[str, object]
 
 
 def build_validation_report(
@@ -10,4 +19,10 @@ def build_validation_report(
     failures: list[str],
     warnings: list[str],
 ) -> ValidationReport:
-    return _build_validation_report(registry, registry_path, failures, warnings)
+    return {
+        "passed": not failures,
+        "registry_path": registry_path,
+        "failures": failures,
+        "warnings": warnings,
+        "summary": build_summary(registry),
+    }

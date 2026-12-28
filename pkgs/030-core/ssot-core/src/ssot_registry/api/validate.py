@@ -4,13 +4,15 @@ from pathlib import Path
 from typing import Any
 
 from ssot_contracts.generated.python.enums import SCHEMA_VERSION
-from ssot_views.reports.validation_report import ValidationReport
 
 from ssot_registry.model.schema_version import (
     is_known_schema_version,
     schema_version_is_older,
 )
-from ssot_registry.reports.validation_report import build_validation_report
+from ssot_registry.reports.validation_report import (
+    ValidationReport,
+    build_validation_report,
+)
 from ssot_registry.util.errors import ValidationError
 from ssot_registry.validators import (
     validate_assurance_origins,

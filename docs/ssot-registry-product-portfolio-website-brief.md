@@ -62,8 +62,8 @@ Key files inspected:
 - `pkgs/050-cli/ssot-cli/src/ssot_cli`
 - `.github/workflows/prepare-release.yml`
 - `.github/workflows/release.yml`
-- `pkgs/010-views/ssot-lineage-graph/package.json`
-- `pkgs/010-views/ssot-lineage-graph/README.md`
+- `pkgs/035-views/ssot-lineage-graph/package.json`
+- `pkgs/035-views/ssot-lineage-graph/README.md`
 - `examples/README.md`
 - `examples/formats-and-exports.md`
 - `assets/`

@@ -1,7 +1,7 @@
 # ssot-mcp
 
 <!-- readme-standards:begin branding -->
-<p align="center"><a href="https://github.com/groupsum/ssot-registry"><img src="https://github.com/groupsum/ssot-registry/blob/master/docs/assets/project-logo.svg?raw=true" alt="ssot-registry logo" width="300"></a></p>
+<p align="center"><a href="https://github.com/groupsum/ssot-registry"><img src="https://raw.githubusercontent.com/groupsum/ssot-registry/master/docs/assets/project-logo.svg" alt="SSOT Registry — linked requirements, tests and evidence" width="300"></a></p>
 <p align="center"><strong>ssot-mcp</strong></p>
 <p align="center">MCP server for optional SSOT pull-worker control-plane coordination.</p>
 <p align="center">

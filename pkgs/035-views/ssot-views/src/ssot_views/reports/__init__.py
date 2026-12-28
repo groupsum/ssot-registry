@@ -7,5 +7,3 @@ __all__ = [
     "build_summary",
     "build_validation_report",
 ]
-
-__all__ = ["build_certification_report", "build_summary", "build_validation_report"]

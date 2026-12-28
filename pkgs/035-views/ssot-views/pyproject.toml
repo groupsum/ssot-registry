@@ -11,7 +11,7 @@ requires-python = ">=3.11,<3.16"
 license = "Apache-2.0"
 authors = [{ name = "Jacob Stewart", email = "jacob@swarmauri.com" }]
 dependencies = [
-  "ssot-contracts==0.3.1",
+  "ssot-core==0.3.1",
 ]
 keywords = ["ssot", "views", "reports", "graph", "projections", "visualization", "registry"]
 classifiers = [
@@ -35,8 +35,8 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/010-views/ssot-views"
-Repository = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/010-views/ssot-views"
+Homepage = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/035-views/ssot-views"
+Repository = "https://github.com/groupsum/ssot-registry/tree/master/pkgs/035-views/ssot-views"
 Issues = "https://github.com/groupsum/ssot-registry/issues"
 Discord = "https://discord.gg/mAjzxwSwRp"
 
@@ -52,9 +52,9 @@ brand = "project"
 brand_catalog = "../../../docs/brands.toml"
 repository = "https://github.com/groupsum/ssot-registry"
 ref = "master"
-package_path = "pkgs/010-views/ssot-views"
+package_path = "pkgs/035-views/ssot-views"
 license_file = "LICENSE"
-layer = "010-views"
+layer = "035-views"
 lifecycle = "active"
 
 [tool.readme_standards.distributions.pypi]
@@ -73,15 +73,15 @@ test = "tests/test_ssot_views.py"
 
 [tool.readme_standards.statuses.readme]
 label = "Package guide"
-url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md"
 
 [tool.readme_standards.statuses.tests]
 label = "Tests"
-url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/tests/test_ssot_views.py"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/tests/test_ssot_views.py"
 
 [tool.readme_standards.statuses.certification]
 label = "not certified"
-url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md"
+url = "https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md"
 
 [tool.readme_standards.statuses.governance]
 label = "Repository policy"

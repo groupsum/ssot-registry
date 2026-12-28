@@ -5,5 +5,3 @@ __all__ = [
     "build_graph_dot",
     "build_graph_json",
 ]
-
-__all__ = ["build_graph_dot", "build_graph_json"]

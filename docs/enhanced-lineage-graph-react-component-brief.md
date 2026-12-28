@@ -2,7 +2,7 @@
 
 Audience: product, design, frontend engineering, Python/CLI engineering, technical writing, DevRel, copywriting.
 
-Primary implementation area: `pkgs/010-views/ssot-lineage-graph`
+Primary implementation area: `pkgs/035-views/ssot-lineage-graph`
 
 Primary data source: `pkgs/030-core/ssot-core/src/ssot_registry/api/graph.py::_lineage_payload()`
 
@@ -31,7 +31,7 @@ The component must not become a marketing infographic. It is an operational grap
 
 ## Current Repo-Grounded Baseline
 
-The current React package is `@ssot-registry/lineage-graph` in `pkgs/010-views/ssot-lineage-graph`.
+The current React package is `@ssot-registry/lineage-graph` in `pkgs/035-views/ssot-lineage-graph`.
 
 Current public API:
 

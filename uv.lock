@@ -1856,14 +1856,10 @@ version = "0.3.1"
 source = { editable = "pkgs/020-codegen/ssot-codegen" }
 dependencies = [
     { name = "ssot-contracts" },
-    { name = "ssot-views" },
 ]
 
 [package.metadata]
-requires-dist = [
-    { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
-    { name = "ssot-views", editable = "pkgs/010-views/ssot-views" },
-]
+requires-dist = [{ name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" }]
 
 [[package]]
 name = "ssot-conformance"
@@ -1892,7 +1888,6 @@ source = { editable = "pkgs/030-core/ssot-core" }
 dependencies = [
     { name = "ssot-contracts" },
     { name = "ssot-pack-contracts" },
-    { name = "ssot-views" },
 ]
 
 [package.optional-dependencies]
@@ -1905,7 +1900,6 @@ requires-dist = [
     { name = "cryptography", marker = "extra == 'delivery'", specifier = ">=42" },
     { name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" },
     { name = "ssot-pack-contracts", editable = "pkgs/000-contracts/ssot-pack-contracts" },
-    { name = "ssot-views", editable = "pkgs/010-views/ssot-views" },
 ]
 provides-extras = ["delivery"]
 
@@ -1938,6 +1932,7 @@ dependencies = [
     { name = "ssot-contracts" },
     { name = "ssot-core" },
     { name = "ssot-pack-contracts" },
+    { name = "ssot-views" },
 ]
 
 [package.optional-dependencies]
@@ -1962,6 +1957,7 @@ requires-dist = [
     { name = "ssot-pack-contracts", editable = "pkgs/000-contracts/ssot-pack-contracts" },
     { name = "ssot-tui", marker = "extra == 'all'", editable = "pkgs/060-integrations/ssot-tui" },
     { name = "ssot-tui", marker = "extra == 'tui'", editable = "pkgs/060-integrations/ssot-tui" },
+    { name = "ssot-views", editable = "pkgs/035-views/ssot-views" },
 ]
 provides-extras = ["mcp", "tui", "all"]
 
@@ -1985,13 +1981,13 @@ requires-dist = [
 [[package]]
 name = "ssot-views"
 version = "0.3.1"
-source = { editable = "pkgs/010-views/ssot-views" }
+source = { editable = "pkgs/035-views/ssot-views" }
 dependencies = [
-    { name = "ssot-contracts" },
+    { name = "ssot-core" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "ssot-contracts", editable = "pkgs/000-contracts/ssot-contracts" }]
+requires-dist = [{ name = "ssot-core", editable = "pkgs/030-core/ssot-core" }]
 
 [[package]]
 name = "starlette"

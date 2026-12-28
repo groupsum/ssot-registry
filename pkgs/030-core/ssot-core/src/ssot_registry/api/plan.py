@@ -3,8 +3,8 @@ from __future__ import annotations
 from pathlib import Path
 
 from ssot_contracts.values import record, records
-from ssot_views.reports.validation_report import ValidationReport
 
+from ssot_registry.reports.validation_report import ValidationReport
 from ssot_registry.util.errors import ValidationError
 
 from .load import load_registry

@@ -1,9 +1,9 @@
 # SSOT Registry
 
 <!-- readme-standards:begin branding -->
-<p align="center"><a href="https://github.com/groupsum/ssot-registry"><img src="https://github.com/groupsum/ssot-registry/blob/master/docs/assets/project-logo.svg?raw=true" alt="ssot-registry logo" width="300"></a></p>
+<p align="center"><a href="https://github.com/groupsum/ssot-registry"><img src="https://raw.githubusercontent.com/groupsum/ssot-registry/master/docs/assets/project-logo.svg" alt="SSOT Registry — linked requirements, tests and evidence" width="300"></a></p>
 <p align="center"><strong>SSOT Registry</strong></p>
-<p align="center">Manage traceable software requirements, tests, evidence and releases.</p>
+<p align="center">Trace each requirement through its tests to the evidence behind a release.</p>
 <p align="center">
 <a href="https://github.com/groupsum/ssot-registry/blob/master/pyproject.toml"><img alt="Workspace: uv" src="https://img.shields.io/static/v1?label=Workspace&amp;message=uv&amp;labelColor=292421&amp;color=994525"></a>
 <a href="https://github.com/groupsum/ssot-registry/blob/master/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292421&amp;color=994525"></a>
@@ -26,9 +26,9 @@ Track requirements from their source documents through tests, evidence and relea
 | --- | --- | --- | --- |
 | ssot-contracts | Canonical schemas, templates, manifests, and generated Python contract artifacts for SSOT. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/000-contracts/ssot-contracts/README.md) | [pypi](https://pypi.org/project/ssot-contracts/) |
 | ssot-pack-contracts | Shared governance-pack metadata, manifest, and packaged document contracts for SSOT. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/000-contracts/ssot-pack-contracts/README.md) | [pypi](https://pypi.org/project/ssot-pack-contracts/) |
-| ssot-views | Derived projections, reports, and graph exports for SSOT. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/010-views/ssot-views/README.md) | [pypi](https://pypi.org/project/ssot-views/) |
 | ssot-codegen | Generators for SSOT contract, CLI, and TUI artifacts. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/020-codegen/ssot-codegen/README.md) | [pypi](https://pypi.org/project/ssot-codegen/) |
 | ssot-core | Core Python runtime, registry model, validation, and release workflow APIs for SSOT. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/030-core/ssot-core/README.md) | [pypi](https://pypi.org/project/ssot-core/) |
+| ssot-views | Derived projections, reports, and graph exports for SSOT. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/035-views/ssot-views/README.md) | [pypi](https://pypi.org/project/ssot-views/) |
 | ssot-conformance | Reusable SSOT conformance harness, pytest plugin, and scaffold helpers. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/040-conformance/ssot-conformance/README.md) | [pypi](https://pypi.org/project/ssot-conformance/) |
 | ssot-cli | Primary CLI distribution for ssot-registry. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/050-cli/ssot-cli/README.md) | [pypi](https://pypi.org/project/ssot-cli/) |
 | ssot-mcp | MCP server for optional SSOT pull-worker control-plane coordination. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/060-integrations/ssot-mcp/README.md) | [pypi](https://pypi.org/project/ssot-mcp/) |
@@ -36,7 +36,7 @@ Track requirements from their source documents through tests, evidence and relea
 | ssot-registry | Umbrella distribution for SSOT that installs the core runtime and primary CLI together. | [README](https://github.com/groupsum/ssot-registry/blob/master/pkgs/070-facade/ssot-registry/README.md) | [pypi](https://pypi.org/project/ssot-registry/) |
 <!-- readme-standards:end workspace.members -->
 
-The [package index](index.toml) also includes the [React lineage viewer](pkgs/010-views/ssot-lineage-graph/README.md). Its standalone build ships with ssot-core for offline use.
+The [package index](index.toml) places both view packages in `035-views`, after `030-core`. Core builds the graph and reports. `ssot-views` exposes those builders for Python callers. The second view package is the [React lineage viewer](pkgs/035-views/ssot-lineage-graph/README.md). Its standalone build ships with ssot-core for offline use.
 
 ---
 

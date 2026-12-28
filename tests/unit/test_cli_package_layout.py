@@ -14,7 +14,7 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 for path in (
     REPO_ROOT / "pkgs" / "030-core" / "ssot-core" / "src",
     REPO_ROOT / "pkgs" / "020-codegen" / "ssot-codegen" / "src",
-    REPO_ROOT / "pkgs" / "010-views" / "ssot-views" / "src",
+    REPO_ROOT / "pkgs" / "035-views" / "ssot-views" / "src",
     REPO_ROOT / "pkgs" / "000-contracts" / "ssot-contracts" / "src",
     REPO_ROOT / "pkgs" / "000-contracts" / "ssot-pack-contracts" / "src",
     REPO_ROOT / "pkgs" / "060-integrations" / "ssot-tui" / "src",

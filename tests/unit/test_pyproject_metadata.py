@@ -32,7 +32,7 @@ class PyprojectMetadataTests(unittest.TestCase):
         }
         for path in (
             "pkgs/000-contracts/ssot-contracts/pyproject.toml",
-            "pkgs/010-views/ssot-views/pyproject.toml",
+            "pkgs/035-views/ssot-views/pyproject.toml",
             "pkgs/020-codegen/ssot-codegen/pyproject.toml",
             "pkgs/030-core/ssot-core/pyproject.toml",
             "pkgs/070-facade/ssot-registry/pyproject.toml",
@@ -75,7 +75,7 @@ class PyprojectMetadataTests(unittest.TestCase):
         versions = []
         for path in (
             "pkgs/000-contracts/ssot-contracts/pyproject.toml",
-            "pkgs/010-views/ssot-views/pyproject.toml",
+            "pkgs/035-views/ssot-views/pyproject.toml",
             "pkgs/020-codegen/ssot-codegen/pyproject.toml",
             "pkgs/030-core/ssot-core/pyproject.toml",
             "pkgs/070-facade/ssot-registry/pyproject.toml",
@@ -86,7 +86,7 @@ class PyprojectMetadataTests(unittest.TestCase):
     def test_all_publishable_packages_have_urls_and_readmes(self) -> None:
         for path in (
             "pkgs/000-contracts/ssot-contracts/pyproject.toml",
-            "pkgs/010-views/ssot-views/pyproject.toml",
+            "pkgs/035-views/ssot-views/pyproject.toml",
             "pkgs/020-codegen/ssot-codegen/pyproject.toml",
             "pkgs/030-core/ssot-core/pyproject.toml",
             "pkgs/070-facade/ssot-registry/pyproject.toml",
