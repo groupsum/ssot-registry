@@ -60,6 +60,9 @@ def _render_table(payload: object) -> str:
         }
         for row in _rows_from_payload(payload)
     ]
+    if not rows:
+        return "No records found.\n"
+
     columns: list[str] = []
     for row in rows:
         for key in row:
