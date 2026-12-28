@@ -15,7 +15,7 @@ def build_graph_dot(registry: Mapping[str, object]) -> str:
     for node in graph["nodes"]:
         node_id = _dot_escape(node["id"])
         title = node.get("title") or node["id"]
-        label = _dot_escape(f'{title}\\n{node["id"]}\\n({node["kind"]})')
+        label = r"\n".join((_dot_escape(title), node_id, _dot_escape(f'({node["kind"]})')))
         lines.append(f'  "{node_id}" [label="{label}"];')
     for edge in graph["edges"]:
         edge_from = _dot_escape(edge["from"])

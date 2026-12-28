@@ -39,6 +39,17 @@ class GraphExportTests(unittest.TestCase):
         dot_text = Path(string(result["output_path"])).read_text(encoding="utf-8")
         self.assertIn("digraph ssot_registry", dot_text)
         self.assertIn("feat:rfc.9000.connection-migration", dot_text)
+        self.assertIn(
+            r'label="RFC 9000 connection migration\nfeat:rfc.9000.connection-migration\n(feature)"',
+            dot_text,
+        )
+
+    def test_dot_label_keeps_user_text_escaped(self) -> None:
+        registry = {"features": [{"id": "feat:demo", "title": 'A "quote" and \\path\nnext'}]}
+        self.assertIn(
+            r'label="A \"quote\" and \\path\nnext\nfeat:demo\n(feature)"',
+            build_graph_dot(registry),
+        )
 
     def test_lineage_graph_export_html(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
