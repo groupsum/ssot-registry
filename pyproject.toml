@@ -28,7 +28,7 @@ ssot-tui = { workspace = true }
 supported-python = ">=3.11,<3.16"
 
 [dependency-groups]
-governance = ["index.toml==0.3.5", "readme-standards==0.2.0", "ssot-registry"]
+governance = ["index.toml==0.3.5", "readme-standards==0.3.0", "ssot-registry"]
 test = [
     "license-gate>=0.1.3",
     "pytest>=8.3",

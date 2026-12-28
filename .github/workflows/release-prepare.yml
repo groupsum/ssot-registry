@@ -18,8 +18,8 @@ permissions:
 
 jobs:
   governance:
-    uses: cobycloud/actions/.github/workflows/reusable-monorepo-release-prepare.yml@bed195e02483130db419b81b8c4e68526f3c3525
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-release-prepare.yml@08dcbd3285f10875097285f045aff61aefd70fdd
     with:
-      actions-revision: "bed195e02483130db419b81b8c4e68526f3c3525"
+      actions-revision: "08dcbd3285f10875097285f045aff61aefd70fdd"
       release-id: ${{ inputs.release_id }}
       open-pr: ${{ inputs.open_pr }}

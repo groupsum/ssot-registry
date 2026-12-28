@@ -3,3 +3,7 @@ name = "SSOT Registry"
 homepage = "https://github.com/groupsum/ssot-registry"
 logo_url = "https://raw.githubusercontent.com/groupsum/ssot-registry/master/docs/assets/project-logo.svg"
 logo_alt = "SSOT Registry — linked requirements, tests and evidence"
+
+[brands.project.badge_colors]
+label = "#292F34"
+facts = "#008D65"

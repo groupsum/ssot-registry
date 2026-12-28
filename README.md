@@ -5,8 +5,8 @@
 <p align="center"><strong>SSOT Registry</strong></p>
 <p align="center">Trace each requirement through its tests to the evidence behind a release.</p>
 <p align="center">
-<a href="https://github.com/groupsum/ssot-registry/blob/master/pyproject.toml"><img alt="Workspace: uv" src="https://img.shields.io/static/v1?label=Workspace&amp;message=uv&amp;labelColor=292421&amp;color=994525"></a>
-<a href="https://github.com/groupsum/ssot-registry/blob/master/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292421&amp;color=994525"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/pyproject.toml"><img alt="Workspace: uv" src="https://img.shields.io/static/v1?label=Workspace&amp;message=uv&amp;labelColor=292F34&amp;color=008D65"></a>
+<a href="https://github.com/groupsum/ssot-registry/blob/master/LICENSE"><img alt="License: Apache-2.0" src="https://img.shields.io/static/v1?label=License&amp;message=Apache-2.0&amp;labelColor=292F34&amp;color=008D65"></a>
 </p>
 <p align="center"><a href="#overview">Overview</a> · <a href="#packages">Packages</a> · <a href="#development-setup">Development Setup</a> · <a href="#validation">Validation</a> · <a href="#contributing">Contributing</a> · <a href="#governance">Governance</a> · <a href="#license-and-attribution">License and Attribution</a></p>
 <!-- readme-standards:end branding -->

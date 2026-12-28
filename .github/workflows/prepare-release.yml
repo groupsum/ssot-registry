@@ -20,10 +20,10 @@ concurrency: lineage-graph-release
 jobs:
   qualify:
     if: github.ref == 'refs/heads/master' && github.ref_protected
-    uses: cobycloud/actions/.github/workflows/reusable-monorepo-ci.yml@bed195e02483130db419b81b8c4e68526f3c3525
+    uses: cobycloud/actions/.github/workflows/reusable-monorepo-ci.yml@08dcbd3285f10875097285f045aff61aefd70fdd
     with:
       linked-workers: 3
-      actions-revision: "bed195e02483130db419b81b8c4e68526f3c3525"
+      actions-revision: "08dcbd3285f10875097285f045aff61aefd70fdd"
 
   publish-ssot-lineage-graph:
     needs: qualify
