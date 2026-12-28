@@ -77,6 +77,30 @@ class CliProfileSurfaceTests(unittest.TestCase):
         delete = run_cli("profile", "delete", str(repo), "--id", "prf:http3-core")
         self.assertEqual(delete.returncode, 0, delete.stderr)
 
+    def test_profile_create_persists_explicit_feature_override_flags(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        cases = (
+            ("prf:override-enabled", "--allow-feature-override-tier", True),
+            ("prf:override-disabled", "--no-allow-feature-override-tier", False),
+        )
+        for profile_id, flag, expected in cases:
+            with self.subTest(flag=flag):
+                create = run_cli(
+                    "profile", "create", str(repo), "--id", profile_id,
+                    "--title", profile_id, "--kind", "capability",
+                    "--claim-tier", "T3", "--feature-ids",
+                    "feat:rfc.9000.connection-migration", flag,
+                )
+                self.assertEqual(create.returncode, 0, create.stderr or create.stdout)
+
+                get_result = run_cli("profile", "get", str(repo), "--id", profile_id)
+                self.assertEqual(get_result.returncode, 0, get_result.stderr)
+                payload = json.loads(get_result.stdout)
+                self.assertEqual(payload["id"], profile_id)
+                self.assertIs(payload["evaluation"]["allow_feature_override_tier"], expected)
+
     def test_boundary_add_profile_surface(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)
