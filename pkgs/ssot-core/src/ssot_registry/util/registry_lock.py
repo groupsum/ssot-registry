@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import os
 import socket
 import tempfile
@@ -12,12 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from ssot_registry.util.errors import RegistryLockError
-from ssot_registry.util.jsonio import stable_json_dumps
-
-try:
-    import orjson
-except ImportError:
-    orjson = None
+from ssot_registry.util.jsonio import load_json, stable_json_dumps
 
 DEFAULT_REGISTRY_LOCK_TTL_SECONDS = 300
 DEFAULT_REPLACE_RETRY_ATTEMPTS = 5
@@ -57,11 +51,8 @@ def _replace_with_retry(source: str, target: Path) -> None:
 
 def _read_lock_metadata(lock_path: Path) -> dict[str, Any]:
     try:
-        if orjson is not None:
-            payload = orjson.loads(lock_path.read_bytes())
-        else:
-            payload = json.loads(lock_path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError, ValueError):
+        payload = load_json(lock_path)
+    except (OSError, ValueError, RecursionError):
         return {}
     return payload if isinstance(payload, dict) else {}
 
@@ -75,7 +66,7 @@ def _is_stale(lock_path: Path, now: float) -> bool:
             return not alive
     expires_at = metadata.get("expires_at_epoch")
     if isinstance(expires_at, int | float):
-        return float(expires_at) <= now
+        return expires_at <= now
     try:
         stat = lock_path.stat()
     except OSError:
