@@ -75,5 +75,52 @@ class ValidationTests(unittest.TestCase):
         self.assertTrue(report["passed"], report)
 
 
+    def test_issue_risk_invalid_links_preserve_validation_report(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        for suffix in ("first", "second"):
+            registry["issues"].append({
+                "id": f"iss:{suffix}", "title": "Issue", "status": "open",
+                "severity": "high", "description": "Issue with a risk",
+                "plan": {"horizon": "current", "slot": None},
+                "feature_ids": [], "claim_ids": [], "test_ids": [], "evidence_ids": [],
+                "risk_ids": [f"rsk:{suffix}"], "release_blocking": False,
+            })
+            registry["risks"].append({
+                "id": f"rsk:{suffix}", "title": "Risk", "status": "active",
+                "severity": "high", "description": "Risk linked to an issue",
+                "feature_ids": [], "claim_ids": [], "test_ids": [], "evidence_ids": [],
+                "issue_ids": [f"iss:{suffix}"], "release_blocking": False,
+            })
+
+        path.write_text(stable_json_dumps(registry), encoding="utf-8")
+        control = validate_registry(repo)
+        self.assertTrue(control["passed"], control)
+
+        for section, field, entity_id in (
+            ("issues", "risk_ids", "iss:first"),
+            ("risks", "issue_ids", "rsk:first"),
+        ):
+            with self.subTest(section=section):
+                row = registry[section][0]
+                original = row[field]
+                row[field] = [123]
+                registry["risks"][1]["issue_ids"] = []
+                path.write_text(stable_json_dumps(registry), encoding="utf-8")
+                report = validate_registry(repo)
+                self.assertFalse(report["passed"])
+                self.assertIn(f"{section}.{entity_id}.{field} must be a list of strings", report["failures"])
+                self.assertIn(f"{section}.{entity_id}.{field} contains a non-normalized id 123", report["failures"])
+                self.assertIn(
+                    "Bidirectional link drift: issues.iss:second.risk_ids contains rsk:second "
+                    "but risks.rsk:second.issue_ids does not contain iss:second",
+                    report["failures"],
+                )
+                row[field] = original
+
+
 if __name__ == "__main__":
     unittest.main()
