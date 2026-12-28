@@ -2,7 +2,10 @@ from __future__ import annotations
 
 import json
 import unittest
+from collections.abc import Mapping
 from pathlib import Path
+from typing import cast
+from unittest.mock import patch
 
 from ssot_contracts.values import string
 from ssot_registry.api import export_graph, export_lineage_graph
@@ -219,6 +222,247 @@ class GraphExportTests(unittest.TestCase):
         self.assertIn({"type": "SUPPORTS", "from": "evd:demo", "to": "clm:demo"}, graph["edges"])
         self.assertNotIn({"type": "VERIFIES", "from": "tst:demo", "to": "clm:demo"}, graph["edges"])
         self.assertNotIn({"type": "DERIVES_FROM", "from": "evd:demo", "to": "tst:demo"}, graph["edges"])
+
+    def test_graph_export_omits_missing_none_and_empty_titles(self) -> None:
+        registry = {
+            "features": [
+                {"id": "feat:omitted"},
+                {"id": "feat:none", "title": None},
+                {"id": "feat:empty", "title": ""},
+                {"id": "feat:named", "title": "Named feature"},
+            ],
+        }
+        graph = build_graph_json(registry)
+        nodes_by_id = {node["id"]: node for node in graph["nodes"]}
+        self.assertNotIn("title", nodes_by_id["feat:omitted"])
+        self.assertNotIn("title", nodes_by_id["feat:none"])
+        self.assertNotIn("title", nodes_by_id["feat:empty"])
+        self.assertEqual(nodes_by_id["feat:named"]["title"], "Named feature")
+
+    def test_graph_export_deduplicates_release_boundary_ids_and_validates_fallback(self) -> None:
+        dedup = build_graph_json(
+            {"releases": [{"id": "rel:demo", "boundary_ids": ["bnd:b", "bnd:a", "bnd:b"]}]}
+        )
+        self.assertEqual(
+            dedup["edges"],
+            [
+                {"type": "USES_BOUNDARY", "from": "rel:demo", "to": "bnd:b"},
+                {"type": "USES_BOUNDARY", "from": "rel:demo", "to": "bnd:a"},
+            ],
+        )
+
+        for release in (
+            {"id": "rel:missing", "boundary_id": "bnd:fallback"},
+            {"id": "rel:none", "boundary_ids": None, "boundary_id": "bnd:fallback"},
+            {"id": "rel:empty", "boundary_ids": [], "boundary_id": "bnd:fallback"},
+        ):
+            with self.subTest(release=release):
+                graph = build_graph_json({"releases": [release]})
+                self.assertEqual(
+                    graph["edges"],
+                    [{"type": "USES_BOUNDARY", "from": release["id"], "to": "bnd:fallback"}],
+                )
+
+    def test_graph_export_rejects_malformed_nodes_and_links_with_context(self) -> None:
+        cases: list[tuple[str, dict[str, object], tuple[str, ...]]] = [
+            (
+                "non_list_section",
+                {"features": "bad"},
+                ("features", "list of JSON objects", "str"),
+            ),
+            (
+                "none_section",
+                {"features": None},
+                ("features", "list of JSON objects", "NoneType"),
+            ),
+            (
+                "non_object_record",
+                {"features": ["bad"]},
+                ("features[0]", "JSON object", "str"),
+            ),
+            (
+                "non_string_key_record",
+                {"features": [{1: "bad"}]},
+                ("features[0]", "JSON object with string keys"),
+            ),
+            (
+                "missing_id",
+                {"features": [{"title": "No ID"}]},
+                ("features[0]", "id", "string"),
+            ),
+            (
+                "numeric_id",
+                {"features": [{"id": 123, "title": "Bad ID"}]},
+                ("features[0]", "id", "string", "int"),
+            ),
+            (
+                "numeric_title",
+                {"features": [{"id": "feat:demo", "title": 123}]},
+                ("features[feat:demo]", "title", "string", "int"),
+            ),
+            (
+                "false_title",
+                {"features": [{"id": "feat:demo", "title": False}]},
+                ("features[feat:demo]", "title", "string", "bool"),
+            ),
+            (
+                "zero_title",
+                {"features": [{"id": "feat:demo", "title": 0}]},
+                ("features[feat:demo]", "title", "string", "int"),
+            ),
+            (
+                "list_title",
+                {"features": [{"id": "feat:demo", "title": []}]},
+                ("features[feat:demo]", "title", "string", "list"),
+            ),
+            (
+                "malformed_spec_ids_item",
+                {"features": [{"id": "feat:demo", "spec_ids": [123]}]},
+                ("features[feat:demo]", "spec_ids[0]", "string", "int"),
+            ),
+            (
+                "non_list_spec_ids_int",
+                {"features": [{"id": "feat:demo", "spec_ids": 123}]},
+                ("features[feat:demo]", "spec_ids", "list of strings", "int"),
+            ),
+            (
+                "non_list_spec_ids_false",
+                {"features": [{"id": "feat:demo", "spec_ids": False}]},
+                ("features[feat:demo]", "spec_ids", "list of strings", "bool"),
+            ),
+            (
+                "non_list_spec_ids_str",
+                {"features": [{"id": "feat:demo", "spec_ids": "spc:demo"}]},
+                ("features[feat:demo]", "spec_ids", "list of strings", "str"),
+            ),
+            (
+                "none_spec_ids",
+                {"features": [{"id": "feat:demo", "spec_ids": None}]},
+                ("features[feat:demo]", "spec_ids", "list of strings", "NoneType"),
+            ),
+            (
+                "release_boundary_ids_false",
+                {"releases": [{"id": "rel:demo", "boundary_ids": False, "boundary_id": "bnd:a"}]},
+                ("releases[rel:demo]", "boundary_ids", "list of strings", "bool"),
+            ),
+            (
+                "release_boundary_ids_zero",
+                {"releases": [{"id": "rel:demo", "boundary_ids": 0, "boundary_id": "bnd:a"}]},
+                ("releases[rel:demo]", "boundary_ids", "list of strings", "int"),
+            ),
+            (
+                "release_boundary_ids_item",
+                {"releases": [{"id": "rel:demo", "boundary_ids": [123], "boundary_id": "bnd:a"}]},
+                ("releases[rel:demo]", "boundary_ids[0]", "string", "int"),
+            ),
+            (
+                "release_missing_boundary_id",
+                {"releases": [{"id": "rel:demo", "boundary_ids": []}]},
+                ("releases[rel:demo]", "boundary_id", "string"),
+            ),
+            (
+                "release_numeric_boundary_id",
+                {"releases": [{"id": "rel:demo", "boundary_ids": None, "boundary_id": 123}]},
+                ("releases[rel:demo]", "boundary_id", "string", "int"),
+            ),
+            (
+                "boundary_feature_ids_item",
+                {"boundaries": [{"id": "bnd:demo", "feature_ids": [123]}]},
+                ("boundaries[bnd:demo]", "feature_ids[0]", "string", "int"),
+            ),
+            (
+                "profile_profile_ids_item",
+                {"profiles": [{"id": "prf:demo", "profile_ids": [123]}]},
+                ("profiles[prf:demo]", "profile_ids[0]", "string", "int"),
+            ),
+            (
+                "spec_adr_ids_item",
+                {"specs": [{"id": "spc:demo", "adr_ids": [123]}]},
+                ("specs[spc:demo]", "adr_ids[0]", "string", "int"),
+            ),
+            (
+                "claim_feature_ids_item",
+                {"claims": [{"id": "clm:demo", "feature_ids": [123]}]},
+                ("claims[clm:demo]", "feature_ids[0]", "string", "int"),
+            ),
+            (
+                "claim_feature_ids_none",
+                {"claims": [{"id": "clm:demo", "feature_ids": None}]},
+                ("claims[clm:demo]", "feature_ids", "list of strings", "NoneType"),
+            ),
+            (
+                "evidence_test_ids_item",
+                {"evidence": [{"id": "evd:demo", "test_ids": [123]}]},
+                ("evidence[evd:demo]", "test_ids[0]", "string", "int"),
+            ),
+            (
+                "issue_risk_ids_item",
+                {"issues": [{"id": "iss:demo", "risk_ids": [123]}]},
+                ("issues[iss:demo]", "risk_ids[0]", "string", "int"),
+            ),
+            (
+                "risk_issue_ids_item",
+                {"risks": [{"id": "rsk:demo", "issue_ids": [123]}]},
+                ("risks[rsk:demo]", "issue_ids[0]", "string", "int"),
+            ),
+        ]
+
+        for name, registry, expected_parts in cases:
+            with self.subTest(case=name):
+                with self.assertRaises(ValueError) as ctx:
+                    build_graph_json(registry)
+                message = str(ctx.exception)
+                for part in expected_parts:
+                    self.assertIn(part, message)
+
+    def test_graph_export_rejects_non_mapping_root_with_context(self) -> None:
+        cases: list[tuple[str, object, tuple[str, ...]]] = [
+            ("none_root", None, ("registry", "JSON object with string keys", "NoneType")),
+            ("list_root", [], ("registry", "JSON object with string keys", "list")),
+            ("int_root", 123, ("registry", "JSON object with string keys", "int")),
+            ("non_string_key_root", {1: []}, ("registry", "JSON object with string keys", "non-string key")),
+        ]
+        for name, root, expected_parts in cases:
+            with self.subTest(case=name):
+                with self.assertRaises(ValueError) as ctx:
+                    build_graph_json(cast("Mapping[str, object]", root))
+                message = str(ctx.exception)
+                for part in expected_parts:
+                    self.assertIn(part, message)
+
+    def test_graph_export_image_rejects_malformed_input_before_rendering(self) -> None:
+        for image_format in ("png", "svg"):
+            with self.subTest(image_format=image_format):
+                temp_dir = temp_repo_from_fixture("repo_valid")
+                self.addCleanup(temp_dir.cleanup)
+                repo = Path(temp_dir.name) / "repo"
+                registry_path = repo / ".ssot" / "registry.json"
+                registry = json.loads(registry_path.read_text(encoding="utf-8"))
+                registry["features"][0]["spec_ids"] = [123]
+                registry_path.write_text(json.dumps(registry), encoding="utf-8")
+                before_registry = registry_path.read_bytes()
+
+                missing_output = repo / f"missing.{image_format}"
+                existing_output = repo / f"existing.{image_format}"
+                sentinel = b"existing-image-bytes"
+                existing_output.write_bytes(sentinel)
+
+                with patch("ssot_registry.api.graph._render_dot_image") as render_mock:
+                    with self.assertRaises(ValueError) as ctx:
+                        export_graph(repo, output_format=image_format, output=str(missing_output))
+                    message = str(ctx.exception)
+                    self.assertIn("features[feat:rfc.9000.connection-migration]", message)
+                    self.assertIn("spec_ids[0]", message)
+                    self.assertIn("string", message)
+                    render_mock.assert_not_called()
+                    self.assertFalse(missing_output.exists())
+
+                    with self.assertRaises(ValueError):
+                        export_graph(repo, output_format=image_format, output=str(existing_output))
+                    render_mock.assert_not_called()
+                    self.assertEqual(existing_output.read_bytes(), sentinel)
+
+                self.assertEqual(registry_path.read_bytes(), before_registry)
 
 
 if __name__ == "__main__":
