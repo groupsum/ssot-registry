@@ -119,7 +119,7 @@ def _toml_value(value: object) -> str:
     return _toml_value(json.dumps(value, ensure_ascii=False, sort_keys=True))
 
 
-def _render_toml(payload: object) -> str:
+def _render_toml(payload: object, prefix: str = "") -> str:
     if not isinstance(payload, dict):
         return f"value = {_toml_value(payload)}\n"
 
@@ -135,15 +135,16 @@ def _render_toml(payload: object) -> str:
 
     lines = scalars[:]
     for key, value in nested:
+        path = f"{prefix}.{key}" if prefix else key
         if isinstance(value, dict):
             lines.append("")
-            lines.append(f"[{key}]")
-            lines.append(_render_toml(value).strip())
+            lines.append(f"[{path}]")
+            lines.append(_render_toml(value, path).strip())
         else:
             for item in value:
                 lines.append("")
-                lines.append(f"[[{key}]]")
-                lines.append(_render_toml(item).strip())
+                lines.append(f"[[{path}]]")
+                lines.append(_render_toml(item, path).strip())
     return "\n".join(line for line in lines if line is not None).rstrip() + "\n"
 
 
