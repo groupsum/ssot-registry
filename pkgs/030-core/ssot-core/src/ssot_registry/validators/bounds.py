@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from ssot_contracts.values import record, strings
 
+from ssot_registry.util.boundary_members import boundary_member_ids
+
 NON_ABSENT_IMPLEMENTATION_STATUSES = {"partial", "implemented"}
 OPEN_ISSUE_STATUSES = {"open", "in_progress", "blocked"}
 
@@ -38,7 +40,7 @@ def _active_boundary_feature_ids(
     active_boundary = index["boundaries"].get(active_boundary_id) if isinstance(active_boundary_id, str) else None
     if not active_boundary:
         return set()
-    return set(strings(active_boundary.get("feature_ids", [])))
+    return set(boundary_member_ids(active_boundary.get("feature_ids", [])))
 
 
 def validate_out_of_bounds_disposition(

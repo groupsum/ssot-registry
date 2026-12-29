@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from ssot_contracts.values import record, strings
+from ssot_contracts.values import record
+
+from ssot_registry.util.boundary_members import boundary_member_ids
 
 
 def validate_lifecycle_semantics(
@@ -11,7 +13,7 @@ def validate_lifecycle_semantics(
 ) -> None:
     active_boundary_id = record(registry.get("program", {})).get("active_boundary_id")
     active_boundary = index["boundaries"].get(active_boundary_id) if isinstance(active_boundary_id, str) else None
-    active_boundary_features = set(strings(active_boundary.get("feature_ids", []))) if active_boundary else set()
+    active_boundary_features = set(boundary_member_ids(active_boundary.get("feature_ids", []))) if active_boundary else set()
 
     for feature_id, feature in index["features"].items():
         stage = record(feature.get("lifecycle", {})).get("stage")
