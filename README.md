@@ -42,7 +42,27 @@ The [package index](index.toml) places both view packages in `035-views`, after 
 
 ## Development Setup
 
-Use Python 3.12, uv, Node 24 and pnpm 10.28.0. From the repository root run `uv sync --locked --all-packages` and `pnpm install --frozen-lockfile`.
+To run one test after cloning, use Python 3.12 and uv. Choose one block and run it from the repository root. The first command installs all workspace packages and extras from the lockfile. The second reuses that environment.
+
+**PowerShell**
+
+```powershell
+uv sync --locked --all-packages --all-extras
+uv run --package ssot-registry --no-sync pytest --import-mode=importlib -v `
+  pkgs/070-facade/ssot-registry/tests/test_ssot_registry.py::test_public_import
+```
+
+**POSIX shell**
+
+```sh
+uv sync --locked --all-packages --all-extras
+uv run --package ssot-registry --no-sync pytest --import-mode=importlib -v \
+  pkgs/070-facade/ssot-registry/tests/test_ssot_registry.py::test_public_import
+```
+
+Look for `test_ssot_registry.py::test_public_import PASSED` and `1 passed`. This checks that the public package imports. See [Validation](#validation) for the full suite.
+
+For the JavaScript workspace, use Node 24 and pnpm 10.28.0 and run `pnpm install --frozen-lockfile`.
 
 ---
 
