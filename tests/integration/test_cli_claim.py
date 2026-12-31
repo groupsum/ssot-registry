@@ -153,6 +153,67 @@ class CliClaimSurfaceTests(unittest.TestCase):
         self.assertTrue(json.loads(delete.stdout)["passed"])
 
 
+    def test_evaluate_reports_malformed_feature_links(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        claim = registry["claims"][0]
+        claim_id = claim["id"]
+        valid_links = list(claim["feature_ids"])
+        # A second claim shows that one malformed claim does not hide the others.
+        control_id = "clm:control.t3"
+        registry["claims"].append({**claim, "id": control_id})
+        for evidence in registry["evidence"]:
+            evidence["claim_ids"].append(control_id)
+
+        for feature_ids, bad_link in (([123], "123"), ([*valid_links, 123], "123"), ([["nested"]], "['nested']"), (None, "None")):
+            claim["feature_ids"] = feature_ids
+            save_json(path, registry)
+            for flags in ([], ["--include-tier-gate"]):
+                with self.subTest(feature_ids=feature_ids, flags=flags):
+                    result = run_cli("claim", "evaluate", str(repo), *flags)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    payload = json.loads(result.stdout)
+                    self.assertFalse(payload["passed"])
+                    reports = {report["claim_id"]: report for report in payload["claims"]}
+                    self.assertFalse(reports[claim_id]["passed"])
+                    self.assertFalse(reports[claim_id]["checks"]["implemented_features"])
+                    self.assertEqual(
+                        reports[claim_id]["failures"],
+                        [
+                            f"Claim {claim_id} has a malformed feature link {bad_link}; expected a feature ID string",
+                            f"Claim {claim_id} requires implemented linked features",
+                        ],
+                    )
+                    self.assertTrue(set(reports[claim_id]["failures"]) <= set(payload["failures"]))
+                    self.assertTrue(reports[control_id]["passed"], reports[control_id]["failures"])
+
+        claim["feature_ids"] = valid_links
+        save_json(path, registry)
+        control = run_cli("claim", "evaluate", str(repo))
+        self.assertEqual(control.returncode, 0, control.stderr or control.stdout)
+        self.assertTrue(json.loads(control.stdout)["passed"])
+
+    def test_malformed_feature_link_does_not_hide_a_real_feature_failure(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        feature = registry["features"][0]
+        feature["plan"]["target_claim_tier"] = "T4"
+        registry["claims"][0]["feature_ids"].append(123)
+        save_json(path, registry)
+
+        result = run_cli("claim", "evaluate", str(repo))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        failures = json.loads(result.stdout)["claims"][0]["failures"]
+        self.assertTrue(any("malformed feature link 123" in failure for failure in failures), failures)
+        self.assertTrue(any(f"below feature target tier T4 on {feature['id']}" in failure for failure in failures), failures)
+
     def test_tier_gate_default_policy_accepts_null(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)

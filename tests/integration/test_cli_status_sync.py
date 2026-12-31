@@ -96,6 +96,24 @@ class CliStatusSyncTests(unittest.TestCase):
             evidence_row["source_evidence_ids"] = ["evd:source.t1"]
         records(registry["evidence"]).append(evidence_row)
 
+    def test_dry_run_blocks_claim_with_malformed_feature_link(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        registry_path = repo / ".ssot" / "registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        # Kept out of the release, whose coverage validation reads the same links separately.
+        claim_id = "clm:cli.status-sync.malformed"
+        registry["claims"].append(
+            {**registry["claims"][0], "id": claim_id, "feature_ids": [123], "test_ids": [], "evidence_ids": []}
+        )
+        registry_path.write_text(stable_json_dumps(registry), encoding="utf-8")
+
+        dry_run = run_cli("registry", "sync-statuses", str(repo), "--dry-run")
+        self.assertNotIn("Traceback", dry_run.stderr)
+        changes = {change["id"]: change for change in json.loads(dry_run.stdout)["changes"]}
+        self.assertEqual(changes[claim_id]["after"], "blocked")
+
     def test_registry_sync_statuses_updates_all_automated_entity_sections(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)

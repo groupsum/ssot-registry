@@ -43,6 +43,30 @@ class ProfileEvaluationTests(unittest.TestCase):
         self.assertIn("feat:rfc.9000.connection-migration", strings(result["resolved_feature_ids"]))
         self.assertTrue(validate_registry_document(registry, repo / ".ssot" / "registry.json", repo)["passed"])
 
+    def test_profile_fails_when_claim_has_malformed_feature_link(self) -> None:
+        _, registry = self._load_registry()
+        claim = records(registry["claims"])[0]
+        claim["feature_ids"] = [123]
+        profile: dict[str, object] = {
+            "id": "prf:http3-core",
+            "title": "HTTP3 core",
+            "description": "bundle",
+            "status": "active",
+            "kind": "capability",
+            "feature_ids": ["feat:rfc.9000.connection-migration"],
+            "profile_ids": [],
+            "claim_tier": "T3",
+            "evaluation": {"mode": "all_features_must_pass", "allow_feature_override_tier": True},
+        }
+        records(registry["profiles"]).append(profile)
+        index = build_index(registry, [])
+        result = evaluate_profile(profile, index, record(registry["guard_policies"]))
+        self.assertFalse(result["passed"], result)
+        self.assertTrue(
+            any(f"Claim {claim['id']} does not pass claim guard" in failure for failure in strings(result["failures"])),
+            result["failures"],
+        )
+
     def test_profile_fails_when_feature_target_claim_tier_not_met(self) -> None:
         _repo, registry = self._load_registry()
         records(registry["claims"])[0]["tier"] = "T1"
