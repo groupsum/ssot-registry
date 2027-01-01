@@ -52,10 +52,18 @@ class MalformedBoundaryMemberTests(unittest.TestCase):
         path = repo / ".ssot" / "registry.json"
         registry = json.loads(path.read_text(encoding="utf-8"))
         feature_id = registry["features"][0]["id"]
-        registry["boundaries"][0]["feature_ids"] = [123, feature_id]
-        save_json(path, registry)
-        original = path.read_bytes()
-
-        with self.assertRaisesRegex(GuardError, "feature_ids must be a list of strings"):
-            set_feature_lifecycle(repo, [feature_id], "obsolete", note="Retired")
-        self.assertEqual(path.read_bytes(), original)
+        boundary = registry["boundaries"][0]
+        for field, value in (
+            ("feature_ids", [123, feature_id]),
+            ("feature_ids", feature_id),
+            ("profile_ids", [None]),
+            ("profile_ids", "prf:invalid"),
+        ):
+            with self.subTest(field=field, value=value):
+                boundary.update(feature_ids=[], profile_ids=[])
+                boundary[field] = value
+                save_json(path, registry)
+                original = path.read_bytes()
+                with self.assertRaisesRegex(GuardError, f"{field} must be a list of strings"):
+                    set_feature_lifecycle(repo, [feature_id], "obsolete", note="Retired")
+                self.assertEqual(path.read_bytes(), original)

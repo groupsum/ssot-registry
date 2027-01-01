@@ -4,7 +4,6 @@ import unittest
 from copy import deepcopy
 
 from ssot_contracts.values import strings
-
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
 from ssot_registry.guards.lifecycle import evaluate_feature_lifecycle_transition_guard
 from ssot_registry.validators.bounds import validate_out_of_bounds_disposition

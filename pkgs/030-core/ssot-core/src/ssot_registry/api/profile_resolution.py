@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from ssot_contracts.values import strings
 
-from ssot_registry.util.boundary_members import boundary_member_ids
+from ssot_registry.util.validation_links import diagnostic_link_ids
 
 
 def resolve_boundary_feature_ids(
@@ -34,7 +34,7 @@ def resolve_boundary_feature_ids(
 
     # Only the validation pipeline may continue with the usable members of a
     # malformed boundary. Other callers retain the strict behavior.
-    member_ids = boundary_member_ids if tolerate_malformed_boundary else strings
+    member_ids = diagnostic_link_ids if tolerate_malformed_boundary else strings
     for feature_id in member_ids(boundary.get("feature_ids", [])):
         add_feature(feature_id)
     for profile_id in member_ids(boundary.get("profile_ids", [])):

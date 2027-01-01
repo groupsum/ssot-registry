@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from ssot_contracts.values import record
 
-from ssot_registry.util.boundary_members import boundary_member_ids
+from ssot_registry.util.validation_links import diagnostic_link_ids
 
 
 def evaluate_feature_lifecycle_transition_guard(
@@ -42,7 +42,7 @@ def evaluate_feature_lifecycle_transition_guard(
             value = active_boundary.get(field, [])
             if not isinstance(value, list) or any(not isinstance(member, str) for member in value):
                 failures.append(f"Boundary {active_boundary['id']} {field} must be a list of strings")
-        active_feature_ids = set(boundary_member_ids(active_boundary.get("feature_ids", [])))
+        active_feature_ids = set(diagnostic_link_ids(active_boundary.get("feature_ids", [])))
 
     if (lifecycle_policy.get("forbid_obsolete_or_removed_in_active_boundary", True)) and (target_stage in {"obsolete", "removed"} and feature_id in active_feature_ids):
         failures.append(
