@@ -6,12 +6,11 @@ from pathlib import Path
 
 from ssot_contracts.values import record, strings
 from ssot_registry.api import validate_registry
+from ssot_registry.api.claims import evaluate_claims
 from ssot_registry.api.status_sync import sync_automated_statuses
-from ssot_registry.guards.claim_closure import (
-    _dependency_closure_contains as closure_contains,
-)
 from ssot_registry.guards.feature_claims import (
-    _dependency_closure_contains as ceiling_contains,
+    dependency_closure_contains,
+    feature_claim_ceiling_failures,
 )
 from ssot_registry.util.jsonio import save_json
 
@@ -19,6 +18,40 @@ from tests.helpers import run_cli, temp_repo_from_fixture
 
 
 class MalformedClaimLineageTests(unittest.TestCase):
+    def test_standalone_guard_rejects_malformed_successor_and_own_links(self) -> None:
+        with temp_repo_from_fixture("repo_valid") as tmp:
+            repo = Path(tmp) / "repo"
+            path = repo / ".ssot" / "registry.json"
+            registry = json.loads(path.read_text(encoding="utf-8"))
+            claim = registry["claims"][0]
+            feature = registry["features"][0]
+            feature["plan"]["target_claim_tier"] = "T4"
+            successor: dict[str, object] = dict(claim, id="clm:next", tier="T4", status="evidenced")
+            registry["claims"].append(successor)
+            feature["claim_ids"].append(successor["id"])
+            index = {"claims": {row["id"]: row for row in registry["claims"]}}
+            for links, valid in (
+                ([claim["id"]], True),
+                ([123, claim["id"]], False),
+                ([claim["id"], {}], False),
+                (claim["id"], False),
+            ):
+                with self.subTest(links=links):
+                    successor["depends_on_claim_ids"] = links
+                    save_json(path, registry)
+                    result = evaluate_claims(repo, claim["id"])
+                    self.assertEqual(result["passed"], valid, result)
+                    self.assertEqual(bool(feature_claim_ceiling_failures(feature, index)), not valid)
+                    if not valid:
+                        self.assertIn("below feature target tier T4", str(result["failures"]))
+
+            successor["depends_on_claim_ids"] = [claim["id"]]
+            claim["depends_on_claim_ids"] = [123]
+            save_json(path, registry)
+            result = evaluate_claims(repo, claim["id"])
+            self.assertFalse(result["passed"])
+            self.assertIn("depends_on_claim_ids", str(result["failures"]))
+
     def test_invalid_dependency_members_keep_validation_diagnostics(self) -> None:
         for dependencies, has_lineage in (
             ([123], False),
@@ -72,12 +105,14 @@ class MalformedClaimLineageTests(unittest.TestCase):
             "clm:low": {"depends_on_claim_ids": []},
         }
         index = {"claims": claims}
-        for walker in (closure_contains, ceiling_contains):
-            with self.subTest(walker=walker.__module__):
-                self.assertTrue(walker(claims["clm:high"], "clm:low", index))
-                claims["clm:mid"]["depends_on_claim_ids"] = ["clm:high"]
-                self.assertFalse(walker(claims["clm:high"], "clm:low", index))
-                claims["clm:mid"]["depends_on_claim_ids"] = ["clm:low"]
+        self.assertTrue(dependency_closure_contains(claims["clm:high"], "clm:low", index))
+        claims["clm:mid"]["depends_on_claim_ids"] = ["clm:low", 123]
+        self.assertFalse(dependency_closure_contains(claims["clm:high"], "clm:low", index))
+        self.assertTrue(dependency_closure_contains(
+            claims["clm:high"], "clm:low", index, diagnostics_only=True,
+        ))
+        claims["clm:mid"]["depends_on_claim_ids"] = ["clm:high"]
+        self.assertFalse(dependency_closure_contains(claims["clm:high"], "clm:low", index))
 
 
 if __name__ == "__main__":
