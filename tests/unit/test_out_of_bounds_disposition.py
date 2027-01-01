@@ -134,7 +134,7 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
         }
         missing = f"features.{feature_id} is prohibited out_of_bounds and partial but has no open release-blocking issue or active release-blocking risk"
         for section, blocker, prefix in (("issues", issue, "iss"), ("risks", risk, "rsk")):
-            for added in ("none", "valid", "nonblocking", "inactive"):
+            for added in ("none", "valid", "nonblocking", "inactive", "mixed"):
                 with self.subTest(section=section, added=added):
                     registry["issues"] = []
                     registry["risks"] = []
@@ -144,7 +144,9 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
                     elif added == "inactive":
                         good["status"] = "closed" if section == "issues" else "mitigated"
                     bad = {**blocker, "feature_ids": [123]}
-                    rows = [bad] if added == "none" else [bad, good]
+                    if added == "mixed":
+                        bad["feature_ids"] = [123, feature_id]
+                    rows = [bad] if added in {"none", "mixed"} else [bad, good]
                     registry[section] = rows
                     field = f"{section}.{bad['id']}.feature_ids"
                     report = self._write_and_validate(repo, registry)
@@ -155,7 +157,7 @@ class OutOfBoundsDispositionTests(unittest.TestCase):
                         self.assertFalse(result["passed"])
                         self.assertIn(f"{field} must be a list of strings", result["failures"])
                         self.assertIn(f"{field} contains a non-normalized id 123", result["failures"])
-                        self.assertEqual(missing in result["failures"], added != "valid")
+                        self.assertEqual(missing in result["failures"], added not in {"valid", "mixed"})
 
         registry["issues"] = []
         registry["risks"] = [risk]

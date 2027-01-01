@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from ssot_contracts.values import record, strings
+from ssot_contracts.values import record
+
+from ssot_registry.util.validation_links import diagnostic_link_ids
 
 NON_ABSENT_IMPLEMENTATION_STATUSES = {"partial", "implemented"}
 OPEN_ISSUE_STATUSES = {"open", "in_progress", "blocked"}
@@ -11,16 +13,9 @@ def _has_lifecycle_note(feature: dict[str, object]) -> bool:
     return isinstance(note, str) and bool(note.strip())
 
 
-def _has_feature_link(row: dict[str, object], feature_id: str) -> bool:
-    # Structural/reference validation already reports malformed IDs; only an
-    # actual string link may satisfy the blocker condition.
-    links = row.get("feature_ids", [])
-    return isinstance(links, list) and any(isinstance(link, str) and link == feature_id for link in links)
-
-
 def _has_release_blocking_open_issue(feature_id: str, index: dict[str, dict[str, dict[str, object]]]) -> bool:
     for issue in index["issues"].values():
-        if not _has_feature_link(issue, feature_id):
+        if feature_id not in diagnostic_link_ids(issue.get("feature_ids", [])):
             continue
         if issue.get("release_blocking") and issue.get("status") in OPEN_ISSUE_STATUSES:
             return True
@@ -29,7 +24,7 @@ def _has_release_blocking_open_issue(feature_id: str, index: dict[str, dict[str,
 
 def _has_release_blocking_active_risk(feature_id: str, index: dict[str, dict[str, dict[str, object]]]) -> bool:
     for risk in index["risks"].values():
-        if not _has_feature_link(risk, feature_id):
+        if feature_id not in diagnostic_link_ids(risk.get("feature_ids", [])):
             continue
         if risk.get("release_blocking") and risk.get("status") == "active":
             return True
@@ -45,7 +40,7 @@ def _active_boundary_feature_ids(
     active_boundary = index["boundaries"].get(active_boundary_id) if isinstance(active_boundary_id, str) else None
     if not active_boundary:
         return set()
-    return set(strings(active_boundary.get("feature_ids", [])))
+    return set(diagnostic_link_ids(active_boundary.get("feature_ids", [])))
 
 
 def validate_out_of_bounds_disposition(
