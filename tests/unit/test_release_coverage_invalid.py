@@ -10,7 +10,7 @@ from ssot_registry.util.jsonio import stable_json_dumps
 from tests.helpers import run_cli, temp_repo_from_fixture
 
 
-@pytest.mark.parametrize("mode", ["release", "claim", "mixed", "valid"])
+@pytest.mark.parametrize("mode", ["release", "claim", "mixed", "mixed_feature", "valid"])
 def test_release_coverage_handles_invalid_link_ids(mode: str) -> None:
     with temp_repo_from_fixture("repo_valid") as tmp:
         repo = Path(tmp) / "repo"
@@ -30,6 +30,9 @@ def test_release_coverage_handles_invalid_link_ids(mode: str) -> None:
             field = f"claims.{claim['id']}.feature_ids"
         elif mode == "mixed":
             release["claim_ids"] = [123, *valid_links]
+        elif mode == "mixed_feature":
+            claim["feature_ids"] = [123, feature["id"]]
+            field = f"claims.{claim['id']}.feature_ids"
 
         # A second release should still be evaluated even if the first has invalid IDs.
         if mode == "mixed":
@@ -53,6 +56,6 @@ def test_release_coverage_handles_invalid_link_ids(mode: str) -> None:
                 failures = result["failures"]
                 assert f"{field} must be a list of strings" in failures
                 assert f"{field} contains a non-normalized id 123" in failures
-                assert (coverage in failures) == (mode != "mixed")
+                assert (coverage in failures) == (mode in {"release", "claim"})
                 if mode == "mixed":
                     assert f"releases.rel:1.2.1 has no claim coverage for boundary feature {feature['id']}" in failures
