@@ -7,16 +7,6 @@ from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
 
 
-def split_feature_links(value: object) -> tuple[list[str], list[object]]:
-    """Separate usable feature IDs from malformed links so a guard can report both."""
-    if not isinstance(value, list):
-        return [], [value]
-    return (
-        [item for item in value if isinstance(item, str)],
-        [item for item in value if not isinstance(item, str)],
-    )
-
-
 def _dependency_closure_contains(
     claim: dict[str, object],
     target_claim_id: str,
@@ -54,6 +44,16 @@ def _has_target_tier_successor(
         if _dependency_closure_contains(candidate, claim_id, index):
             return True
     return False
+
+
+def split_feature_links(value: object) -> tuple[list[str], list[object]]:
+    """Separate usable feature IDs from malformed links so a guard can report both."""
+    if not isinstance(value, list):
+        return [], [value]
+    return (
+        [item for item in value if isinstance(item, str)],
+        [item for item in value if not isinstance(item, str)],
+    )
 
 
 def evaluate_claim_guard(
