@@ -12,8 +12,8 @@ the static audit is **unverified**, not automatically untested.
 
 - Manifest: 194 command paths, 556 path-specific flag pairs, and six global flags.
 - The source audit resolves 554 call sites across 157 command paths, including
-  wrapper calls. It finds invocation evidence for 419 path-flag pairs (including
-  the manually reviewed dynamic invocations below) and all six global flags.
+  wrapper calls. It directly identifies 416 path-flag pairs and all six global flags.
+  Three additional pairs were verified by hand below, for 419 in total.
 - Of 93 pairs listed as gaps in the previous report, 51 now have invocation
   evidence and 42 remain candidates for review.
 - Of the 137 pairs without evidence in this audit, one was manually confirmed
@@ -136,129 +136,18 @@ in test source might belong to a different command path.
 
 ## Repeating the comparison
 
-From the workspace root, set up the locked environment and run the manifest
-and graph-output tests:
+From the repository root, run the [audit script](../scripts/audit_cli_flag_coverage.py)
+with Python 3.12.
 
 ```sh
-uv sync --locked --all-packages
-uv run --locked pytest tests/integration/test_cli_surface_contract.py::CliSurfaceContractTests::test_checked_in_manifest_matches_live_parser tests/integration/test_cli_flag_gap_coverage.py::CliFlagGapCoverageTests::test_graph_and_registry_output_flags_write_requested_paths
+uv run --locked python scripts/audit_cli_flag_coverage.py
 ```
 
-Then copy the following standard-library Python audit into a shell (Python
-3.12). It walks integration test ASTs, identifies the known CLI forwarding
-helpers, skips leading global flag values, matches the longest literal
-command path in the manifest, and records declared flags only on that path.
-Both `--flag value` and `--flag=value` (including a literal f-string flag
-prefix such as `f"--output={path}"`) are recognized. It prints unresolved calls
-for manual review, not as failures. The manual mappings below are justified
-by the test bodies linked above; recheck them after test changes.
+The script parses integration test source without importing it. It matches
+literal command paths and recognizes both `--flag value` and `--flag=value`,
+including f-strings with a literal flag prefix. It skips help invocations.
 
-```sh
-python - <<'PY'
-import ast
-import json
-from collections import defaultdict
-from pathlib import Path
-
-manifest = json.loads(Path("tests/fixtures/cli_surface_manifest.json").read_text())
-by_path = manifest["flags_by_path"]
-global_flags = set(manifest["global_flags"])
-value_globals = {"--output-file", "--output-format", "--registry", "--workspace"}
-covered = defaultdict(set)
-covered_globals = set()
-paths = set()
-unresolved = []
-sites = 0
-
-def token(node):
-    if isinstance(node, ast.Constant) and isinstance(node.value, str):
-        return node.value
-    if isinstance(node, ast.JoinedStr) and node.values:
-        first = node.values[0]
-        if isinstance(first, ast.Constant) and isinstance(first.value, str):
-            # A dynamic value is fine if the flag itself is a literal.
-            if first.value.startswith("--") and "=" in first.value:
-                return first.value
-    return None
-
-for file in sorted(Path("tests/integration").glob("test_*.py")):
-    for call in ast.walk(ast.parse(file.read_text(encoding="utf-8"))):
-        if not isinstance(call, ast.Call):
-            continue
-        name = getattr(call.func, "id", getattr(call.func, "attr", None))
-        if name not in {
-            "run_cli", "_run_ok", "_run_error", "_result", "_list_issues",
-            "_cli", "_run_cli_with_package",
-        }:
-            continue
-        args = call.args[1:] if name in {"_cli", "_run_cli_with_package"} else call.args
-        start = 0
-        while start < len(args):
-            value = token(args[start]) or ""
-            flag = value.split("=", 1)[0]
-            if flag not in global_flags:
-                break
-            covered_globals.add(flag)
-            start += 1
-            if flag in value_globals and "=" not in value:
-                start += 1
-
-        # _list_issues forwards to "issue list" before its passed arguments.
-        if name == "_list_issues":
-            path = "issue list"
-            flags_start = start
-        else:
-            words = []
-            for arg in args[start:]:
-                value = token(arg)
-                if value is None or value.startswith("-"):
-                    break
-                words.append(value)
-            candidates = [
-                " ".join(words[:end]) for end in range(1, len(words) + 1)
-                if " ".join(words[:end]) in by_path
-            ]
-            if not candidates:
-                unresolved.append(f"{file}:{call.lineno}")
-                continue
-            path = max(candidates, key=len)
-            flags_start = start + len(path.split())
-
-        if any(token(arg) == "--help" for arg in args):
-            continue
-        paths.add(path)
-        sites += 1
-        for arg in args[flags_start:]:
-            value = token(arg) or ""
-            flag = value.split("=", 1)[0]
-            if flag in by_path[path]:
-                covered[path].add(flag)
-
-# Manually verified dynamic invocations in current sources, described above.
-# Recheck these test bodies whenever regenerating this report.
-manual = {
-    "profile create": {"--allow-feature-override-tier", "--no-allow-feature-override-tier"},
-    "init": {"--docs-mode"},
-}
-for path, flags in manual.items():
-    covered[path].update(flags.intersection(by_path[path]))
-
-print(f"Manifest: {len(by_path)} paths; {sum(map(len, by_path.values()))} path-flag pairs")
-print(f"Resolved invocation sites: {sites}; paths: {len(paths)}")
-print(f"Path-flag pairs with invocation evidence: {sum(map(len, covered.values()))}")
-print(f"Global flags with invocation evidence: {len(covered_globals)}/{len(global_flags)}")
-print("Unresolved command expressions:", ", ".join(unresolved))
-print("Paths without a resolved command expression (including command groups):")
-print(", ".join(sorted(set(by_path) - paths)))
-print("Unverified flag pairs (review source before calling any a gap):")
-for path, flags in sorted(by_path.items()):
-    missing = set(flags) - covered[path]
-    if missing:
-        print(f"- `{path}`: " + ", ".join(f"`{flag}`" for flag in sorted(missing)))
-PY
-```
-
-Review the emitted candidates against the current sources, for example with
-`rg -n -- '--open' tests/integration`, inspect both literal and variable
-arguments and assertions, and move only confirmed gaps into the gap list.
-The audit does not execute tests or infer all dynamically generated arguments.
+Review the unresolved calls and the 140 pairs without literal evidence.
+Check the two dynamic cases above against the current test bodies before
+subtracting their three flags. The script never adds these flags automatically.
+Of the remaining 137 pairs, only `graph lineage --open` was confirmed missing.
