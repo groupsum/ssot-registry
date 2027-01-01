@@ -4,6 +4,7 @@ from ssot_contracts.values import record, string, strings
 
 from ssot_registry.guards.feature_claims import feature_claim_ceiling_failures
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
+from ssot_registry.util.validation_links import diagnostic_link_ids
 
 
 def validate_tiers(index: dict[str, dict[str, dict[str, object]]], failures: list[str]) -> None:
@@ -24,11 +25,10 @@ def validate_tiers(index: dict[str, dict[str, dict[str, object]]], failures: lis
     for claim_id, claim in index["claims"].items():
         # Structure and reference validation already report malformed links.
         # Only existing string IDs can satisfy the evidence tier requirement.
-        evidence_ids = claim.get("evidence_ids", [])
         linked_evidence = [
             index["evidence"][evidence_id]
-            for evidence_id in (evidence_ids if isinstance(evidence_ids, list) else [])
-            if isinstance(evidence_id, str) and evidence_id in index["evidence"]
+            for evidence_id in diagnostic_link_ids(claim.get("evidence_ids", []))
+            if evidence_id in index["evidence"]
         ]
         if CLAIM_STATUS_RANK.get(claim.get("status"), -999) >= CLAIM_STATUS_RANK["evidenced"]:
             if not linked_evidence:

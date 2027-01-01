@@ -92,7 +92,12 @@ class ValidationTests(unittest.TestCase):
         insufficient = (
             f"claims.{claim['id']} is evidenced or higher but lacks passed evidence at or above claim tier {claim['tier']}"
         )
-        for links, lacks_evidence in (([123], True), ([*valid_ids, 123], False)):
+        for links, lacks_evidence in (
+            ([123], True),
+            ([{"id": valid_ids[0]}], True),
+            ([*valid_ids, 123], False),
+            ([123, *valid_ids], False),
+        ):
             with self.subTest(links=links):
                 claim["evidence_ids"] = links
                 path.write_text(stable_json_dumps(registry), encoding="utf-8")
@@ -100,7 +105,8 @@ class ValidationTests(unittest.TestCase):
                 report = validate_registry(repo)
                 self.assertFalse(report["passed"])
                 self.assertIn(f"{field} must be a list of strings", report["failures"])
-                self.assertIn(f"{field} contains a non-normalized id 123", report["failures"])
+                bad_id = next(link for link in links if not isinstance(link, str))
+                self.assertIn(f"{field} contains a non-normalized id {bad_id!r}", report["failures"])
                 self.assertEqual(missing in report["failures"], lacks_evidence)
                 self.assertEqual(insufficient in report["failures"], lacks_evidence)
                 self.assertEqual(path.read_bytes(), before)
