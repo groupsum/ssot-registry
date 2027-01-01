@@ -39,12 +39,12 @@ def evaluate_claim_guard(
     failures: list[str] = []
     checks: dict[str, bool] = {}
 
-    if not valid_dependency_list(claim.get("depends_on_claim_ids", [])):
-        failures.append(f"claims.{claim['id']}.depends_on_claim_ids must be a list of strings")
-
     linked_features = [index["features"][feature_id] for feature_id in strings(claim.get("feature_ids", [])) if feature_id in index["features"]]
     linked_evidence = evidence_for_claim(str(claim["id"]), index)
     linked_tests = producer_tests_for_claim(str(claim["id"]), index)
+
+    if not valid_dependency_list(claim.get("depends_on_claim_ids", [])):
+        failures.append(f"claims.{claim['id']}.depends_on_claim_ids must be a list of strings")
 
     policy = record(guard_policies.get("claim_closure", {}))
     require_implemented_features = bool(policy.get("require_implemented_features", True))
