@@ -2,28 +2,13 @@ from __future__ import annotations
 
 from ssot_contracts.values import record, string, strings
 
+from ssot_registry.guards.feature_claims import (
+    dependency_closure_contains,
+    valid_dependency_list,
+)
 from ssot_registry.guards.feature_requirements import evaluate_required_feature_failures
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
-
-
-def _dependency_closure_contains(
-    claim: dict[str, object],
-    target_claim_id: str,
-    index: dict[str, dict[str, dict[str, object]]],
-    *,
-    seen: set[str] | None = None,
-) -> bool:
-    seen = seen or set()
-    for dependency_id in strings(claim.get("depends_on_claim_ids", [])):
-        if dependency_id == target_claim_id:
-            return True
-        if dependency_id in seen or dependency_id not in index["claims"]:
-            continue
-        seen.add(str(dependency_id))
-        if _dependency_closure_contains(index["claims"][dependency_id], target_claim_id, index, seen=seen):
-            return True
-    return False
 
 
 def _has_target_tier_successor(
@@ -41,7 +26,7 @@ def _has_target_tier_successor(
             continue
         if CLAIM_STATUS_RANK.get(candidate.get("status"), -999) < CLAIM_STATUS_RANK["evidenced"]:
             continue
-        if _dependency_closure_contains(candidate, claim_id, index):
+        if dependency_closure_contains(candidate, claim_id, index):
             return True
     return False
 
@@ -71,6 +56,9 @@ def evaluate_claim_guard(
     linked_features = [index["features"][feature_id] for feature_id in feature_ids if feature_id in index["features"]]
     linked_evidence = evidence_for_claim(str(claim["id"]), index)
     linked_tests = producer_tests_for_claim(str(claim["id"]), index)
+
+    if not valid_dependency_list(claim.get("depends_on_claim_ids", [])):
+        failures.append(f"claims.{claim['id']}.depends_on_claim_ids must be a list of strings")
 
     policy = record(guard_policies.get("claim_closure", {}))
     require_implemented_features = bool(policy.get("require_implemented_features", True))

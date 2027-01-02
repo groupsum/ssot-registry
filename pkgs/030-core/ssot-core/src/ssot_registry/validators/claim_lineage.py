@@ -13,6 +13,8 @@ def validate_claim_lineage(index: dict[str, dict[str, dict[str, Any]]], failures
         claim_tier = claim.get("tier")
         claim_rank = CLAIM_TIER_RANK.get(str(claim_tier), -1)
         for dependency_id in depends_on:
+            if not isinstance(dependency_id, str):
+                continue
             if dependency_id == claim_id:
                 failures.append(f"claims.{claim_id}.depends_on_claim_ids cannot reference itself")
                 continue

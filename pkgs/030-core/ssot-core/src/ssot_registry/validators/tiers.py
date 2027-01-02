@@ -10,7 +10,11 @@ from ssot_registry.util.validation_links import diagnostic_link_ids
 def validate_tiers(index: dict[str, dict[str, dict[str, object]]], failures: list[str]) -> None:
     for feature_id, feature in index["features"].items():
         if feature.get("implementation_status") == "implemented":
-            failures.extend(feature_claim_ceiling_failures(feature, index, require_evidenced_status=False))
+            # Structure validation already reports malformed links. Retain usable
+            # lineage here to avoid a second, misleading ceiling diagnostic.
+            failures.extend(feature_claim_ceiling_failures(
+                feature, index, require_evidenced_status=False, diagnostics_only=True,
+            ))
         target_tier = record(feature.get("plan", {})).get("target_claim_tier")
         if target_tier is None:
             continue

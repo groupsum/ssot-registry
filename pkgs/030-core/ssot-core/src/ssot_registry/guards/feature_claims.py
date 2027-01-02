@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from ssot_contracts.values import string, strings
+from ssot_contracts.values import string
 
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
 
@@ -31,21 +31,37 @@ def claim_satisfies_feature_implementation(
     return CLAIM_STATUS_RANK.get(claim.get("status"), -999) >= CLAIM_STATUS_RANK["evidenced"]
 
 
-def _dependency_closure_contains(
+def valid_dependency_list(value: object) -> bool:
+    return isinstance(value, list) and all(isinstance(item, str) for item in value)
+
+
+def dependency_closure_contains(
     claim: dict[str, object],
     target_claim_id: str,
     index: dict[str, dict[str, dict[str, object]]],
     *,
     seen: set[str] | None = None,
+    diagnostics_only: bool = False,
 ) -> bool:
     seen = seen or set()
-    for dependency_id in strings(claim.get("depends_on_claim_ids", [])):
+    dependencies = claim.get("depends_on_claim_ids", [])
+    if not isinstance(dependencies, list):
+        return False
+    # Check the whole list before accepting even the first matching link.
+    if not diagnostics_only and not valid_dependency_list(dependencies):
+        return False
+    for dependency_id in dependencies:
+        if not isinstance(dependency_id, str):
+            continue
         if dependency_id == target_claim_id:
             return True
         if dependency_id in seen or dependency_id not in index["claims"]:
             continue
         seen.add(str(dependency_id))
-        if _dependency_closure_contains(index["claims"][dependency_id], target_claim_id, index, seen=seen):
+        if dependency_closure_contains(
+            index["claims"][dependency_id], target_claim_id, index,
+            seen=seen, diagnostics_only=diagnostics_only,
+        ):
             return True
     return False
 
@@ -54,9 +70,14 @@ def _has_satisfying_successor(
     claim: dict[str, object],
     satisfying_claims: list[dict[str, object]],
     index: dict[str, dict[str, dict[str, object]]],
+    *,
+    diagnostics_only: bool,
 ) -> bool:
     claim_id = str(claim["id"])
-    return any(_dependency_closure_contains(candidate, claim_id, index) for candidate in satisfying_claims)
+    return any(
+        dependency_closure_contains(candidate, claim_id, index, diagnostics_only=diagnostics_only)
+        for candidate in satisfying_claims
+    )
 
 
 def feature_claim_ceiling_failures(
@@ -64,6 +85,7 @@ def feature_claim_ceiling_failures(
     index: dict[str, dict[str, dict[str, object]]],
     *,
     require_evidenced_status: bool = True,
+    diagnostics_only: bool = False,
 ) -> list[str]:
     feature_id = str(feature["id"])
     required_tier = feature.get("plan", {}).get("target_claim_tier")
@@ -84,7 +106,9 @@ def feature_claim_ceiling_failures(
             claim_tier = str(claim["tier"])
             if claim in satisfying_claims:
                 continue
-            if (required_tier is None or CLAIM_TIER_RANK[claim_tier] < CLAIM_TIER_RANK[required_tier]) and (not _has_satisfying_successor(claim, satisfying_claims, index)):
+            if (required_tier is None or CLAIM_TIER_RANK[claim_tier] < CLAIM_TIER_RANK[required_tier]) and not _has_satisfying_successor(
+                claim, satisfying_claims, index, diagnostics_only=diagnostics_only,
+            ):
                 failures.append(
                     f"features.{feature_id} is capped below implemented by claim {claim['id']} outside satisfying claim lineage"
                 )
