@@ -88,13 +88,13 @@ The screenshots below are generated from the current Textual application against
 
 Captured against the current repository registry in this workspace:
 
-![SSOT TUI browser](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-browser.png)
+![SSOT TUI browser](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-browser.png)
 
-![SSOT TUI ADR browser](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-adrs.png)
+![SSOT TUI ADR browser](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-adrs.png)
 
-![SSOT TUI spec browser](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-specs.png)
+![SSOT TUI spec browser](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-specs.png)
 
-![SSOT TUI validation status](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-validated.png)
+![SSOT TUI validation status](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-validated.png)
 
 ## Current scope
 

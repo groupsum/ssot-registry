@@ -41,7 +41,28 @@ ssot-registry graph export . --format png --output .ssot/graphs/registry.graph.p
 ssot-registry graph export . --format svg --output .ssot/graphs/registry.graph.svg
 ```
 
-## 4) Validate generated artifacts
+## 4) Explore a lineage graph offline
+
+After [setting up the workspace](../README.md#development-setup), run this
+from the repository root with the bundled [advanced example](advanced-repo/).
+
+```sh
+uv run --locked ssot graph lineage examples/advanced-repo --output .tmp/advanced-lineage.html
+```
+
+The command reports 6 nodes and 8 edges. The HTML file contains both the
+viewer and the example data. You can copy just that file to another
+directory or computer.
+
+1. Disconnect from the network and open `.tmp/advanced-lineage.html` using
+   your browser's **Open File** command. No web server is needed.
+2. In **Registry Index**, select the **RFC 9000 connection migration**
+   feature (`feat:rfc.9000.connection-migration`).
+3. In the details panel under **Downstream Relations**, select the test
+   linked by `covered_by`. The panel switches to **Connection migration
+   regression suite** and shows `tests/test_connection_migration.py`.
+
+## 5) Validate generated artifacts
 
 ```bash
 # quick checks
