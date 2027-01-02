@@ -25,7 +25,7 @@ def validate_coverage(index: dict[str, dict[str, dict[str, object]]], failures: 
             if not row.get("test_ids"):
                 failures.append(f"features.{feature_id} is in-bound but has no linked tests")
 
-        requirement_failures = evaluate_required_feature_failures(feature_id, index)
+        requirement_failures = evaluate_required_feature_failures(feature_id, index, diagnostics_only=True)
         if requirement_failures:
             cycle_failures = [failure for failure in requirement_failures if "cycle detected" in failure.lower()]
             non_cycle_failures = [failure for failure in requirement_failures if failure not in cycle_failures]

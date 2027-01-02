@@ -144,6 +144,90 @@ class FeatureClaimCeilingTests(unittest.TestCase):
         self.assertTrue(result["passed"], result)
         self.assertEqual(result["satisfying_claim_ids"], ["clm:claim-ceiling.validation.t2"])
 
+    def test_validation_keeps_malformed_feature_claim_ids_visible_without_crash(self) -> None:
+        repo, base_registry, feature_id = self._registry_with_t0_implemented_feature()
+        t0_claim_id = "clm:claim-ceiling.validation.t0"
+        expected_ceiling = f"features.{feature_id} is capped below implemented by active T0 claim {t0_claim_id}"
+
+        cases: tuple[tuple[object, bool], ...] = (
+            ([123], False),
+            ([{"id": t0_claim_id}], False),
+            ([t0_claim_id, 123], True),
+            (123, False),
+            ("bad", False),
+        )
+        for links, expects_ceiling in cases:
+            with self.subTest(links=links):
+                registry = deepcopy(base_registry)
+                records(registry["features"])[0]["claim_ids"] = links
+                report = validate_registry_document(registry, repo / ".ssot" / "registry.json", repo)
+                failures = strings(report["failures"])
+                self.assertFalse(report["passed"])
+                self.assertIn(f"features.{feature_id}.claim_ids must be a list of strings", failures)
+                if expects_ceiling:
+                    self.assertIn(expected_ceiling, failures)
+                else:
+                    self.assertFalse(
+                        any("capped below implemented" in failure for failure in failures),
+                        failures,
+                    )
+
+    def test_profile_feature_evaluation_fails_closed_on_malformed_claim_ids(self) -> None:
+        _repo, base_t0_registry, feature_id = self._registry_with_t0_implemented_feature()
+        t0_claim_id = "clm:claim-ceiling.validation.t0"
+
+        control_t0_index = build_index(base_t0_registry, [])
+        control_t0 = evaluate_feature_passing(
+            control_t0_index["features"][feature_id],
+            control_t0_index,
+            record(base_t0_registry["guard_policies"]),
+        )
+        self.assertFalse(control_t0["passed"])
+        self.assertTrue(
+            any("active T0 claim" in failure for failure in strings(control_t0["failures"])),
+            control_t0,
+        )
+
+        for malformed in ([t0_claim_id, 123], [123, t0_claim_id], [{"id": t0_claim_id}], "bad", 123):
+            with self.subTest(t0_malformed=malformed):
+                registry = deepcopy(base_t0_registry)
+                records(registry["features"])[0]["claim_ids"] = malformed
+                index = build_index(registry, [])
+                result = evaluate_feature_passing(
+                    index["features"][feature_id],
+                    index,
+                    record(registry["guard_policies"]),
+                )
+                self.assertFalse(result["passed"], result)
+
+        _ladder_repo, base_ladder_registry, ladder_feature_id = self._registry_with_tier_ladder_feature()
+        valid_ladder_index = build_index(base_ladder_registry, [])
+        valid_ladder = evaluate_feature_passing(
+            valid_ladder_index["features"][ladder_feature_id],
+            valid_ladder_index,
+            record(base_ladder_registry["guard_policies"]),
+        )
+        self.assertTrue(valid_ladder["passed"], valid_ladder)
+        self.assertEqual(valid_ladder["satisfying_claim_ids"], ["clm:claim-ceiling.validation.t2"])
+
+        mixed_ladder_cases: tuple[list[object], ...] = (
+            ["clm:claim-ceiling.validation.t2", 123],
+            [123, "clm:claim-ceiling.validation.t2"],
+            ["clm:claim-ceiling.validation.t2", {"id": "clm:claim-ceiling.validation.t2"}],
+        )
+        for mixed in mixed_ladder_cases:
+            with self.subTest(ladder_mixed=mixed):
+                registry = deepcopy(base_ladder_registry)
+                records(registry["features"])[0]["claim_ids"] = mixed
+                index = build_index(registry, [])
+                result = evaluate_feature_passing(
+                    index["features"][ladder_feature_id],
+                    index,
+                    record(registry["guard_policies"]),
+                )
+                self.assertFalse(result["passed"], result)
+                self.assertEqual(result["satisfying_claim_ids"], [])
+
 
 if __name__ == "__main__":
     unittest.main()

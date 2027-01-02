@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ssot_contracts.values import record, string, strings
+from ssot_contracts.values import record, string
 
 from ssot_registry.guards.feature_claims import (
     dependency_closure_contains,
@@ -9,6 +9,7 @@ from ssot_registry.guards.feature_claims import (
 from ssot_registry.guards.feature_requirements import evaluate_required_feature_failures
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
 from ssot_registry.proof_links import evidence_for_claim, producer_tests_for_claim
+from ssot_registry.util.validation_links import valid_link_list
 
 
 def _has_target_tier_successor(
@@ -18,7 +19,10 @@ def _has_target_tier_successor(
     index: dict[str, dict[str, dict[str, object]]],
 ) -> bool:
     claim_id = str(claim["id"])
-    for candidate_id in strings(feature.get("claim_ids", [])):
+    claim_ids = feature.get("claim_ids", [])
+    if not valid_link_list(claim_ids):
+        return False
+    for candidate_id in claim_ids:
         candidate = index["claims"].get(candidate_id)
         if candidate is None or candidate.get("status") == "retired":
             continue
