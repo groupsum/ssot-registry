@@ -7,6 +7,7 @@ from ssot_contracts.values import record, records, strings
 from ssot_registry.api.profile_eval import evaluate_profile
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
 from ssot_registry.api.validate import validate_registry_document
+from ssot_registry.guards.certification import evaluate_release_certification_guard
 from ssot_registry.validators.identity import build_index
 
 from tests.helpers import temp_repo_from_fixture
@@ -42,6 +43,45 @@ class ProfileEvaluationTests(unittest.TestCase):
         self.assertTrue(result["passed"], result)
         self.assertIn("feat:rfc.9000.connection-migration", strings(result["resolved_feature_ids"]))
         self.assertTrue(validate_registry_document(registry, repo / ".ssot" / "registry.json", repo)["passed"])
+
+    def test_certification_rejects_mixed_claim_links_even_when_coverage_exists(self) -> None:
+        _, registry = self._load_registry()
+        claim = records(registry["claims"])[0]
+        release_id = str(records(registry["releases"])[0]["id"])
+        index = build_index(registry, [])
+        control = evaluate_release_certification_guard(registry, index, release_id)
+        self.assertTrue(control["passed"], control)
+        claim["feature_ids"] = [*strings(claim["feature_ids"]), 123]
+        report = evaluate_release_certification_guard(registry, build_index(registry, []), release_id)
+        self.assertFalse(report["passed"])
+        self.assertIn(
+            f"Claim {claim['id']} has a malformed feature link 123; expected a feature ID string",
+            strings(report["failures"]),
+        )
+
+    def test_profile_fails_when_claim_has_malformed_feature_link(self) -> None:
+        _, registry = self._load_registry()
+        claim = records(registry["claims"])[0]
+        claim["feature_ids"] = [123]
+        profile: dict[str, object] = {
+            "id": "prf:http3-core",
+            "title": "HTTP3 core",
+            "description": "bundle",
+            "status": "active",
+            "kind": "capability",
+            "feature_ids": ["feat:rfc.9000.connection-migration"],
+            "profile_ids": [],
+            "claim_tier": "T3",
+            "evaluation": {"mode": "all_features_must_pass", "allow_feature_override_tier": True},
+        }
+        records(registry["profiles"]).append(profile)
+        index = build_index(registry, [])
+        result = evaluate_profile(profile, index, record(registry["guard_policies"]))
+        self.assertFalse(result["passed"], result)
+        self.assertTrue(
+            any(f"Claim {claim['id']} does not pass claim guard" in failure for failure in strings(result["failures"])),
+            result["failures"],
+        )
 
     def test_profile_fails_when_feature_target_claim_tier_not_met(self) -> None:
         _repo, registry = self._load_registry()

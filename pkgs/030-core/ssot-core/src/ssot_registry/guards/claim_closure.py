@@ -46,6 +46,16 @@ def _has_target_tier_successor(
     return False
 
 
+def split_feature_links(value: object) -> tuple[list[str], list[object]]:
+    """Separate usable feature IDs from malformed links so a guard can report both."""
+    if not isinstance(value, list):
+        return [], [value]
+    return (
+        [item for item in value if isinstance(item, str)],
+        [item for item in value if not isinstance(item, str)],
+    )
+
+
 def evaluate_claim_guard(
     claim: dict[str, object],
     index: dict[str, dict[str, dict[str, object]]],
@@ -54,14 +64,18 @@ def evaluate_claim_guard(
     failures: list[str] = []
     checks: dict[str, bool] = {}
 
-    linked_features = [index["features"][feature_id] for feature_id in strings(claim.get("feature_ids", [])) if feature_id in index["features"]]
+    feature_ids, malformed_links = split_feature_links(claim.get("feature_ids", []))
+    failures.extend(
+        f"Claim {claim['id']} has a malformed feature link {link!r}; expected a feature ID string" for link in malformed_links
+    )
+    linked_features = [index["features"][feature_id] for feature_id in feature_ids if feature_id in index["features"]]
     linked_evidence = evidence_for_claim(str(claim["id"]), index)
     linked_tests = producer_tests_for_claim(str(claim["id"]), index)
 
     policy = record(guard_policies.get("claim_closure", {}))
     require_implemented_features = bool(policy.get("require_implemented_features", True))
     if require_implemented_features:
-        checks["implemented_features"] = bool(linked_features) and all(
+        checks["implemented_features"] = not malformed_links and bool(linked_features) and all(
             feature.get("implementation_status") == "implemented" for feature in linked_features
         )
         if not checks["implemented_features"]:
