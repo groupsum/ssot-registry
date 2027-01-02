@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from ssot_contracts.values import record, string, strings
+from ssot_contracts.values import record, string
 
 from ssot_registry.guards.feature_claims import feature_claim_ceiling_failures
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
@@ -18,7 +18,11 @@ def validate_tiers(index: dict[str, dict[str, dict[str, object]]], failures: lis
         target_tier = record(feature.get("plan", {})).get("target_claim_tier")
         if target_tier is None:
             continue
-        linked_claims = [index["claims"][claim_id] for claim_id in strings(feature.get("claim_ids", [])) if claim_id in index["claims"]]
+        linked_claims = [
+            index["claims"][claim_id]
+            for claim_id in diagnostic_link_ids(feature.get("claim_ids", []))
+            if claim_id in index["claims"]
+        ]
         if not linked_claims:
             continue
         if not any(CLAIM_TIER_RANK[string(claim["tier"])] >= CLAIM_TIER_RANK[string(target_tier)] for claim in linked_claims):

@@ -5,6 +5,7 @@ from typing import Any
 from ssot_contracts.values import string
 
 from ssot_registry.model.enums import CLAIM_STATUS_RANK, CLAIM_TIER_RANK
+from ssot_registry.util.validation_links import diagnostic_link_ids, valid_link_list
 
 INACTIVE_CLAIM_STATUSES = {"retired"}
 
@@ -12,10 +13,19 @@ INACTIVE_CLAIM_STATUSES = {"retired"}
 def active_required_feature_claims(
     feature: dict[str, Any],
     index: dict[str, dict[str, dict[str, object]]],
+    *,
+    diagnostics_only: bool = False,
 ) -> list[dict[str, object]]:
+    claim_ids = feature.get("claim_ids", [])
+    if diagnostics_only:
+        usable_claim_ids = diagnostic_link_ids(claim_ids)
+    elif valid_link_list(claim_ids):
+        usable_claim_ids = claim_ids
+    else:
+        return []
     return [
         index["claims"][claim_id]
-        for claim_id in feature.get("claim_ids", [])
+        for claim_id in usable_claim_ids
         if claim_id in index["claims"] and index["claims"][claim_id].get("status") not in INACTIVE_CLAIM_STATUSES
     ]
 
@@ -89,7 +99,7 @@ def feature_claim_ceiling_failures(
 ) -> list[str]:
     feature_id = str(feature["id"])
     required_tier = feature.get("plan", {}).get("target_claim_tier")
-    active_claims = active_required_feature_claims(feature, index)
+    active_claims = active_required_feature_claims(feature, index, diagnostics_only=diagnostics_only)
     satisfying_claims = [
         claim
         for claim in active_claims

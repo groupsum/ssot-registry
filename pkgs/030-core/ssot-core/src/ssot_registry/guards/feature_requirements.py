@@ -2,14 +2,31 @@ from __future__ import annotations
 
 from typing import Any
 
+from ssot_registry.util.validation_links import diagnostic_link_ids, valid_link_list
 
-def _feature_direct_proof_failures(feature: dict[str, Any], index: dict[str, dict[str, dict[str, Any]]]) -> list[str]:
+
+def _usable_link_ids(value: object, *, diagnostics_only: bool) -> list[str]:
+    if diagnostics_only or valid_link_list(value):
+        return diagnostic_link_ids(value)
+    return []
+
+
+def _feature_direct_proof_failures(
+    feature: dict[str, Any],
+    index: dict[str, dict[str, dict[str, Any]]],
+    *,
+    diagnostics_only: bool = False,
+) -> list[str]:
     failures: list[str] = []
     feature_id = feature["id"]
     if feature.get("implementation_status") != "implemented":
         failures.append(f"Required feature {feature_id} is not implemented")
 
-    linked_tests = [index["tests"][test_id] for test_id in feature.get("test_ids", []) if test_id in index["tests"]]
+    linked_tests = [
+        index["tests"][test_id]
+        for test_id in _usable_link_ids(feature.get("test_ids", []), diagnostics_only=diagnostics_only)
+        if test_id in index["tests"]
+    ]
     if not linked_tests:
         failures.append(f"Required feature {feature_id} has no linked tests")
     elif not all(test.get("status") == "passing" for test in linked_tests):
@@ -18,7 +35,7 @@ def _feature_direct_proof_failures(feature: dict[str, Any], index: dict[str, dic
     evidence_ids: set[str] = set()
     for test in linked_tests:
         evidence_ids.update(test.get("evidence_ids", []))
-    for claim_id in feature.get("claim_ids", []):
+    for claim_id in _usable_link_ids(feature.get("claim_ids", []), diagnostics_only=diagnostics_only):
         claim = index["claims"].get(claim_id)
         if claim is not None:
             evidence_ids.update(claim.get("evidence_ids", []))
@@ -33,6 +50,8 @@ def _feature_direct_proof_failures(feature: dict[str, Any], index: dict[str, dic
 def evaluate_required_feature_failures(
     feature_id: str,
     index: dict[str, dict[str, dict[str, Any]]],
+    *,
+    diagnostics_only: bool = False,
 ) -> list[str]:
     memo: dict[str, list[str]] = {}
 
@@ -50,7 +69,7 @@ def evaluate_required_feature_failures(
             memo[current_feature_id] = failures
             return failures
 
-        failures = _feature_direct_proof_failures(feature, index)
+        failures = _feature_direct_proof_failures(feature, index, diagnostics_only=diagnostics_only)
         requires = feature.get("requires", [])
         if isinstance(requires, list):
             for required_feature_id in requires:
