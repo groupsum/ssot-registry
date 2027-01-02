@@ -101,11 +101,11 @@ ssot registry --help
 
 The screenshots below are generated from the current parser help. Regenerate them with `python scripts/generate_cli_screenshots.py`, or regenerate the CLI and TUI assets together with `python scripts/generate_terminal_screenshots.py`.
 
-![ssot top-level help](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/050-cli/ssot-cli/assets/ssot-cli-help.png)
+![ssot top-level help](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/050-cli/ssot-cli/assets/ssot-cli-help.png)
 
 Boundary command help:
 
-![ssot boundary help](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/050-cli/ssot-cli/assets/ssot-cli-boundary-help.png)
+![ssot boundary help](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/050-cli/ssot-cli/assets/ssot-cli-boundary-help.png)
 
 ## CLI conventions
 

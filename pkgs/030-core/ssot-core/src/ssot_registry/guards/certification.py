@@ -3,7 +3,7 @@ from __future__ import annotations
 from ssot_contracts.values import record, string, strings
 
 from ssot_registry.api.profile_resolution import resolve_boundary_feature_ids
-from ssot_registry.guards.claim_closure import evaluate_claim_guard
+from ssot_registry.guards.claim_closure import evaluate_claim_guard, split_feature_links
 from ssot_registry.model.enums import CLAIM_TIER_RANK
 
 
@@ -94,7 +94,7 @@ def evaluate_release_certification_guard(
 
     if certification_policy.get("require_release_claim_coverage_for_boundary_features", True):
         for feature_id in boundary_feature_ids:
-            covering_claims = [claim for claim in release_claims if feature_id in strings(claim.get("feature_ids", []))]
+            covering_claims = [claim for claim in release_claims if feature_id in split_feature_links(claim.get("feature_ids", []))[0]]
             if not covering_claims:
                 failures.append(f"Release {release_id} has no claim coverage for boundary feature {feature_id}")
 
@@ -124,7 +124,7 @@ def evaluate_release_certification_guard(
             target_tier = record(feature.get("plan", {})).get("target_claim_tier")
             if target_tier is None:
                 continue
-            covering_claims = [claim for claim in release_claims if feature_id in strings(claim.get("feature_ids", []))]
+            covering_claims = [claim for claim in release_claims if feature_id in split_feature_links(claim.get("feature_ids", []))[0]]
             if not covering_claims:
                 continue
             if not any(CLAIM_TIER_RANK[string(claim["tier"])] >= CLAIM_TIER_RANK[string(target_tier)] for claim in covering_claims):

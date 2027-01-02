@@ -138,19 +138,19 @@ CLI screenshots from [ssot-cli](https://pypi.org/project/ssot-cli/):
 
 Regenerate all terminal assets with `python scripts/generate_terminal_screenshots.py`.
 
-![ssot top-level help](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/050-cli/ssot-cli/assets/ssot-cli-help.png)
+![ssot top-level help](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/050-cli/ssot-cli/assets/ssot-cli-help.png)
 
-![ssot boundary help](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/050-cli/ssot-cli/assets/ssot-cli-boundary-help.png)
+![ssot boundary help](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/050-cli/ssot-cli/assets/ssot-cli-boundary-help.png)
 
 TUI screenshots from [ssot-tui](https://pypi.org/project/ssot-tui/):
 
-![SSOT TUI browser](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-browser.png)
+![SSOT TUI browser](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-browser.png)
 
-![SSOT TUI ADR browser](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-adrs.png)
+![SSOT TUI ADR browser](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-adrs.png)
 
-![SSOT TUI spec browser](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-specs.png)
+![SSOT TUI spec browser](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-specs.png)
 
-![SSOT TUI validation status](https://raw.githubusercontent.com/groupsum/ssot-registry/main/pkgs/060-integrations/ssot-tui/assets/ssot-tui-validated.png)
+![SSOT TUI validation status](https://raw.githubusercontent.com/groupsum/ssot-registry/master/pkgs/060-integrations/ssot-tui/assets/ssot-tui-validated.png)
 
 ---
 
