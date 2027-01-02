@@ -70,7 +70,7 @@ def validate_coverage(index: dict[str, dict[str, dict[str, object]]], failures: 
         boundary = index["boundaries"].get(release.get("boundary_id"))
         if boundary is None:
             continue
-        for feature_id in resolve_boundary_feature_ids(boundary, index):
+        for feature_id in resolve_boundary_feature_ids(boundary, index, tolerate_malformed_boundary=True):
             if not any(
                 claim_id in index["claims"]
                 and feature_id in diagnostic_link_ids(index["claims"][claim_id].get("feature_ids", []))
