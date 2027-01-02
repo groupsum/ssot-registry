@@ -75,6 +75,42 @@ class ValidationTests(unittest.TestCase):
         self.assertTrue(report["passed"], report)
 
 
+    def test_malformed_claim_evidence_preserves_tier_diagnostics(self) -> None:
+        temp_dir = temp_repo_from_fixture("repo_valid")
+        self.addCleanup(temp_dir.cleanup)
+        repo = Path(temp_dir.name) / "repo"
+        path = repo / ".ssot" / "registry.json"
+        registry = json.loads(path.read_text(encoding="utf-8"))
+        claim = registry["claims"][0]
+        claim["status"] = "evidenced"
+        valid_ids = claim["evidence_ids"][:]
+        path.write_text(stable_json_dumps(registry), encoding="utf-8")
+        control = validate_registry(repo)
+        self.assertTrue(control["passed"], control)
+        field = f"claims.{claim['id']}.evidence_ids"
+        missing = f"claims.{claim['id']} is evidenced or higher but has no linked evidence"
+        insufficient = (
+            f"claims.{claim['id']} is evidenced or higher but lacks passed evidence at or above claim tier {claim['tier']}"
+        )
+        for links, lacks_evidence in (
+            ([123], True),
+            ([{"id": valid_ids[0]}], True),
+            ([*valid_ids, 123], False),
+            ([123, *valid_ids], False),
+        ):
+            with self.subTest(links=links):
+                claim["evidence_ids"] = links
+                path.write_text(stable_json_dumps(registry), encoding="utf-8")
+                before = path.read_bytes()
+                report = validate_registry(repo)
+                self.assertFalse(report["passed"])
+                self.assertIn(f"{field} must be a list of strings", report["failures"])
+                bad_id = next(link for link in links if not isinstance(link, str))
+                self.assertIn(f"{field} contains a non-normalized id {bad_id!r}", report["failures"])
+                self.assertEqual(missing in report["failures"], lacks_evidence)
+                self.assertEqual(insufficient in report["failures"], lacks_evidence)
+                self.assertEqual(path.read_bytes(), before)
+
     def test_issue_risk_invalid_links_preserve_validation_report(self) -> None:
         temp_dir = temp_repo_from_fixture("repo_valid")
         self.addCleanup(temp_dir.cleanup)
